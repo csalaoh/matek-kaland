@@ -1788,8 +1788,8 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-chest]');i
   else{S.potions=(S.potions||0)+2;banner('🎁 +2 gyógyital a Szintládából.')}
   sfx('chest');S.lvChest=Math.max(0,(S.lvChest||0)-1);const o=$('chestov');if(o)o.remove();save();render();setTimeout(chestCheck,400)});
 setInterval(chestCheck,2500);
-function huntBarHTML(){const n=bestAlive().length;if(!n&&!S.hunt)return '';
-  return `<p class="huntbar"><button class="btn ${S.hunt?'':'ghost'}" data-act="hunt">🏹 Vadászat: ${S.hunt?'BE':'KI'}</button> <span class="tiny">${n?`${n} élő szörnyed van – vadászaton az ő feladataik jönnek, +20% XP.`:'Minden szörnyedet legyőzted! 🎉'}</span> <button class="btn ghost sm" data-act="bestiary">📖 Bestiárium</button></p>`}
+function huntBarHTML(){const n=bestAlive().length,met=BEST.some(m=>S.best&&S.best[m.c]&&S.best[m.c].bites);
+  return `<p class="huntbar"><button class="btn ${S.hunt&&n?'':'ghost'}" data-act="hunt" ${n?'':'disabled'}>🏹 Vadászat: ${S.hunt&&n?'BE':'KI'}</button> <span class="tiny">${n?`${n} élő szörnyed van – vadászaton az ő feladataik jönnek, +20% XP.`:met?'Minden szörnyedet legyőzted! 🎉 Ha valamelyik feltámad, itt vadászhatsz rá.':'Még egy szörny sem harapott meg. Ha egy hibád szörnnyé válik, itt vadászhatsz rá (+20% XP).'}</span> <button class="btn ghost sm" data-act="bestiary">📖 Bestiárium</button></p>`}
 /* Vadászat: az Arénában a saját élő szörnyeid feladattípusa jön (+20% XP) */
 function huntPick(l){if(!S.hunt)return null;const open=islandTopics();
   const ms=bestAlive().filter(m=>(m.tp==='*'||open.includes(m.tp))&&(!m.l3||l===3));if(!ms.length)return null;

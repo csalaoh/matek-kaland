@@ -29,6 +29,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:#f5ead2}
 tr.idle td{color:#a1957e}
 .tw{overflow-x:auto}
 .stars{color:var(--acc);letter-spacing:1px;white-space:nowrap}
+.hgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.hcardT{background:var(--card2);border-radius:14px;padding:10px;text-align:center;cursor:pointer;position:relative}
+.hcardT .himg{height:190px;display:grid;place-items:center;border-radius:12px;position:relative}.hcardT .himg img.h{max-height:186px;max-width:100%}
+.hcardT .himg img.p{position:absolute;left:4px;bottom:0;height:64px}
+.himg.fr-silver{box-shadow:inset 0 0 0 4px #c9d3dc}.himg.fr-gold{box-shadow:inset 0 0 0 5px #f1c84b}
+.hcardT h4{margin:6px 0 2px}.hgear{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:6px 0}.hgear img{width:30px;height:30px;object-fit:contain;background:#fff;border-radius:6px;padding:2px}
+.hbest{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}.hbest img{width:28px;height:28px;object-fit:contain}.hbest img.dead{filter:grayscale(1) opacity(.45)}
+.hero-big{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}.hero-big .hcardT{cursor:default}@media(max-width:700px){.hero-big{grid-template-columns:1fr}}
 .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--card2)}
 .pill.g{background:#d9efdf;color:#1f6b3a}.pill.r{background:#f6d8d3;color:#8e2a1e}.pill.y{background:#f8e7c4;color:#7a4b10}
 .grade{display:inline-block;min-width:22px;text-align:center;border-radius:6px;background:var(--acc2);color:#fff;font-weight:800;margin-right:3px;padding:0 5px}
@@ -133,6 +141,34 @@ const DEFAULT_PRIVS=[
 const CLS_NAME={harcos:'Harcos',magus:'Mágus',gyogyito:'Gyógyító'};
 const PET_N={sarkany:'Sárkányfióka',bagoly:'Bagoly',fonix:'Főnix',roka:'Rókakölyök'};
 const petStageN=f=>f>=25?'legendás':f>=10?'felnőtt':'kölyök';
+/* v1.8: A TANULÓK HŐSEI – ugyanazokkal a képekkel, mint a diák-appban (fantasy téma) */
+const HERO_IMG_T={gyogyito_f:'img-b5819318d4',gyogyito_l:'img-3aa1fe3696',harcos_f:'img-4e53a562e9',harcos_l:'img-ee2a0647ed',magus_f:'img-86cbc207c2',magus_l:'img-9cc883cace'};
+const GEAR_N={"h_kard1":["Gyakorló kard",0],"h_kard2":["Acélpenge",0],"h_kard3":["Lángpenge",0],"h_kard4":["Sárkányölő",0],"h_pajzs":["Hős pajzsa",1],"m_palca1":["Fűzfapálca",0],"m_palca2":["Kristálypálca",0],"m_palca3":["Csillagpálca",0],"m_palca4":["Üstökös-pálca",0],"m_konyv":["Varázskönyv",1],"g_bot1":["Mogyorófa bot",0],"g_bot2":["Holdfény-bot",0],"g_bot3":["Életfa bot",0],"g_bot4":["Tavaszhívó bot",0],"g_tars":["Gyógyfüves tarsoly",1],"f_kalap":["Vándorkalap",0],"f_pant":["Ezüst homlokpánt",0],"f_csuklya":["Bölcsek csuklyája",0],"f_korona":["Hajnalkorona",0],"n_amu1":["Rézamulett",0],"n_amu2":["Holdkő-amulett",0],"n_amu3":["Napkorong-medál",0],"n_amu4":["Főnixtoll-nyaklánc",0],"r_gy1":["Rézgyűrű",0],"r_gy2":["Zafírgyűrű",0],"r_gy3":["Villámgyűrű",0],"r_gy4":["Csillaghullás gyűrűje",0],"x_elso":["Az első fegyvered",0],"x_suveg":["Csillagos süveg",0],"u_zeno":["Zsugori Zénó aranyerszénye",0],"u_kelemen":["Kétbalkezes Kelemen szerencsegyűrűje",0],"u_lovag":["A Csontlovag sisakja",0],"u_szikla":["Kőelementál-szív",0]};
+const GEAR_ALIAS_T={x_elso:'gear-m_palca2',x_suveg:'acc-suveg'};
+const BEST_T=[['ELO','Mínuszfaló','minuszfalo'],['SZO','Rövidkarú Troll','troll'],['KEV','Kotyvasztó Boszorka','boszorka'],['EGY','Árnyéktolvaj','arnyektolvaj'],['MAR','Gorgó','gorgo'],['FEL','Szundikáló Sárkány','szundi-sarkany'],['NEG','Páncéltörő Kobold','panceltoro-kobold']];
+const RANK_T=l=>{const r=[[25,'Legenda'],[20,'Bajnok'],[15,'Veterán'],[10,'Kalandor'],[5,'Vándor'],[1,'Újonc']].find(([m])=>l>=m)[1];const st=l>=30?Math.floor((l-25)/5):0;return r+(st?' '+'★'.repeat(st):'')};
+const todayT=()=>new Date().toLocaleDateString('sv');
+function heroCardT(nick,st,id){st=st||{};const l=+st.clvl||1,g=st.gender||'f',cls=st.cls;
+  const santa=st.santa&&st.santa.own&&st.santa.on&&todayT()<='2027-01-06';
+  const src=cls?(santa?`Karakterek/sapka-${cls}-${g}.webp`:`Karakterek/${HERO_IMG_T[cls+'_'+g]}.webp`):'';
+  const pet=(st.pets||[]).find(p=>p.id===st.petOn);let petSrc='';
+  if(pet){const stg=(pet.feed||0)>=25?3:(pet.feed||0)>=10?2:1,acc=(st.petAcc&&st.petAcc.on)||[];const a=acc.includes('suveg')&&acc.includes('nyakorv')?'-mindketto':acc.includes('suveg')?'-suveg':acc.includes('nyakorv')?'-nyakorv':'';petSrc=`Képek/pet-${pet.sp}-${stg}${a}.webp`}
+  const inv=(st.gear&&st.gear.inv)||[],on=Object.values((st.gear&&st.gear.on)||{}).filter(Boolean);
+  const gimg=gid=>{const e=inv.find(x=>x.id===gid)||{},n=GEAR_N[gid];return GEAR_ALIAS_T[gid]?`Képek/${GEAR_ALIAS_T[gid]}.webp`:n&&n[1]?`Képek/gear-${gid}-${(e.up||0)+1}.webp`:`Képek/gear-${gid}.webp`};
+  const best=st.best||{},met=BEST_T.filter(([c])=>best[c]&&best[c].bites);
+  const fr=l>=15?'fr-gold':l>=10?'fr-silver':'';
+  return `<div class="hcardT" ${id?`data-hero="${id}"`:''}><div class="himg ${fr}">${src?`<img class="h" src="${src}" alt="">`:'<span class="muted">még nincs osztálya</span>'}${petSrc?`<img class="p" src="${petSrc}" alt="" title="${esc(pet.name)}" onerror="this.remove()">`:''}</div>
+    <h4>${esc(nick)}</h4><div class="small"><b>${l}. szint</b> · ${RANK_T(l)}${cls?' · '+(CLS_NAME[cls]||cls):''}</div>
+    ${pet?`<div class="small muted">🐾 ${esc(pet.name)} (${PET_N[pet.sp]||pet.sp})</div>`:''}
+    ${on.length?`<div class="hgear">${on.map(gid=>`<img src="${gimg(gid)}" alt="" title="${esc((GEAR_N[gid]||[gid])[0])}" onerror="this.remove()">`).join('')}</div>`:''}
+    ${met.length?`<div class="hbest" title="Bestiárium: színes = él még, szürke = legyőzte">${met.map(([c,n,img])=>`<img class="${best[c].alive?'':'dead'}" src="Szornyek/${img}.webp" alt="" title="${n}: ${best[c].alive?'él':'legyőzve'} · ${best[c].bites} harapás${best[c].trophy?' · '+['','🥉','🥈','🥇'][best[c].trophy]:''}">`).join('')}</div>`:''}
+    <div class="small muted">${st.gold??0} arany · ${(st.grades||[]).length?'jegyek: '+(st.grades||[]).map(x=>x.grade).join(', '):'még nincs próbajegy'}</div></div>`}
+let HEROES=null;
+async function loadHeroes(){if(!V.cls)return;try{HEROES=await api(`students?class_id=eq.${V.cls}&select=id,nick,state,active&order=nick_key`)}catch(e){HEROES=null}}
+function heroesHTML(){if(!HEROES)return '<p class="muted">Betöltés…</p>';const list=HEROES.filter(h=>h.active!==false).sort((a,b)=>((b.state&&+b.state.clvl)||1)-((a.state&&+a.state.clvl)||1));
+  return `<h2>🦸 A tanulók hősei</h2><p class="muted small">A hősök úgy, ahogy a diákok látják: osztály, szint, rang, keret (10. szinttől ezüst, 15.-től arany), a kísérő társ, a felvett felszerelés és a Bestiárium szörnyei (színes = él, szürke = legyőzte). Kattints egy hősre a részletekért. Szint szerint rendezve.</p>
+   <div class="hgal">${list.map(h=>heroCardT(h.nick,h.state,h.id)).join('')}</div>`}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-hero]');if(!h)return;V.tab='student';openStudent(h.dataset.hero)});
 const petList=s=>Array.isArray(s.pets)?s.pets:[];
 const petsHTML=s=>petList(s).length?petList(s).map(p=>`<span class="pill${p.id===s.pet_on?' g':''}" title="${p.id===s.pet_on?'Ez kíséri most':''}">🐾 <b>${esc(p.name)}</b> · ${PET_N[p.sp]||esc(p.sp)} · ${petStageN(p.feed||0)} (${p.feed||0} etetés)${p.gift?' · ajándék':''}</span>`).join(' '):'<span class="muted small">Még nincs társa.</span>';
 
@@ -202,7 +238,7 @@ async function boot(){
 
 /* ---------- keret ---------- */
 function render(){
-  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['polls','Szavazás'],['forge','Kovácsműhely'],['manage','Kezelés']];
+  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['heroes','Hősök'],['polls','Szavazás'],['forge','Kovácsműhely'],['manage','Kezelés']];
   $('app').innerHTML=`<header><h1>Matek-kaland<small>Tanári felület · ${esc(SESS.email||'')}</small></h1><div class="sp"></div>
     ${V.classes.length?`<select class="hsel" id="selCls">${V.classes.map(c=>`<option value="${c.id}" ${c.id===V.cls?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <select class="hsel" id="selPer">${[[7,'Utolsó 7 nap'],[30,'Utolsó 30 nap'],[120,'Utolsó 4 hónap'],[365,'Egész tanév']].map(([d,n])=>`<option value="${d}" ${+d===V.period?'selected':''}>${n}</option>`).join('')}</select>`:''}
@@ -211,14 +247,14 @@ function render(){
    <main id="main"></main>`;
   const m=$('main');
   if(!V.classes.length&&V.tab!=='manage')V.tab='manage';
-  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():V.tab==='forge'?forgeHTML():manageHTML();
+  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():V.tab==='forge'?forgeHTML():V.tab==='heroes'?heroesHTML():manageHTML();
   if($('selCls'))$('selCls').onchange=async e=>{V.cls=e.target.value;localStorage.setItem('mk-t-cls',V.cls);V.student=null;V.detail=null;V.newPins=null;V.privDraft=null;await refresh()};
   if($('selPer'))$('selPer').onchange=async e=>{V.period=+e.target.value;V.detail=null;await refresh();if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnRef').onclick=async()=>{await loadClasses();await refresh();if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnOut').onclick=logout;
   if($('btnChest'))$('btnChest').onclick=chestOpen;
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
 
 /* ---------- Áttekintés ---------- */
 function topicMax(s,tp){const p=s.prog&&s.prog[tp];return p?p.max:null}
@@ -304,7 +340,8 @@ async function openStudent(id){
     const [ev,tr]=await Promise.all([api(`events?student_id=eq.${id}&ts=gte.${encodeURIComponent(since())}&order=ts.desc&limit=1000`),
       api(`trials?student_id=eq.${id}&order=started_at.desc&limit=60`)]);
     V.detail={ev,tr};
-    try{V.detail.msgs=await api(`messages?student_id=eq.${id}&order=created_at.desc&limit=30`)}catch(e){V.detail.msgs=null}   // v1.7.1 (ha még nem futott az SQL: null)
+    try{V.detail.msgs=await api(`messages?student_id=eq.${id}&order=created_at.desc&limit=30`)}catch(e){V.detail.msgs=null}
+    try{const r=await api(`students?id=eq.${id}&select=state`);V.detail.state=r&&r[0]?r[0].state:null}catch(e){V.detail.state=null}   // v1.7.1 (ha még nem futott az SQL: null)
   }catch(e){V.detail={err:e.message}}
   if(V.tab==='student')render();
   if(V.openTrial)setTimeout(()=>{const r=document.getElementById('tr-'+V.openTrial);if(r)r.scrollIntoView({behavior:'smooth',block:'center'})},60);
@@ -329,7 +366,7 @@ function studentHTML(){
    <div class="kpis" style="margin-top:14px"><div class="kpi"><b>${n}</b><span>feladat az időszakban</span></div><div class="kpi"><b>${pct(ok,n)}%</b><span>helyes</span></div>
     <div class="kpi"><b>${s.days}</b><span>aktív nap</span></div><div class="kpi"><b>${s.clvl||1}. szint</b><span>${s.xp??0} XP · ${s.gold??0} arany${s.cls?' · '+CLS_NAME[s.cls]:''}</span></div>
     <div class="kpi"><b class="stars" style="font-size:1.1rem">${stars(topicMax(s,'betus'))} / ${stars(topicMax(s,'zk'))}</b><span>Összevonás / Zárójel – legjobb fokozat</span></div></div>
-   <h3>Társai</h3><p style="display:flex;gap:6px;flex-wrap:wrap;margin:0">${petsHTML(s)}</p>${msgHTML(s,d)}
+   ${d.state?`<h3>🦸 A hőse</h3><div class="hero-big">${heroCardT(s.nick,d.state)}<div><h3 style="margin-top:0">Társai</h3><p style="display:flex;gap:6px;flex-wrap:wrap;margin:0">${petsHTML(s)}</p></div></div>`:`<h3>Társai</h3><p style="display:flex;gap:6px;flex-wrap:wrap;margin:0">${petsHTML(s)}</p>`}${msgHTML(s,d)}
    <div class="grid2"><div><h3>Napi aktivitás (utolsó ${days} nap)</h3><div class="days">${arr.map(a=>`<div title="${a.k}: ${a.ok} jó, ${a.bad} hibás"><i style="height:${a.ok/mx*84}px"></i><i class="w" style="height:${a.bad/mx*84}px"></i></div>`).join('')}</div>
      <div class="dlbl"><span>${arr[0].dt.toLocaleDateString('hu-HU',{month:'short',day:'numeric'})}</span><span>ma</span></div><p class="small muted">Zöld: jó válasz, piros: rossz vagy részben jó.</p></div>
     <div><h3>Hibái</h3>${el.length?el.map(([k,v])=>`<div class="errrow" style="grid-template-columns:1fr 1fr 40px"><b class="small">${esc(k)}</b><div class="bar"><i style="width:${v/el[0][1]*100}%"></i></div><span class="small">${v}×</span></div>`).join(''):'<p class="muted small">Nincs hibája az időszakban.</p>'}</div></div>
