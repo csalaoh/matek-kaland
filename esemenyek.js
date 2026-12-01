@@ -54,6 +54,7 @@ var MK_EVENTS = [
 /* Ünnepi napok: ezeken a napi esemény mellé automatikusan jön egy második.
    A dátumok a 2026/27-es tanév rendje szerint (Mikulás és Pi-nap: a hétvége előtti pénteken). */
 var MK_HOLIDAYS = {
+  '2026-12-03': {id:'meccs1',  ic:'⚽', n:'Meccsnap utáni reggel',    d:'A Mester csapata tegnap este nagy meccset játszott. Ha nyert, a Mester ma bőkezű – ha nem, vigasztalásra szorul, és a jó tanítvány ilyenkor gyakorol. Bárhogy is lett: +20 arany mindenkinek, és ma minden XP 1,2-szeres. Visca el Barça!', fx:{arany:20,xp:1.2}},
   '2026-12-04': {id:'mikulas', ic:'🎅', n:'Mikulás-csomag',          d:'A Mikulás a faluban járt: +30 arany és +5 AP mindenkinek.', fx:{arany:30,ap:5}},
   '2026-12-18': {id:'telszun', ic:'❄️', n:'Utolsó nap a szünet előtt', d:'Ma minden XP dupla – vigyél magaddal egy kis előnyt a szünetre!', fx:{xp:2}},
   '2027-01-04': {id:'ujev',    ic:'🎆', n:'Újévi fogadalom',          d:'Új év, új kaland: ma +5 AP-t kapsz.', fx:{ap:5}},

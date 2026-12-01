@@ -170,13 +170,15 @@ const curClass=()=>V.classes.find(c=>c.id===V.cls);
 const since=()=>new Date(Date.now()-V.period*864e5).toISOString();
 async function loadClasses(){V.classes=await api('classes?select=id,name,config,created_at&order=created_at');if(!V.classes.find(c=>c.id===V.cls))V.cls=(V.classes[0]||{}).id||null;localStorage.setItem('mk-t-cls',V.cls||'')}
 async function loadStats(){V.stats=V.cls?await rpc('teacher_class_stats',{p_class:V.cls,p_since:since()}):null;
+  /* v1.8: valódi aktivitás (utolsó válasz, ma aktív percek) – ha még nem futott le az SQL, a régi „utoljára” marad */
+  if(V.stats){try{const a=await rpc('teacher_activity',{p_class:V.cls});V.stats.students.forEach(s=>{const x=a&&a[s.id];if(x){s.last_ans=x.last_ans;s.n_today=x.n_today;s.min_today=x.min_today}})}catch(e){}}
   /* all: minden fiók (Kezelés, Tanulói részletek); students: csak akik beszámítanak a kimutatásokba (teszt-/vendégfiók nélkül) */
   if(V.stats){V.stats.all=V.stats.students;V.stats.students=V.stats.all.filter(s=>s.in_stats!==false)}
   await loadFeedback()}
 async function loadFeedback(){V.fb=null;if(!V.cls)return;const q=x=>api('feedback?class_id=eq.'+V.cls+'&select=id,nick,kind,body,app_version,screen,device,status,created_at'+x+'&order=created_at.desc&limit=500');
   try{V.fb=await q(',read_at,reward_gold,reward_xp,note,notified_at,student_seen_at');V.fbV16=true}   // v1.6 oszlopok
   catch(e){V.fbV16=false;try{V.fb=await q('')}catch(e2){V.fb=null;V.fbErr=e2.message}}}
-async function refresh(){try{await loadStats()}catch(e){toast('Hiba: '+e.message)}await loadPolls();render()}
+async function refresh(){try{await loadStats()}catch(e){toast('Hiba: '+e.message)}await loadPolls();await loadForge();render()}
 
 /* ---------- belépés ---------- */
 function loginView(msg){
@@ -200,31 +202,31 @@ async function boot(){
 
 /* ---------- keret ---------- */
 function render(){
-  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['polls','Szavazás'],['manage','Kezelés']];
+  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['polls','Szavazás'],['forge','Kovácsműhely'],['manage','Kezelés']];
   $('app').innerHTML=`<header><h1>Matek-kaland<small>Tanári felület · ${esc(SESS.email||'')}</small></h1><div class="sp"></div>
     ${V.classes.length?`<select class="hsel" id="selCls">${V.classes.map(c=>`<option value="${c.id}" ${c.id===V.cls?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <select class="hsel" id="selPer">${[[7,'Utolsó 7 nap'],[30,'Utolsó 30 nap'],[120,'Utolsó 4 hónap'],[365,'Egész tanév']].map(([d,n])=>`<option value="${d}" ${+d===V.period?'selected':''}>${n}</option>`).join('')}</select>`:''}
     ${V.cls?'<button class="hbtn" id="btnChest" title="Óranyitó láda a kivetítőre">🧰 Napi láda</button>':''}<button class="hbtn" id="btnRef" title="Frissítés">⟳</button><button class="hbtn" id="btnOut">Kilépés</button></header>
-   <nav>${tabs.map(([k,n])=>`<button data-tab="${k}" class="${V.tab===k?'on':''}">${n}${k==='manage'&&V.stats&&V.stats.coupons.length?` <span class="pill y">${V.stats.coupons.length}</span>`:''}${k==='polls'&&pollPending()?` <span class="pill y" title="jóváhagyásra vár">${pollPending()}</span>`:''}${k==='feedback'&&(fbUnread()||fbNew())?` <span class="pill r" title="${fbUnread()?'olvasatlan':'új'}">${fbUnread()||fbNew()}</span>`:''}</button>`).join('')}</nav>
+   <nav>${tabs.map(([k,n])=>`<button data-tab="${k}" class="${V.tab===k?'on':''}">${n}${k==='manage'&&V.stats&&V.stats.coupons.length?` <span class="pill y">${V.stats.coupons.length}</span>`:''}${k==='forge'&&forgePending()?` <span class="pill y" title="jóváhagyásra vár">${forgePending()}</span>`:''}${k==='polls'&&pollPending()?` <span class="pill y" title="jóváhagyásra vár">${pollPending()}</span>`:''}${k==='feedback'&&(fbUnread()||fbNew())?` <span class="pill r" title="${fbUnread()?'olvasatlan':'új'}">${fbUnread()||fbNew()}</span>`:''}</button>`).join('')}</nav>
    <main id="main"></main>`;
   const m=$('main');
   if(!V.classes.length&&V.tab!=='manage')V.tab='manage';
-  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():manageHTML();
+  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():V.tab==='forge'?forgeHTML():manageHTML();
   if($('selCls'))$('selCls').onchange=async e=>{V.cls=e.target.value;localStorage.setItem('mk-t-cls',V.cls);V.student=null;V.detail=null;V.newPins=null;V.privDraft=null;await refresh()};
   if($('selPer'))$('selPer').onchange=async e=>{V.period=+e.target.value;V.detail=null;await refresh();if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnRef').onclick=async()=>{await loadClasses();await refresh();if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnOut').onclick=logout;
   if($('btnChest'))$('btnChest').onclick=chestOpen;
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
 
 /* ---------- Áttekintés ---------- */
 function topicMax(s,tp){const p=s.prog&&s.prog[tp];return p?p.max:null}
 function overviewHTML(){
   const st=V.stats;if(!st)return '<p class="muted">Nincs adat.</p>';
   const S=st.students,N=S.length,act=S.filter(s=>s.n>0).length,tot=S.reduce((a,s)=>a+s.n,0),ok=S.reduce((a,s)=>a+s.ok,0);
-  const cols=[['nick','Becenév'],['last_seen','Utoljára'],['days','Aktív nap'],['n','Feladat'],['acc','Helyes'],['betus','Összevonás'],['zk','Zárójel/kiemelés'],['clvl','Karakter'],['grades','Jegyek']];
-  const val=(s,k)=>k==='acc'?(s.n?s.ok/s.n:-1):k==='betus'||k==='zk'?(topicMax(s,k)||0):k==='grades'?effGrades(s).length:k==='last_seen'?(s.last_seen?new Date(s.last_seen).getTime():0):k==='nick'?s.nick.toLowerCase():(s[k]||0);
+  const cols=[['nick','Becenév'],['last_seen','Utolsó válasz'],['days','Aktív nap'],['n','Feladat'],['acc','Helyes'],['betus','Összevonás'],['zk','Zárójel/kiemelés'],['clvl','Karakter'],['grades','Jegyek']];
+  const val=(s,k)=>k==='acc'?(s.n?s.ok/s.n:-1):k==='betus'||k==='zk'?(topicMax(s,k)||0):k==='grades'?effGrades(s).length:k==='last_seen'?((s.last_ans||s.last_seen)?new Date(s.last_ans||s.last_seen).getTime():0):k==='nick'?s.nick.toLowerCase():(s[k]||0);
   const rows=[...S].sort((a,b)=>{const x=val(a,V.sort),y=val(b,V.sort);return (x>y?1:x<y?-1:0)*V.sortDir});
   return `<h2>${esc(curClass().name)} – áttekintés</h2>
    <div class="kpis"><div class="kpi"><b>${act} / ${N}</b><span>gyakorolt az időszakban</span></div>
@@ -234,7 +236,7 @@ function overviewHTML(){
     <div class="kpi"><b>${st.coupons.length}</b><span>beváltásra váró kupon</span></div></div>
    ${N?`<div class="tw"><table id="ovt"><thead><tr>${cols.map(([k,n])=>`<th data-sort="${k}">${n}${V.sort===k?(V.sortDir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>
    ${rows.map(s=>`<tr class="click ${s.n?'':'idle'}" data-stu="${s.id}"><td><b>${esc(s.nick)}</b>${s.active?'':' <span class="pill r">letiltva</span>'}${s.locked?' <span class="pill y">zárolva</span>':''}</td>
-     <td>${ago(s.last_seen)}</td><td>${s.days}</td><td>${s.n}</td>
+     <td title="${s.last_ans!==undefined?`Utolsó megoldott feladat: ${s.last_ans?new Date(s.last_ans).toLocaleString('hu-HU'):'még nincs'} · ma ${s.n_today||0} feladat, kb. ${s.min_today||0} perc aktív (két válasz között legfeljebb 3 perc számít) · app megnyitva: ${ago(s.last_seen)}`:''}">${s.last_ans!==undefined?`${ago(s.last_ans)}${s.n_today?`<div class="small">ma ${s.n_today} f. · ${s.min_today} p</div>`:''}`:ago(s.last_seen)}</td><td>${s.days}</td><td>${s.n}</td>
      <td>${s.n?`<div style="display:flex;gap:6px;align-items:center"><div class="bar ok" style="width:60px"><i style="width:${pct(s.ok,s.n)}%"></i></div>${pct(s.ok,s.n)}%</div>`:'–'}</td>
      <td class="stars">${stars(topicMax(s,'betus'))}</td><td class="stars">${stars(topicMax(s,'zk'))}</td>
      <td>${s.clvl?`${s.clvl}. szint${s.cls?' · '+(CLS_NAME[s.cls]||''):''}`:'–'}${petList(s).length?` <span class="small" title="${petList(s).map(p=>esc(p.name)).join(', ')}">🐾${petList(s).length}</span>`:''}</td>
@@ -464,6 +466,20 @@ boot();
    A statisztikán kívüli fiókok (pl. a saját tesztfiókod) szavazata nem számít. */
 const PH={javaslat:'Javaslatgyűjtés',szavazas:'Szavazás',lezart:'Lezárva'};
 const NAME_POLL={title:'Mi legyen a játék neve?',question:'A játék új nevet kaphat. Javasolj te is, aztán szavazz! A végső döntés a tanáré.',opts:['Matek-kaland (a mostani)','Számfölde','Hétpróba','Az Ismeretlen Szigetei','X-szigetek']};
+/* v1.8: FELADATKOVÁCS – a diákok (12. szinttől) saját összevonós feladatai; jóváhagyás után az osztály Arénájába kerülnek */
+let FORGE_T=null;const forgePending=()=>FORGE_T?FORGE_T.filter(x=>x.status==='pending').length:0;
+async function loadForge(){if(!V.cls)return;try{FORGE_T=await rpc('teacher_forge_list',{p_class:V.cls})}catch(e){FORGE_T=null}}
+function forgeHTML(){if(!FORGE_T)return '<p class="muted">Betöltés… (ha nem jelenik meg, futtasd le a v1.8 SQL-t)</p>';
+  const st={pending:'<span class="pill y">vár</span>',ok:'<span class="pill g">az Arénában</span>',no:'<span class="pill r">elutasítva</span>'};
+  return `<h2>⚒️ Kovácsolt feladatok</h2><p class="muted small">A 12. szinttől a diákok saját összevonós feladatot küldhetnek be. A gép már ellenőrizte a szabályokat és a diák saját megoldását; neked csak azt kell eldöntened, bekerüljön-e az Arénába (~15% eséllyel jön, a megfelelő fokozaton). Elutasításnál az indoklás „Levél a Mestertől”-ként megy a diáknak.</p>
+   ${FORGE_T.length?`<div class="tw"><table><thead><tr><th>Diák</th><th>Feladat</th><th>Fokozat</th><th>Állapot</th><th>Megoldva / elrontva</th><th></th></tr></thead><tbody>
+   ${FORGE_T.map(x=>`<tr><td><b>${esc(x.nick)}</b><div class="small muted">${new Date(x.at).toLocaleDateString('hu-HU')}</div></td><td><code>${esc(x.expr)}</code>${x.note?`<div class="small muted">${esc(x.note)}</div>`:''}</td><td>${'★'.repeat(x.level)}</td><td>${st[x.status]||x.status}</td><td>${x.solved} / ${x.failed}</td>
+     <td>${x.status!=='ok'?`<button class="btn sm" data-fok="${x.id}">Elfogadom</button>`:''} ${x.status!=='no'?`<button class="btn sm ghost" data-fno="${x.id}">Elutasítom</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Még nem érkezett kovácsolt feladat.</p>'}`}
+document.addEventListener('click',async e=>{const ok=e.target.closest('[data-fok]'),no=e.target.closest('[data-fno]');if(!ok&&!no)return;
+  const id=+(ok||no).dataset[ok?'fok':'fno'];let note=null;
+  if(no){note=prompt('Miért nem kerül be? (A diák levélben megkapja. Üresen hagyva nem megy levél.)','');if(note===null)return}
+  try{await rpc('teacher_forge_review',{p_id:id,p_ok:!!ok,p_note:note})}catch(err){alert('Nem sikerült: '+err.message);return}
+  await loadForge();render()});
 async function loadPolls(){
   V.polls=null;V.pollErr='';if(!V.cls)return;
   try{V.polls=await api(`polls?class_id=eq.${V.cls}&order=created_at.desc`);
