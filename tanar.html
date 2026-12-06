@@ -104,6 +104,15 @@ details.tlog summary{cursor:pointer;color:var(--acc2);font-weight:700}
 .chpanel summary{cursor:pointer;color:#f4ecd8}
 .chpanel table{border-collapse:collapse;width:100%;margin-top:6px}.chpanel td{padding:2px 6px;border-bottom:1px solid #ffffff14}
 .chpanel label{margin-right:10px}
+.tbbar{position:relative;height:22px;border-radius:11px;background:var(--card2);border:1px solid var(--line);margin:8px 0 4px;overflow:hidden}
+.tbbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c0392b,#e67e22)}.tbbar u{position:absolute;top:-2px;bottom:-2px;width:3px;background:#3a8fd0;text-decoration:none}
+.tbbar span{position:relative;display:block;text-align:center;font-size:.8rem;font-weight:700;line-height:20px}
+.tbbar.big{height:40px;border-radius:20px;background:#ffffff14;border-color:#ffffff40;max-width:760px;margin:12px 0}.tbbar.big span{font-size:1.3rem;line-height:38px;color:#fff;text-shadow:0 1px 3px #000}.tbbar.big u{background:#8fd3ff;box-shadow:0 0 8px #8fd3ff}
+.chboss{display:flex;gap:24px;align-items:center;text-align:left;width:100%;max-width:1000px;margin:0 auto 10px}.chbimg{flex:0 0 auto;height:min(46vh,420px);width:min(30vw,280px);display:flex;align-items:flex-end;justify-content:center;font-size:8rem}
+.chbimg img{filter:drop-shadow(0 10px 30px #000a)}
+.cqov{position:fixed;inset:0;z-index:400;background:rgba(10,8,20,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.cqbox{background:var(--card);color:var(--ink,#222);border-radius:16px;padding:18px 22px;max-width:520px;width:100%;box-shadow:0 10px 40px #0008;border:3px solid #c9971a}
+.cqbox h3{margin:0 0 10px}.cqrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -214,7 +223,7 @@ async function loadStats(){V.stats=V.cls?await rpc('teacher_class_stats',{p_clas
 async function loadFeedback(){V.fb=null;if(!V.cls)return;const q=x=>api('feedback?class_id=eq.'+V.cls+'&select=id,nick,kind,body,app_version,screen,device,status,created_at'+x+'&order=created_at.desc&limit=500');
   try{V.fb=await q(',read_at,reward_gold,reward_xp,note,notified_at,student_seen_at');V.fbV16=true}   // v1.6 oszlopok
   catch(e){V.fbV16=false;try{V.fb=await q('')}catch(e2){V.fb=null;V.fbErr=e2.message}}}
-async function refresh(){try{await loadStats()}catch(e){toast('Hiba: '+e.message)}await loadPolls();await loadForge();render()}
+async function refresh(){try{await loadStats()}catch(e){toast('Hiba: '+e.message)}await loadPolls();await loadForge();await loadBoss();render()}
 
 /* ---------- belépés ---------- */
 function loginView(msg){
@@ -233,28 +242,28 @@ async function boot(){
   V.cls=localStorage.getItem('mk-t-cls')||null;
   try{await rpc('teacher_hello',{p_name:''});await loadClasses();await loadStats()}catch(e){return loginView('A belépés lejárt, lépj be újra.')}
   if(!V.classes.length)V.tab='manage';
-  render();
+  render();loadBoss().then(()=>{if(V.tab==='boss')render()});couponReqPoll();
 }
 
 /* ---------- keret ---------- */
 function render(){
-  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['heroes','Hősök'],['polls','Szavazás'],['forge','Kovácsműhely'],['manage','Kezelés']];
+  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['heroes','Hősök'],['boss','😈 Főgonosz'],['polls','Szavazás'],['forge','Kovácsműhely'],['manage','Kezelés']];
   $('app').innerHTML=`<header><h1>Matek-kaland<small>Tanári felület · ${esc(SESS.email||'')}</small></h1><div class="sp"></div>
     ${V.classes.length?`<select class="hsel" id="selCls">${V.classes.map(c=>`<option value="${c.id}" ${c.id===V.cls?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <select class="hsel" id="selPer">${[[7,'Utolsó 7 nap'],[30,'Utolsó 30 nap'],[120,'Utolsó 4 hónap'],[365,'Egész tanév']].map(([d,n])=>`<option value="${d}" ${+d===V.period?'selected':''}>${n}</option>`).join('')}</select>`:''}
-    ${V.cls?'<button class="hbtn" id="btnChest" title="Óranyitó láda a kivetítőre">🧰 Napi láda</button>':''}<button class="hbtn" id="btnRef" title="Frissítés">⟳</button><button class="hbtn" id="btnOut">Kilépés</button></header>
+    ${V.cls?'<button class="hbtn" id="btnChest" title="Óranyitó láda a kivetítőre">🧰 Napi láda</button><button class="hbtn" data-bv="open" title="Közös Főgonosz a kivetítőre, sorsolás a táblához">😈 Főgonosz</button>':''}<button class="hbtn" id="btnRef" title="Frissítés">⟳</button><button class="hbtn" id="btnOut">Kilépés</button></header>
    <nav>${tabs.map(([k,n])=>`<button data-tab="${k}" class="${V.tab===k?'on':''}">${n}${k==='manage'&&V.stats&&V.stats.coupons.length?` <span class="pill y">${V.stats.coupons.length}</span>`:''}${k==='forge'&&forgePending()?` <span class="pill y" title="jóváhagyásra vár">${forgePending()}</span>`:''}${k==='polls'&&pollPending()?` <span class="pill y" title="jóváhagyásra vár">${pollPending()}</span>`:''}${k==='feedback'&&(fbUnread()||fbNew())?` <span class="pill r" title="${fbUnread()?'olvasatlan':'új'}">${fbUnread()||fbNew()}</span>`:''}</button>`).join('')}</nav>
    <main id="main"></main>`;
   const m=$('main');
   if(!V.classes.length&&V.tab!=='manage')V.tab='manage';
-  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():V.tab==='forge'?forgeHTML():V.tab==='heroes'?heroesHTML():manageHTML();
+  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():V.tab==='forge'?forgeHTML():V.tab==='heroes'?heroesHTML():V.tab==='boss'?bossTabHTML():manageHTML();
   if($('selCls'))$('selCls').onchange=async e=>{V.cls=e.target.value;localStorage.setItem('mk-t-cls',V.cls);V.student=null;V.detail=null;V.newPins=null;V.privDraft=null;await refresh()};
   if($('selPer'))$('selPer').onchange=async e=>{V.period=+e.target.value;V.detail=null;await refresh();if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnRef').onclick=async()=>{await loadClasses();await refresh();if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnOut').onclick=logout;
   if($('btnChest'))$('btnChest').onclick=chestOpen;
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='boss')loadBoss().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
 
 /* ---------- Áttekintés ---------- */
 function topicMax(s,tp){const p=s.prog&&s.prog[tp];return p?p.max:null}
@@ -422,8 +431,8 @@ function manageHTML(){
   if(!V.privDraft)for(const d of DEFAULT_PRIVS)if(/^k\d+$/.test(d.id)&&!privs.some(p=>p.id===d.id))privs.push({...d});   // v1.3: új alapkiváltságok
   V.privDraft=privs;
   return `<h2>Kezelés – ${esc(c.name)}</h2>
-   ${st&&st.coupons.length?`<h3>Beváltásra váró kuponok (${st.coupons.length})</h3><table><thead><tr><th>Diák</th><th>Kiváltság</th><th>Kód</th><th>Mikor</th><th></th></tr></thead><tbody>
-    ${st.coupons.map(k=>`<tr><td>${esc(k.nick)}</td><td>${esc(k.name)}${k.is_test?' <span class="pill y">dolgozat</span>':''}</td><td><code><b>${esc(k.code)}</b></code></td><td class="small">${fmtDT(k.created_at)}</td>
+   ${st&&st.coupons.length?`<h3>Beváltásra váró kuponok (${st.coupons.filter(k=>!['k8','k9'].includes(k.priv_id)).length})</h3><p class="small muted">A diák az órán a „Most használom” gombbal kéri, ilyenkor itt felugrik egy ablak. A kuponok 3 hét után lejárnak és eltűnnek innen. A 3D-s társ és a hősmatrica a Főgonosz fülön, a Nyomtatási sorban van.</p><table><thead><tr><th>Diák</th><th>Kiváltság</th><th>Kód</th><th>Mikor</th><th></th></tr></thead><tbody>
+    ${st.coupons.filter(k=>!['k8','k9'].includes(k.priv_id)).map(k=>`<tr><td>${esc(k.nick)}</td><td>${k.extra?'✨ ':''}${esc(k.name)}${k.is_test?' <span class="pill y">dolgozat</span>':''}${k.use_req_at?' <span class="pill y">most kéri</span>':''}</td><td><code><b>${esc(k.code)}</b></code></td><td class="small">${fmtDT(k.created_at)} · lejár ${new Date(Date.parse(k.created_at)+21*864e5).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})}</td>
      <td><button class="btn sm" data-redeem="${k.student_id}|${esc(k.cid)}">Beváltva</button></td></tr>`).join('')}</tbody></table>`:''}
    <div class="grid2" style="margin-top:14px">
     <div><h3>Új diákok</h3><p class="small muted">Soronként egy becenév. A rendszer mindegyiknek 4 jegyű PIN-t ad. A PIN-t csak most látod, utána legfeljebb újat tudsz generálni.</p>
@@ -647,7 +656,7 @@ const CHEST_SVG=`<svg viewBox="0 0 220 180" width="1em" height="0.82em" aria-hid
 const CH={st:null,pick:'',exclude:[],busy:false};
 function chestOpen(){
   let o=$('chov');if(!o){o=document.createElement('div');o.id='chov';o.className='chov';document.body.appendChild(o)}
-  CH.exclude=[];CH.pick='';chestLoad();
+  o.dataset.mode='chest';CH.exclude=[];CH.pick='';chestLoad();loadBoss().then(chestRender);
 }
 function chestClose(){const o=$('chov');if(o)o.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 async function chestLoad(){try{CH.st=await rpc('teacher_day_state',{p_class:V.cls})}catch(e){CH.st=null;CH.err=e.message}chestRender()}
@@ -655,7 +664,7 @@ const evOf=id=>mkEvById(id);
 function chEvHTML(e){if(!e)return '';const rn={c:'Napi esemény',r:'Ritka esemény',l:'✦ Legendás esemény ✦',u:'Ünnepi esemény'}[e.r]||'';
   return `<div class="chev r-${e.r}"><div class="ic">${e.ic||'✨'}</div><div class="rar">${rn}</div><h2>${esc(e.n)}</h2><p>${esc((e.d||'').replace('{e0}','Az első aréna-ellenfél'))}</p>${e.ora?'<p style="font-size:1rem;opacity:.75;margin-top:8px">(az órán történik)</p>':''}</div>`}
 function chestRender(){
-  const o=$('chov');if(!o)return;const st=CH.st,c=curClass();
+  const o=$('chov');if(!o||o.dataset.mode==='boss')return;const st=CH.st,c=curClass();
   if(!st){o.innerHTML=`<div class="chtop"><b>🧰 Napi láda</b><span class="sp"></span><button data-ch="close">✕ Bezár</button></div><div class="chstage"><p class="chsub">Nem sikerült betölteni.${CH.err&&/teacher_day_state|function/.test(CH.err)?' Lefuttattad a <b>v1.3-napi-esemeny.sql</b> fájlt a Supabase-ben?':''}</p><p class="small">${esc(CH.err||'')}</p></div>`;return}
   const hol=mkHoliday(st.day),day=new Date(st.day).toLocaleDateString('hu-HU',{month:'long',day:'numeric',weekday:'long'});
   const opts=MK_EVENTS.map(e=>`<option value="${e.id}" ${CH.pick===e.id?'selected':''}>${e.kezi?'✋ ':''}${({c:'',r:'[ritka] ',l:'[legendás] '})[e.r]}${esc(e.n)}</option>`).join('');
@@ -663,8 +672,9 @@ function chestRender(){
     <button data-ch="fs">⛶ Teljes képernyő</button><button data-ch="close">✕ Bezár</button></div>`;
   let body;
   if(st.opened){
-    body=`<p class="chtitle">A mai esemény${st.ev2?'ek':''}</p>${st.opener_nick&&st.how==='class'?`<p class="chsub">Kinyitotta: <b>${esc(st.opener_nick)}</b> · 🪑 Jutalma: ma ő választja ki, hova ül!</p>`:st.how==='auto'?'<p class="chsub">A láda magától nyílt ki.</p>':''}
+    body=`<p class="chtitle">A mai esemény${st.ev2?'ek':''}</p>${st.opener_nick&&st.how==='class'?`<p class="chsub">Kinyitotta: <b>${esc(st.opener_nick)}</b>${BV.boss&&BV.boss.active&&BV.boss.left>0?' · 🎲 Ő indítja a sorsolást a táblához!':''}</p>`:st.how==='auto'?'<p class="chsub">A láda magától nyílt ki.</p>':''}
       ${chEvHTML(evOf(st.ev))}${chEvHTML(evOf(st.ev2))}
+      ${BV.boss&&BV.boss.active&&BV.boss.left>0?`<p><button class="chbtn" data-bv="open">😈 Tovább: ${esc(BV.boss.name)} – sorsolás a táblához</button></p>`:''}
       <details class="chpanel"><summary>Tanári: esemény cseréje / visszazárás</summary>
        <p><select id="chSwap">${opts}</select> <button class="chbtn g" data-ch="swap">Csere erre</button></p>
        <p><button class="chbtn g" data-ch="reset">🔒 Visszazárás (a mai nap újraindul, sorsolással együtt)</button></p></details>`;
@@ -678,7 +688,7 @@ function chestRender(){
   }else{
     body=`<p class="chsub">A mai ládanyitó:</p><div class="chname">${esc(st.opener_nick)}</div>
       <button class="chbox" id="chBox" data-ch="open" title="Kattints a ládára!">${CHEST_SVG}</button>
-      <p class="chsub" style="margin-top:14px">${esc(st.opener_nick)}, kattints a ládára! A jutalmad: 🪑 ma te választod ki, hova ülsz.</p>
+      <p class="chsub" style="margin-top:14px">${esc(st.opener_nick)}, kattints a ládára! ${BV.boss&&BV.boss.active&&BV.boss.left>0?' Utána te indítod a sorsolást a táblához!':''}</p>
       <p><button class="chbtn g" data-ch="redraw">Nincs itt – újrasorsolás</button></p>${chTicketPanel(st)}`;
   }
   o.innerHTML=top+`<div class="chstage">${body}</div>`;
@@ -739,6 +749,138 @@ document.addEventListener('click',async e=>{
   else if(a==='reset'){if(!confirm('Visszazárod a mai ládát? A sorsolás is újraindul.'))return;try{CH.st=await rpc('teacher_day_reset',{p_class:V.cls});CH.exclude=[];chestRender()}catch(x){toast('Hiba: '+x.message)}}
 });
 
+
+/* ---------- v1.9 KÖZÖS FŐGONOSZ, SORSOLÁS A TÁBLÁHOZ, KUPON-JÓVÁHAGYÁS, NYOMTATÁSI SOR, OSZTÁLYKASSZA ---------- */
+const BOARD_DMG=30;   // a táblánál megoldott feladat: a ★★★ jó válasz dupla sebzése
+const BV={boss:null,fund:null,err:null,draw:null,exclude:[],dmg:BOARD_DMG,busy:false};
+async function loadBoss(){if(!V.cls)return;BV.err=null;
+  try{BV.boss=await rpc('teacher_boss_state',{p_class:V.cls})}catch(e){BV.boss=null;BV.err=e.message}
+  try{BV.fund=await rpc('teacher_fund_state',{p_class:V.cls})}catch(e){BV.fund=null}}
+const bossImgT=b=>`<img src="${esc(b.img||'')}" alt="" style="max-height:100%;max-width:100%" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'😈'}))">`;
+function bossBarT(b,big){const pct=Math.max(0,b.left/b.hp*100),fl=b.floor/b.hp*100;
+  return `<div class="tbbar ${big?'big':''}"><i style="width:${pct}%"></i>${b.broken?'':`<u style="left:${fl}%"></u>`}<span>${b.left} / ${b.hp}</span></div>`}
+function bossShieldT(b){return b.broken?`🛡️💥 A pajzs leomlott – ${b.hitters} hős vitt be legalább ${b.shield_hits} ütést.`
+  :`🛡️ Pajzs: <b>${b.hitters} / ${b.need}</b> hős vitt be legalább ${b.shield_hits} ütést (a csatlakozottak ${b.shield_pct}%-a kell). Addig nem megy ${Math.round(b.floor/b.hp*100)}% alá.`}
+/* a kivetítőre: csak létszám, nevek nélkül (kivéve a táblánál sikerrel megoldókat) */
+function bossProjHTML(){
+  const b=BV.boss;if(!b)return '';const won=b.left<=0,over=Date.now()>=Date.parse(b.ends_at);
+  const d=BV.draw;
+  const drawUI=won||over||!b.active?'':d?`<div class="chname">${esc(d.nick)}</div><p class="chsub">a táblához! Ha jól oldja meg: <b>−${BV.dmg}</b> Krampusznak.</p>
+      <p><button class="chbtn" data-bv="ok">✔ Jó megoldás</button><button class="chbtn g" data-bv="no">✘ Most nem sikerült</button><button class="chbtn g" data-bv="pass">↻ Passzol – új sorsolás</button></p>
+      <p class="chsub" style="font-size:1rem">Önkéntes jött helyette? <select id="bvVol" style="font-size:1rem">${(d.pool||[]).map(p=>`<option value="${p.id}">${esc(p.nick)}</option>`).join('')}</select> <button class="chbtn g" data-bv="vol">✔ Az önkéntes jól megoldotta</button></p>`
+    :`<div class="chname" id="bvName">&nbsp;</div><p><button class="chbtn" data-bv="draw">🎲 Sorsolás a táblához</button></p><p class="chsub" style="font-size:1rem">A ládanyitó indítja. A kisorsolt hős a táblánál oldja meg a nap Főgonosz-feladatát. Passzolni szabad.</p>`;
+  return `<div class="chboss"><div class="chbimg">${bossImgT(b)}</div><div style="flex:1;min-width:0">
+     <p class="chtitle" style="margin:0">😈 ${esc(b.name)}</p>
+     ${bossBarT(b,true)}
+     <p class="chsub" style="margin:4px 0">${won?'🎉 <b>LEGYŐZTÜK!</b>':over?'Krampusz ezúttal elszökött.':bossShieldT(b)}</p>
+     ${b.reward?`<p class="chsub" style="margin:4px 0">🎁 Az osztály jutalma: <b>${esc(b.reward)}</b></p>`:''}
+     ${(b.board||[]).length?`<p class="chsub" style="margin:4px 0;font-size:1rem">🎲 A táblánál: ${b.board.map(x=>`${esc(x.nick||'az osztály')} −${x.dmg}`).join(' · ')}</p>`:''}
+   </div></div>${drawUI}`}
+function bossOpen(){
+  let o=$('chov');if(!o){o=document.createElement('div');o.id='chov';o.className='chov';document.body.appendChild(o)}
+  o.dataset.mode='boss';BV.draw=null;BV.exclude=[];bossProjRender();loadBoss().then(bossProjRender)}
+function bossProjRender(){
+  const o=$('chov');if(!o||o.dataset.mode!=='boss')return;const c=curClass();
+  o.innerHTML=`<div class="chtop"><b>😈 Közös Főgonosz · ${esc(c?c.name:'')}</b><span class="sp"></span><button data-bv="refresh">⟳</button><button data-ch="fs">⛶ Teljes képernyő</button><button data-ch="close">✕ Bezár</button></div>
+   <div class="chstage">${BV.boss?bossProjHTML():`<p class="chsub">${BV.err&&/teacher_boss_state|function/.test(BV.err)?'Lefuttattad a <b>v1.9-fogonosz-kuponok.sql</b> fájlt a Supabase-ben?':'Most nincs Főgonosz. A Főgonosz fülön indíthatsz újat.'}</p>`}</div>`}
+async function bvDraw(){
+  if(BV.busy)return;BV.busy=true;
+  try{const w=await rpc('teacher_boss_draw',{p_class:V.cls,p_exclude:BV.exclude});
+    const names=(w.pool||[]).map(p=>p.nick),el=$('bvName');
+    if(el&&names.length>1){el.classList.add('spin');let d=60,t=0;
+      await new Promise(res=>{const step=()=>{el.textContent=names[Math.floor(Math.random()*names.length)];t+=d;d*=1.09;if(t<3000)setTimeout(step,d);else res()};step()});el.classList.remove('spin')}
+    BV.draw=w;chConfetti(20,['🎲','✨']);bossProjRender()}
+  catch(e){toast(/no_students/.test(e.message)?'Nincs kit sorsolni.':'Hiba: '+e.message)}
+  BV.busy=false}
+async function bvBoard(sid,note){
+  try{BV.boss=await rpc('teacher_boss_board',{p_boss:BV.boss.id,p_student:sid,p_dmg:BV.dmg,p_note:note||'táblánál'});BV.draw=null;
+    chConfetti(40,['💥','⭐','😈']);bossProjRender();if(V.tab==='boss')render()}catch(e){toast('Hiba: '+e.message)}}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-bv]');if(!t||t.tagName==='SELECT')return;const a=t.dataset.bv;
+  if(a==='open')bossOpen();
+  else if(a==='refresh'){await loadBoss();bossProjRender();if(V.tab==='boss')render()}
+  else if(a==='draw')bvDraw();
+  else if(a==='ok'&&BV.draw)bvBoard(BV.draw.id,'táblánál');
+  else if(a==='vol'){const v=$('bvVol');if(v)bvBoard(v.value,'önkéntes a táblánál')}
+  else if(a==='no'){BV.draw=null;bossProjRender()}
+  else if(a==='pass'&&BV.draw){BV.exclude.push(BV.draw.id);BV.draw=null;bossProjRender();setTimeout(bvDraw,50)}
+  else if(a==='upd'){try{const hp=parseInt($('bvHp').value)||null,end=$('bvEnd').value?new Date($('bvEnd').value).toISOString():null,rw=$('bvRew').value;
+      BV.boss=await rpc('teacher_boss_update',{p_boss:BV.boss.id,p_hp:hp,p_ends:end,p_reward:rw});toast('Mentve');render()}catch(x){toast('Hiba: '+x.message)}}
+  else if(a==='new'){try{const nm=$('bnName').value.trim(),hp=parseInt($('bnHp').value),st=new Date($('bnStart').value),en=new Date($('bnEnd').value);
+      if(!nm||!hp||!(en>st))return toast('Add meg a nevet, az életerőt és a dátumokat!');
+      const opts=$('bnOpts').value.split('\n').map(x=>x.trim()).filter(Boolean);
+      BV.boss=await rpc('teacher_boss_create',{p_class:V.cls,p_name:nm,p_img:$('bnImg').value.trim(),p_hp:hp,p_starts:st.toISOString(),p_ends:en.toISOString(),
+        p_question:opts.length?'Mi legyen az osztály jutalma, ha legyőzzük? Nem lehet olyan, ami a tanulást hátráltatja.':null,p_options:opts});
+      toast('Az új Főgonosz elindult');await loadPolls();render()}catch(x){toast('Hiba: '+x.message)}}
+  else if(a==='fnew'){try{const g=parseInt($('fnGoal').value);if(!$('fnTitle').value.trim()||!g)return toast('Add meg a címet és a célösszeget!');
+      if(BV.fund&&!BV.fund.closed_at&&!confirm('A mostani cél lezárul. Mehet?'))return;
+      BV.fund=await rpc('teacher_fund_create',{p_class:V.cls,p_title:$('fnTitle').value,p_descr:$('fnDescr').value,p_goal:g,p_max_pct:parseInt($('fnPct').value)||15});toast('Új kassza-cél');render()}catch(x){toast('Hiba: '+x.message)}}
+  else if(a==='fclose'){if(!confirm('Lezárod a kasszát? (pl. a közös óra megvolt)'))return;try{BV.fund=await rpc('teacher_fund_close',{p_fund:BV.fund.id});render()}catch(x){toast('Hiba: '+x.message)}}
+  else if(a.startsWith('pr:')){const [,sid,cid,st]=a.split(':');try{await rpc('teacher_coupon_print',{p_student:sid,p_cid:cid,p_state:st});await refresh();toast('Mentve')}catch(x){toast('Hiba: '+x.message)}}
+});
+const dtLocal=s=>{const d=new Date(s);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+function bossTabHTML(){
+  const b=BV.boss,f=BV.fund,c=curClass();if(!c)return '<h2>Főgonosz</h2><p>Először hozz létre egy osztályt.</p>';
+  const nextMon=(()=>{const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));d.setHours(0,0,0,0);return d})(),nextSat=new Date(+nextMon+5*864e5);
+  const prints=(V.stats?V.stats.coupons:[]).filter(k=>['k8','k9'].includes(k.priv_id));
+  const PS={sor:'sorban',nyomtatas:'nyomtatás alatt',kesz:'kész, átadásra vár'};
+  return `<h2>Közös Főgonosz</h2>
+   ${BV.err&&/function|schema/.test(BV.err)?'<p class="err">Lefuttattad a v1.9-fogonosz-kuponok.sql fájlt a Supabase-ben?</p>':''}
+   ${b?`<div class="box"><div style="display:flex;gap:14px;align-items:center"><div style="width:90px;height:120px;font-size:3rem;display:flex;align-items:flex-end;justify-content:center">${bossImgT(b)}</div><div style="flex:1">
+     <h3 style="margin:0">${esc(b.name)}</h3><div class="small muted">${fmtDT(b.starts_at)} – ${fmtDT(b.ends_at)} · ${b.active?'<span class="pill g">tart</span>':Date.now()<Date.parse(b.starts_at)?'<span class="pill y">még nem indult</span>':'<span class="pill">véget ért</span>'}</div>
+     ${bossBarT(b)}<div class="small">${bossShieldT(b)} · összes sebzés: ${b.dmg}</div>
+     <div class="small">Jutalom: ${b.reward?`<b>${esc(b.reward)}</b>`:b.poll_id?`a szavazás állapota: <b>${{javaslat:'javaslatgyűjtés',szavazas:'szavazás',lezart:'lezárva'}[b.poll_phase]||'–'}</b> (Szavazás fül – a lezárás után a nyertes lesz a jutalom)`:'–'}</div>
+     <p><button class="btn" data-bv="open">📽 Kivetítés + sorsolás a táblához</button> <button class="btn ghost" data-bv="refresh">⟳</button></p></div></div>
+     <details style="margin-top:8px"><summary class="small"><b>Diákonként</b> (ne vetítsd ki)</summary><table><thead><tr><th>Diák</th><th>Ütés</th><th>Sebzés</th><th>Ma</th></tr></thead><tbody>
+      ${(b.students||[]).map(s=>`<tr><td>${esc(s.nick)}</td><td>${s.hits}${s.hits>=b.shield_hits?' ✓':''}</td><td>${s.dmg}</td><td class="small">${s.today}/${b.cap_day}</td></tr>`).join('')}</tbody></table></details>
+     <details style="margin-top:8px"><summary class="small"><b>Módosítás</b></summary><p class="small">
+      Életerő <input id="bvHp" type="number" value="${b.hp}" style="width:90px"> · Vége <input id="bvEnd" type="datetime-local" value="${dtLocal(b.ends_at)}"> ·
+      Jutalom kézzel (üresen: a szavazás nyertese) <input id="bvRew" value="${esc(b.reward&&!b.poll_id?b.reward:'')}" style="width:220px"> <button class="btn sm" data-bv="upd">Mentés</button></p>
+      <p class="small muted">Sebzés: ★ 5, ★★ 10, ★★★ 15 jó válaszonként (részben jó vagy 2 segítség után a fele), diákonként naponta legfeljebb ${b.cap_day}. A táblánál megoldott feladat: ${BOARD_DMG}. A teszt- és a letiltott fiókok nem számítanak.</p></details></div>`
+    :'<p class="muted">Most nincs futó Főgonosz.</p>'}
+   <details class="box"><summary><b>Új Főgonosz indítása</b></summary>
+    <p class="small">Név <input id="bnName" style="width:260px"> · Kép <input id="bnImg" value="Szornyek/fogonosz-krampusz.webp" style="width:260px"></p>
+    <p class="small">Életerő <input id="bnHp" type="number" value="3000" style="width:90px"> · Kezdete <input id="bnStart" type="datetime-local" value="${dtLocal(nextMon)}"> · Vége <input id="bnEnd" type="datetime-local" value="${dtLocal(nextSat)}"></p>
+    <p class="small">Jutalom-szavazás induló lehetőségei (soronként egy, legfeljebb 40 karakter; üresen nincs szavazás):<br><textarea id="bnOpts" style="min-height:70px">30 mp tánc a Mestertől\nOsztálylakoma\nEgész órás zene\nKahoot vagy Plickers az óra végén</textarea></p>
+    <p><button class="btn" data-bv="new">Indítás</button></p></details>
+
+   <h2>Osztálykassza</h2>
+   ${f?`<div class="box"><h3 style="margin:0">${esc(f.title)}</h3><div class="small muted">${esc(f.descr)}</div>
+     <div class="tbbar"><i style="width:${Math.min(100,f.total/f.goal*100)}%;background:linear-gradient(90deg,#c9971a,#ffe08a)"></i><span>${f.total} / ${f.goal} AP</span></div>
+     <div class="small">${f.givers} befizető · egy diák legfeljebb ${f.cap} AP-t adhat (${f.max_pct}%)${f.reached_at?` · <b>🎉 összegyűlt (${fmtDT(f.reached_at)})</b>`:''}${f.closed_at?` · lezárva ${fmtDT(f.closed_at)}`:''}</div>
+     ${(f.list||[]).length?`<details><summary class="small">Ki mennyit adott (ne vetítsd ki)</summary><p class="small">${f.list.map(x=>`${esc(x.nick)}: ${x.ap}`).join(' · ')}</p></details>`:''}
+     ${f.closed_at?'':`<p><button class="btn sm ghost" data-bv="fclose">Lezárás (a közös jutalom megvolt)</button></p>`}</div>`:'<p class="muted">Nincs nyitott kassza-cél.</p>'}
+   <details class="box"><summary><b>Új kassza-cél</b></summary>
+    <p class="small">Cím <input id="fnTitle" style="width:260px"> · Cél <input id="fnGoal" type="number" value="400" style="width:80px"> AP · Egy diák max. <input id="fnPct" type="number" value="15" style="width:50px"> %</p>
+    <p class="small">Leírás<br><textarea id="fnDescr" style="min-height:50px"></textarea></p><p><button class="btn" data-bv="fnew">Létrehozás</button></p></details>
+
+   <h2>Nyomtatási sor</h2>
+   ${prints.length?`<table><thead><tr><th>Diák</th><th>Mit</th><th>Mikor kérte</th><th>Állapot</th><th></th></tr></thead><tbody>
+    ${prints.map(k=>{const st=k.print_state||'sor';return `<tr><td>${esc(k.nick)}</td><td>${esc(k.name)}</td><td class="small">${fmtDT(k.created_at)}</td><td>${PS[st]||st}</td>
+     <td style="white-space:nowrap">${['sor','nyomtatas','kesz'].map(x=>`<button class="chip ${st===x?'on':''}" data-bv="pr:${k.student_id}:${esc(k.cid)}:${x}">${PS[x]}</button>`).join(' ')} <button class="btn sm" data-bv="pr:${k.student_id}:${esc(k.cid)}:atadva">Átadva</button></td></tr>`}).join('')}</tbody></table>
+    <p class="small muted">A diák a kuponján látja, hol tart. Az „Átadva” után eltűnik a listából.</p>`:'<p class="muted">Nincs nyomtatásra váró jutalom.</p>'}`;
+}
+
+/* KUPON-JÓVÁHAGYÁS: ha egy diák az órán megnyomja a „Most használom” gombot, itt felugrik (15 mp-enként nézzük) */
+const CQ={list:[],shown:'',timer:null};
+async function couponReqPoll(){
+  clearTimeout(CQ.timer);
+  if(SESS&&V.cls&&document.visibilityState==='visible'){try{CQ.list=await rpc('teacher_coupon_requests',{p_class:V.cls})||[];couponReqRender()}catch(e){}}
+  CQ.timer=setTimeout(couponReqPoll,15000)}
+function couponReqRender(){
+  let o=$('cqov');const key=CQ.list.map(x=>x.student_id+x.cid).join(',');
+  if(!CQ.list.length){if(o)o.remove();CQ.shown='';return}
+  if(o&&key===CQ.shown)return;CQ.shown=key;
+  if(!o){o=document.createElement('div');o.id='cqov';o.className='cqov';document.body.appendChild(o)}
+  o.innerHTML=`<div class="cqbox"><h3>🎟️ Kupont szeretnének beváltani</h3>${CQ.list.map(k=>`<div class="cqrow"><div><b>${esc(k.nick)}</b> · ${esc(k.name)}${k.is_test?' <span class="pill y">dolgozat</span>':''}<br><span class="small">kód: <code>${esc(k.code)}</code> · ${fmtDT(k.req)}</span></div>
+    <div style="white-space:nowrap"><button class="btn sm" data-cq="1|${k.student_id}|${esc(k.cid)}">✔ OK</button> <button class="btn sm danger" data-cq="0|${k.student_id}|${esc(k.cid)}">Most nem</button></div></div>`).join('')}
+    <p class="small muted" style="margin:8px 0 0">Az OK után a kupon beváltott lesz, a diák látja a telefonján.</p></div>`}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-cq]');if(!t)return;const [ok,sid,cid]=t.dataset.cq.split('|');t.disabled=true;
+  try{await rpc('teacher_coupon_answer',{p_student:sid,p_cid:cid,p_ok:ok==='1'});CQ.list=CQ.list.filter(x=>!(x.student_id===sid&&x.cid===cid));CQ.shown='';couponReqRender();toast(ok==='1'?'Kupon beváltva':'Elutasítva');if(V.tab==='manage')refresh()}
+  catch(x){toast('Hiba: '+x.message);t.disabled=false}
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')couponReqPoll()});
 
 /* ---------- v1.6 KÖNYVTÁR: fogalomnyitás, pecsétek, a 45 fogalom címe ---------- */
 const libReadyT=()=>typeof LIB_CONCEPTS!=='undefined';
