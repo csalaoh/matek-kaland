@@ -216,6 +216,8 @@ body.mode-falu main>section.card{padding:0;overflow:hidden;background:#3c5a2c}
 .bbar span{position:relative;display:block;text-align:center;font-size:.78rem;font-weight:700;line-height:18px;text-shadow:0 1px 2px #000}
 .bshield{font-size:.78rem;color:#bfe3ff;margin-top:2px}.bshield.ok{color:#ffe08a}
 .bosspop{position:fixed;right:18px;top:84px;z-index:60;background:#3a1d1d;color:#ffe08a;border:2px solid #b3362b;border-radius:12px;padding:6px 12px;font-weight:800;animation:bpop 1.6s ease-out forwards;pointer-events:none}
+.bosspop.cap{max-width:min(320px,calc(100vw - 36px));font-weight:700;line-height:1.3;animation:bpopl 4.2s ease-out forwards}
+@keyframes bpopl{0%{opacity:0;transform:translateY(8px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
 @keyframes bpop{0%{transform:translateY(10px) scale(.8);opacity:0}15%{transform:none;opacity:1}75%{opacity:1}100%{transform:translateY(-24px);opacity:0}}
 .fundcard{border:2px solid #c9971a;background:linear-gradient(100deg,#3b3216,#24324a);color:#fff;border-radius:16px;padding:10px 14px;margin:12px 0 4px}
 .fundcard .tiny{color:#f1e6d0}.fundcard .story-l{color:#ffe08a}.fundcard.done{border-color:#4caf50}
@@ -536,6 +538,14 @@ button.step{font-family:inherit;cursor:pointer;background:transparent}
 .petrow+.petrow{margin-top:6px}
 .petrow.on{border-color:var(--accent);background:rgba(255,215,120,.12)}
 .petrow .grow{flex:1;min-width:0}
+.anscmp,.anssol{margin-top:6px;padding:5px 9px;border-radius:9px;background:rgba(0,0,0,.06);overflow-wrap:anywhere}
+.anssol{background:rgba(60,170,90,.12)}
+.petyumw{position:relative;display:inline-block}
+.petyumw.yum svg{animation:petyum .9s ease-out}
+@keyframes petyum{0%{transform:none}20%{transform:translateY(-10px) scale(1.08)}40%{transform:none}60%{transform:translateY(-5px)}80%{transform:none}}
+.petheart{position:absolute;left:50%;top:0;font-style:normal;animation:petheart 1.4s ease-out forwards;pointer-events:none}
+@keyframes petheart{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px) scale(1.3)}}
+.pethearts{margin:3px 0 0;letter-spacing:1px}
 .petbar{height:8px;margin:4px 0 2px}
 .petbar i{background:linear-gradient(90deg,#d9922e,#f3c75f)}
 .petbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
@@ -1639,6 +1649,9 @@ function buyToast(name,price,extra){sfx('coin');const th=T();let t=$('buyToast')
   t.className='show';clearTimeout(buyToast.t);buyToast.t=setTimeout(()=>t.className='',4200)}
 function banner(txt){const b=$('banner');b.textContent=txt;b.className='banner show';clearTimeout(banner.t);banner.t=setTimeout(()=>b.className='banner',6000)}
 function focusAns(){setTimeout(()=>{if(!$('kp').classList.contains('show')&&!$('ans').disabled)$('ans').focus()},30)}
+/* v1.9.1 (Burkinai Gladiátor ötlete): rossz / részben jó válasznál a saját válasz is látsszon a helyes mellett, hogy össze lehessen hasonlítani */
+function myAnsHTML(t){const f=v=>esc(String(v||'').trim()).replace(/\^2/g,'²').replace(/\^3/g,'³').replace(/-/g,'−').replace(/\*/g,'·').replace(/\s*([+−])\s*/g,' $1 ').replace(/^ ([+−]) /,'$1').replace(/\( ([+−]) /g,'($1').trim()||'<i>(üres)</i>';
+  return `<div class="anscmp">✍️ Te írtad: <b>${f(t.input)}</b>${isTwo(t)?` → <b>${f(t.input2)}</b>`:''}</div>`}
 function solutionHTML(t){
   if(t.topic==='zk')return zkSolution(t);
   const simp=exprHTML(mapToTerms(t.target));
@@ -1850,10 +1863,10 @@ function practiceResult(t,r,entry){
     const g=Math.round(BASE[t.level]*f*goldMul()),x=Math.round(XPB[t.level]*f*xpMul(t.level));
     S.gold+=g;addXP(x);S.streak=0;entry.gain=`+${g}`;
     const healed=healHP(HEAL_PART*(S.cls==='gyogyito'?2:1));
-    t.fb={cls:'info',html:`<b class="big">Részben jó – fél jutalom.</b> +${g} ${th.cur}, +${x} XP${healed?`, +${healed} HP`:''}${petFeed()}<br>${stepReport(r)}<br>${solutionHTML(t)}`};
+    t.fb={cls:'info',html:`<b class="big">Részben jó – fél jutalom.</b> +${g} ${th.cur}, +${x} XP${healed?`, +${healed} HP`:''}${petFeed()}<br>${stepReport(r)}${myAnsHTML(t)}<div class="anssol">✅ ${solutionHTML(t)}</div>`};
   }else{
     S.streak=0;S.miss++;entry.gain='';
-    t.fb={cls:'bad',html:isTwo(t)?`${stepReport(r)}<br>${solutionHTML(t)}`:`<b>${r.err}.</b> ${r.explain}<br>${solutionHTML(t)}`};
+    t.fb={cls:'bad',html:isTwo(t)?`${stepReport(r)}${myAnsHTML(t)}<div class="anssol">✅ ${solutionHTML(t)}</div>`:`<b>${r.err}.</b> ${r.explain}${myAnsHTML(t)}<div class="anssol">✅ ${solutionHTML(t)}</div>`};
     if(S.miss>=DOWN){S.miss=0;if(S.level>1){S.level--;banner(th.down(th.tiers[S.level-1],S.level<S.max))}}
   }
 }
@@ -1876,12 +1889,12 @@ function battleResult(t,r,entry){
     const dmg=Math.round((isTrial?ATK[t.level]:ATK[t.level]*(1+arenaBonus())*(S.cls==='magus'&&t.level===3?1.3:1))/2);
     b.cstreak=0;const hit=Math.round(b.hit/2);b.ehp-=dmg;b.php-=hit;if(!isTrial)petReact('part');S.anim={who:'e',txt:`−${dmg}`};entry.gain=`−${dmg} / −${hit}`;
     const x=Math.round(XPB[t.level]/2*xpMul(t.level));addXP(x);
-    t.fb={cls:'info',html:`<b class="big">Részben talált!</b> Fél sebzés: −${dmg} az ellenfélnek · +${x} XP<br>${stepReport(r)}<br>${solutionHTML(t)}<br><b>${b.name} gyengén visszaüt: −${hit} életerő.</b>`};
+    t.fb={cls:'info',html:`<b class="big">Részben talált!</b> Fél sebzés: −${dmg} az ellenfélnek · +${x} XP<br>${stepReport(r)}${myAnsHTML(t)}<div class="anssol">✅ ${solutionHTML(t)}</div><br><b>${b.name} gyengén visszaüt: −${hit} életerő.</b>`};
   }else{
     b.cstreak=0;const shield=!isTrial&&S.cls==='harcos'&&!b.shieldUsed;if(shield)b.shieldUsed=true;
     let hit=b.hit,blk='';if(!shield&&!isTrial&&b.blocks>0){const p=SHIELD_PCT[Math.max(0,shieldLvl())];b.blocks--;hit=Math.round(b.hit*(1-p));blk=`<br>🛡️ <b>${gearName('h_pajzs')}</b> felfogta az ütés ${pc(p)}%-át${hit?` – csak −${hit} életerő`:''}! (Ebben a harcban még ${b.blocks}×.)`}
     b.php-=shield?0:hit;if(!isTrial)petReact('bad');S.anim={who:'p',txt:shield||!hit?'🛡️':`−${hit}`};entry.gain=shield||!hit?'pajzs':`−${hit} neked`;
-    t.fb={cls:'bad',html:`${isTwo(t)?stepReport(r):`<b>${r.err}.</b> ${r.explain}`}<br>${solutionHTML(t)}<br><b>${shield?`${b.name} visszaütne, de a pajzsod felfogta! (Harconként egyszer.)`:`${b.name} visszaüt: −${b.hit} életerő.${fxSum('bocs')?' „Jaj, bocsánat!” – mondja udvariasan.':''}`}</b>${blk}`};
+    t.fb={cls:'bad',html:`${isTwo(t)?stepReport(r):`<b>${r.err}.</b> ${r.explain}`}${myAnsHTML(t)}<div class="anssol">✅ ${solutionHTML(t)}</div><br><b>${shield?`${b.name} visszaütne, de a pajzsod felfogta! (Harconként egyszer.)`:`${b.name} visszaüt: −${b.hit} életerő.${fxSum('bocs')?' „Jaj, bocsánat!” – mondja udvariasan.':''}`}</b>${blk}`};
   }
   if(r.status!=='correct'){b.errs=b.errs||{};const k=r.err||'Hiba';b.errs[k]=(b.errs[k]||0)+1;b.errTiers=b.errTiers||{};b.errTiers[t.level]=(b.errTiers[t.level]||0)+1}
   if(b.kind!=='trial')S.hp=Math.max(0,b.php);
@@ -2559,6 +2572,16 @@ function petMigrate(){
   // aki a v1.5 előtt megvette a Boltban a Sárkányfiókát, ajándékba megtartja (nem számít bele a választásaiba)
   if(S.owned&&S.owned.pet&&!S.pets.some(p=>p.gift)){const id='pg'+Date.now();S.pets.push({id,sp:'sarkany',name:'Sárkányfióka',feed:0,last:null,seen:isoDay(),gift:true});if(!S.petOn)S.petOn=id}
 }
+/* v1.9.1 – JUTALOMFALAT (Lenke ötlete: „etetni az állataimat”): aranyért kézzel is megetetheted a társad.
+   Nem erősíti (a fejlődés továbbra is a gyakorlásból jön), nem éhezik, ha nem kap – csak a kötődés (❤️) nő.
+   Naponta társanként legfeljebb 3 falat. Decemberben mézeskalács. */
+const TREAT_MAX=3,PET_BOND=[3,10,20,35,50];
+const treatInfo=()=>new Date().getMonth()===11?{n:'mézeskalács',e:'🍪',p:12}:{n:'jutalomfalat',e:'🍖',p:12};
+const treatPrice=()=>Math.round(treatInfo().p*fxMul('shop'));
+const petHearts=p=>PET_BOND.filter(x=>(p.bond||0)>=x).length;
+const petTreatsToday=p=>p.tday===isoDay()?(p.tn||0):0;
+const PET_YUM=['Nyamm! Ez isteni volt!','Köszönöm, gazdi! ❤️','Még egyet? Jó, jó, majd holnap…','Ettől most dorombolni tudnék – pedig nem is vagyok macska.','Mmm… ez jobb, mint egy rossz előjel!','Te vagy a legjobb gazdi a szigeten!'];
+let petYumId=null;
 /* gyakorlásnál hívjuk: visszaadja a visszajelzésbe fűzendő szöveget */
 function petFeed(){
   const p=petActive();if(!p)return '';const d=isoDay(),woke=petSleepy(p);p.seen=d;
@@ -2648,10 +2671,13 @@ function petPanel(){
      <button class="btn" data-petadopt ${petPickSel?'':'disabled'}>Ő lesz a társam</button></div></div>`:'';
   const row=p=>{const t=PET_TYPES[p.sp]||PET_TYPES.sarkany,st=petStage(p),nx=PET_STAGES[st+1],on=p.id===S.petOn,sl=petSleepy(p),base=PET_STAGES[st].need;
     const name=petRenId===p.id?`<span class="petren"><input id="petRenIn" maxlength="16" value="${esc(p.name)}" autocomplete="off"><button class="btn sm" data-petsave="${p.id}">Mentés</button></span>`:`<b>${esc(p.name)}</b>`;
-    return `<div class="petrow ${on?'on':''}">${petArtBox(p,on?S.petAcc.on:[])}
+    return `<div class="petrow ${on?'on':''}"><span class="petyumw ${petYumId===p.id?'yum':''}">${petArtBox(p,on?S.petAcc.on:[])}${petYumId===p.id?`<i class="petheart">❤️</i>`:''}</span>
      <div class="grow">${name} <span class="tiny">${t.n} · ${PET_STAGES[st].n}${p.gift?' · ajándék':''}</span>
       <div class="tiny" style="margin:2px 0">${sl?'😴 Álmos – most nem segít. Gyakorolj, és felébred!':'✨ '+t.d(t.v[st])}</div>
       ${nx?`<div class="hbar petbar"><i style="width:${Math.min(100,(p.feed-base)/(nx.need-base)*100)}%"></i></div><div class="tiny">Etetés: ${p.feed} / ${nx.need} → ${nx.n}</div>`:'<div class="tiny">⭐ Elérte a legmagasabb fokozatot!</div>'}
+      ${(()=>{const h=petHearts(p),nb=PET_BOND[h],tr=treatInfo(),left=TREAT_MAX-petTreatsToday(p),pr=treatPrice();
+        return `<div class="tiny pethearts" title="Kötődés">${'❤️'.repeat(h)}${'🤍'.repeat(5-h)} ${h>=5?'<b>Hűséges társ!</b>':`kötődés: ${p.bond||0} / ${nb} ${tr.e}`}</div>
+        <div class="petbtns"><button class="btn sm" data-pettreat="${p.id}" ${left>0&&S.gold>=pr?'':'disabled'}>${tr.e} ${tr.n} · ${pr} ${th.cur}</button><span class="tiny">${left>0?(S.gold>=pr?`ma még ${left}`:`nincs elég ${th.cur}`):'mára jóllakott'}</span></div>`})()}
       <div class="petbtns">${on?'<span class="badge">veled van</span><button class="btn ghost sm" data-petoff>Pihenjen otthon</button>':`<button class="btn sm" data-peton="${p.id}">Ez kísérjen</button>`}${petRenId===p.id?'':`<button class="btn ghost sm" data-petren="${p.id}">Átnevezés</button>`}</div>
      </div></div>`};
   const own=S.petAcc.own;
@@ -2663,6 +2689,7 @@ function petPanel(){
     ${acc}
     <div class="hcard"><h3>Hogy működik?</h3><ul class="rules" style="margin:0">
      <li>Minden tanítási napon az <b>első gyakorlásod megeteti</b> a veled lévő társat (naponta egyszer). <b>${PET_STAGES[1].need}</b> etetéstől felnőtt, <b>${PET_STAGES[2].need}</b>-től legendás lesz – és egyre erősebb.</li>
+     <li>${treatInfo().e} <b>Jutalomfalatot</b> is adhatsz neki aranyért (naponta legfeljebb ${TREAT_MAX}-at). Ettől nem lesz erősebb, de jobban szeret: a ❤️ szívek mutatják. Ha nem kap falatot, akkor sincs semmi baja.</li>
      <li>Csak az <b>Arénában</b> és a Küszöbőrök ellen segít. A Próbán nem számít: ott mindenki egyforma.</li>
      <li>Ha ${PET_SLEEP} napig nem gyakorolsz, elálmosodik, és addig nem segít. Az első gyakorlásodra felébred – nem tűnik el, nem lesz baja.</li>
      <li>Új társat a 2., 5., 10. és 15. szinten, utána minden 5. szinten választhatsz. ${pend?'<b>Most is választhatsz!</b>':left.length?`A következőt a <b>${petNextLvl()}. szinten</b>.`:'Minden fajta megvan – hamarosan jönnek újak (talán a ti ötletetek alapján)!'}</li></ul>
@@ -2675,7 +2702,7 @@ document.addEventListener('input',e=>{if(e.target.id==='petNameIn'||e.target.id=
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('petov')){closePetPanel();heroPanel()}
   if(e.key==='Enter'&&e.target.id==='petRenIn'){const b=document.querySelector('[data-petsave]');if(b)b.click()}});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-petopen],[data-petclose],[data-petpick],[data-petadopt],[data-peton],[data-petoff],[data-petren],[data-petsave],[data-petacc],[data-petbell],[data-petdemo],#petov');if(!t)return;
+  const t=e.target.closest('[data-petopen],[data-petclose],[data-petpick],[data-petadopt],[data-peton],[data-petoff],[data-petren],[data-petsave],[data-petacc],[data-petbell],[data-petdemo],[data-pettreat],#petov');if(!t)return;
   const d=t.dataset,clean=v=>String(v||'').replace(/[<>"]/g,'').trim().slice(0,16);
   if(t.id==='petov'){if(e.target===t){closePetPanel();heroPanel()}return}
   if(d.petopen!==undefined){closeHeroPanel();petPickSel=null;petRenId=null;petPanel();return}
@@ -2690,6 +2717,10 @@ document.addEventListener('click',e=>{
   if(d.petren){petRenId=d.petren;petPanel();const i=$('petRenIn');if(i){i.focus();i.select()}return}
   if(d.petsave){const p=S.pets.find(x=>x.id===d.petsave),v=clean(($('petRenIn')||{}).value);if(p&&v)p.name=v;petRenId=null;render();petPanel();return}
   if(d.petacc){const on=S.petAcc.on,i=on.indexOf(d.petacc);if(i>=0)on.splice(i,1);else on.push(d.petacc);render();petPanel();return}
+  if(d.pettreat){const p=S.pets.find(x=>x.id===d.pettreat),pr=treatPrice();if(!p||petTreatsToday(p)>=TREAT_MAX||S.gold<pr)return;
+    const h0=petHearts(p);S.gold-=pr;p.tday=isoDay();p.tn=petTreatsToday(p)+1;p.bond=(p.bond||0)+1;
+    const h1=petHearts(p);petYumId=p.id;sfx('coin');save();render();petPanel();setTimeout(()=>{petYumId=null},1500);
+    banner(h1>h0?`❤️ ${p.name} még jobban szeret – ${h1}. szív!${h1>=5?' Hűséges társ lett!':''}`:`${treatInfo().e} ${p.name}: „${pick(PET_YUM)}”`);return}
   if(d.petbell!==undefined){try{localStorage.setItem('mk-bell',petBellOn()?'0':'1')}catch(e){}if(petBellOn())petBellSound(1);petPanel();return}
   if(d.petdemo!==undefined){if(ACC)return;const p=petActive();if(p){p.last=null;p.seen=isoDay();const w=new Date().getDay();if(w<1||w>5){p.feed++}else petFeed()}render();petPanel();return}
 });
@@ -3606,7 +3637,7 @@ function libQuizHTML(c){
   const fb=LIBV.fb;
   return `<div class="libprog">${LIBV.qs.map((_,i)=>`<span class="dot ${i<LIBV.res.length?(LIBV.res[i]?'g':'r'):''} ${i===LIBV.i?'cur':''}"></span>`).join('')}<span class="tiny">${LIBV.i+1}. kérdés / ${LIBV.qs.length}${q.hunt?' · 🔎 hibavadászat':q.def?' · 📕 meghatározás':''}</span></div>
    <div class="libq">${q.q}</div>${ans}
-   ${fb?`<div class="fb show ${fb.invalid?'':fb.ok?'ok':'bad'}">${fb.invalid?esc(fb.msg):`<b>${fb.ok?'Helyes!':'Nem ez.'}</b> ${fb.msg?esc(fb.msg)+' ':''}${fb.ok?'':`<br>Helyes válasz: <b>${q.sol}</b>`}<br><span class="tiny">${q.why||''}</span>`}</div>`:''}
+   ${fb?`<div class="fb show ${fb.invalid?'':fb.ok?'ok':'bad'}">${fb.invalid?esc(fb.msg):`<b>${fb.ok?'Helyes!':'Nem ez.'}</b> ${fb.msg?esc(fb.msg)+' ':''}${fb.ok?'':`${fb.mine?`<div class="anscmp">✍️ Te írtad: <b>${esc(fb.mine)}</b></div>`:''}<div class="anssol">✅ Helyes válasz: <b>${q.sol}</b></div>`}<br><span class="tiny">${q.why||''}</span>`}</div>`:''}
    ${done?`<p><button class="btn" data-lib="next">${LIBV.i+1<LIBV.qs.length?'Következő →':'Eredmény'}</button></p>`:''}`;
 }
 function libStart(){
@@ -3616,7 +3647,7 @@ function libStart(){
 function libAnswer(a,b,shown){
   const q=LIBV.qs[LIBV.i],r=libCheck(q,a,b);
   if(r.invalid){LIBV.fb={invalid:true,msg:r.msg||'Ezt nem tudom értelmezni.'};return}
-  LIBV.fb={ok:!!r.ok,msg:r.msg||''};LIBV.res.push(!!r.ok);
+  LIBV.fb={ok:!!r.ok,msg:r.msg||'',mine:q.type==='inp'?String(shown==null?'':shown):''};LIBV.res.push(!!r.ok);
   if(ACC){NET.out.push({ts:new Date().toISOString(),topic:'lib',mode:'lib',level:null,kind:LIBV.id,status:r.ok?'correct':'wrong',
     err:r.ok?'':('Könyvtár '+LIBV.id+': '+(q.lbl||'kérdés')).slice(0,80),hint:0,half:false,task:libStrip(q.q).slice(0,200),answer:String(shown).slice(0,200)});netSave();NET.dirty=true}
 }
@@ -3730,8 +3761,14 @@ function bossCardHTML(){
   return `<div class="bosscard ${won?'won':''}">${bossImgHTML('bimg')}<div class="bbody"><b class="bname">😈 ${esc(BOSS.name)}</b>${head}
     <div class="bbar"><i style="width:${pct}%"></i>${v.broken?'':`<u style="left:${fl}%"></u>`}<span>${v.left} / ${BOSS.hp}</span></div>
     ${won||over?'':shield+mine}${rew}${(BOSS.board||[]).length?`<div class="tiny">🎲 A táblánál: ${BOSS.board.slice(0,3).map(x=>`${esc(x.nick||'az osztály')} −${x.dmg}`).join(' · ')}</div>`:''}</div></div>`}
-function bossPop(dmg){if(!bossActive()||dmg<=0)return;const v=bossView();if(v.today>BOSS.cap_day)return;
-  const e=document.createElement('div');e.className='bosspop';e.textContent=`😈 Krampusz −${dmg}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1600)}
+/* v1.9.1 (Z hibajelzése): a felirat csak a TÉNYLEGESEN bevitt sebzést mutatja (a napi plafon után nem „sebez”),
+   mellette a napi számláló; a plafon elérésekor egyszer szól, hogy mára elég. */
+function bossPop(dmg,before){if(!bossActive())return;const v=bossView(),cap=BOSS.cap_day,real=Math.max(0,Math.min(dmg,v.today-before));
+  const show=(txt,cls,ms)=>{const e=document.createElement('div');e.className='bosspop'+(cls?' '+cls:'');e.textContent=txt;document.body.appendChild(e);setTimeout(()=>e.remove(),ms)};
+  if(real>0)show(`😈 Krampusz −${real} · ma ${v.today}/${cap}`,'',1600);
+  if(v.today>=cap&&dmg>0){let k='';try{k=localStorage.getItem('mk-bosscap')||''}catch(e){}
+    const key=BOSS.id+':'+isoDay();if(k!==key){try{localStorage.setItem('mk-bosscap',key)}catch(e){}
+      setTimeout(()=>show(`😴 Mára kifárasztottad Krampuszt (${cap}/${cap}). Holnap újra üthető – a gyakorlásért ma is jár XP és arany!`,'cap',4200),real>0?1400:0)}}}
 function bossCheck(){   // győzelem: a legalább 3 ütést bevivők jutalma (egyszer)
   if(!BOSS)return;const v=bossView();if(v.left>0||v.myHits<BOSS.shield_hits)return;
   S.bossWon=S.bossWon||{};if(S.bossWon[BOSS.id])return;S.bossWon[BOSS.id]=1;
@@ -3922,8 +3959,9 @@ function logEvent(t,r,raw,raw2){
     answer:isTwo(t)?raw+' → '+raw2:raw};
   if(b&&b.entries)b.entries.push({level:ev.level,task:ev.task,answer:ev.answer,status:ev.status,err:ev.err});
   if(!ACC)return;
+  const bBefore=BOSS&&BOSS_MODES.includes(mode)?bossView().today:0;
   NET.out.push(ev);netSave();NET.dirty=true;
-  if(BOSS_MODES.includes(mode))bossPop(Math.round(bossDmgOf(ev.level,ev.status,ev.hint)));
+  if(BOSS_MODES.includes(mode))bossPop(Math.round(bossDmgOf(ev.level,ev.status,ev.hint)),bBefore);
 }
 function applyConfig(cfg){
   if(!cfg)return;
@@ -4107,10 +4145,15 @@ boot();
 </script>
 <script>
 /* ================= VERZIÓ, SÚGÓ, VISSZAJELZÉS (v1.0) ================= */
-const APP_VERSION='1.9';
+const APP_VERSION='1.9.1';
 /* Új kiadásnál: APP_VERSION + a sw.js VERSION-je + egy új bejegyzés a lista ELEJÉRE.
    by: a diák beceneve, ha az ő ötlete volt (a Súgóban és az Újdonságok ablakban megjelenik). */
 const CHANGELOG=[
+  {v:'1.9.1',date:'2026. december 7.',title:'Javítások és jutalomfalat',items:[
+    {t:'😈 Krampusz: ha elérted a napi 200-as sebzést, már nem írja ki, hogy sebezted – helyette szól, hogy mára kifárasztottad, és holnap újra üthető. Minden ütésnél látod, hol tartasz (pl. ma 140/200).',by:'Z'},
+    {t:'✍️ Ha egy feladat rossz (vagy csak részben jó), a helyes megoldás mellett a saját válaszodat is látod – így könnyebb megtalálni, hol csúszott el.',by:'Burkinai Gladiátor'},
+    {t:'📚 Könyvtár: a „háromtagú kifejezés negatív taggal” feladatnál az egynemű tagok is jók (pl. −4x + x + 3x) – a feladat ezt nem tiltotta. Igazad volt!',by:'Anna'},
+    {t:'🍪 Jutalomfalat: a Társak ablakban aranyért meg is etetheted a társad (naponta legfeljebb 3 falat). Nem lesz tőle erősebb, de jobban szeret – a ❤️ szívek mutatják. Decemberben mézeskalács jár!',by:'Lenke'}]},
   {v:'1.9',date:'2026. december 7.',title:'A Mikulás-hét Főgonosza',items:[
     {t:'😈 Megérkezett Krampusz, az Algebraszörny – az első KÖZÖS Főgonosz! Az egész osztály együtt üti: minden jó válaszod a Gyakorlásban és az Arénában sebzi (★ 5, ★★ 10, ★★★ 15). Pénteken éjfélig van időnk legyőzni.'},
     {t:'🛡️ Krampusz pajzsát csak együtt lehet áttörni: ha a hősök 80%-a legalább 3 ütést bevisz, a pajzs leomlik. Egy hős naponta legfeljebb 200-at sebezhet – itt mindenki számít, nem csak a leggyorsabbak.'},

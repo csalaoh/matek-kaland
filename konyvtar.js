@@ -233,9 +233,10 @@ const LIB_BANK = {
   () => lbInp('Írj egy <b>háromtagú</b> kifejezést, amelyben van <b>negatív</b> tag!', raw => {
       const p = lbParse(raw); if (p.err) return { invalid: true, msg: p.err };
       if (p.terms.length !== 3) return { ok: false, msg: `Ez ${p.terms.length} tagú, háromtagút kérek.` };
-      if (new Set(p.terms.map(t => t.k)).size < 3) return { ok: false, msg: 'Van benne két egynemű tag, ezeket össze lehetne vonni. Különneműeket írj!' };
       if (!p.terms.some(t => t.c < 0)) return { ok: false, msg: 'Legyen benne negatív tag is!' };
-      return { ok: true } }, 'pl. 2a − 3b + 5', 'Három különnemű tag, legalább az egyik mínusz előjellel.', { lbl: 'háromtagú alkotása', ph: 'pl. 4x − y + 1' }),
+      // v1.9.1 (Anna hibajelzése): a feladat nem kéri, hogy a tagok különneműek legyenek – az egyneműek is jók, csak egy tippet kapnak.
+      if (new Set(p.terms.map(t => t.k)).size < 3) return { ok: true, msg: 'Érdekesség: van benne egynemű tag, ezért összevonva már kevesebb tagja lenne.' };
+      return { ok: true } }, 'pl. 2a − 3b + 5', 'Három tag (a + és a − választja el őket), legalább az egyik mínusz előjellel.', { lbl: 'háromtagú alkotása', ph: 'pl. 4x − y + 1' }),
   () => { const c = lbR(2, 9), d = lbR(2, 9);
       return lbMulti(`Melyek egyneműek a <b>${c}xy</b> taggal? Jelöld mindet!`, [['−xy', true], [`${d}yx`, true], [`${c}x²y`, false], [`${c}x`, false]],
         'Ugyanaz a betűrész kell: x és y, mindkettő első hatványon.', { lbl: 'egynemű xy-nal' }) },
