@@ -7,6 +7,8 @@
 <link rel="icon" type="image/png" href="Ikonok/icon-192.png">
 <meta name="robots" content="noindex">
 <style>
+.chcard{position:relative;margin:auto;padding:40px 30px;text-align:center;width:100%;box-sizing:border-box}.chx{position:absolute;top:10px;right:14px;background:#ffffff14;color:#f4ecd8;border:1px solid #ffffff30;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:1.1rem}
+.stampb{border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 4px;margin-left:3px;cursor:pointer;opacity:.35;font-size:.85rem}.stampb.on{opacity:1;background:#f8e7c4;border-color:#c9a24a}
 :root{--bg:#1c2a22;--card:#fbf5e8;--card2:#f3e8cf;--ink:#2b2216;--muted:#7a6a50;--line:#e0d2b0;--acc:#b8862a;--acc2:#7a4b1c;--ok:#2f8a4f;--bad:#c0392b;--warn:#d88a1c}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -148,7 +150,7 @@ const DEFAULT_PRIVS=[
   {id:'k9',name:'3D-s társ',desc:'3D nyomtatott kulcstartót kapsz a társadból (a petedből).',lvl:7,ap:25,limit:'month',cls:'',test:false,on:true},
   {id:'k10',name:'Az óra gazdája',desc:'Te tartod az óra első 15 percét: bemutathatsz egy feladatot, fejtörőt vagy játékot. Előtte egyeztesd a Mesterrel! (Dani ötlete)',lvl:8,ap:25,limit:'month',cls:'',test:false,on:true}];
 const CLS_NAME={harcos:'Harcos',magus:'Mágus',gyogyito:'Gyógyító'};
-const PET_N={sarkany:'Sárkányfióka',bagoly:'Bagoly',fonix:'Főnix',roka:'Rókakölyök'};
+const PET_N={sarkany:'Sárkányfióka',bagoly:'Bagoly',fonix:'Főnix',roka:'Rókakölyök',renszarvas:'Rénszarvasborjú'};
 const petStageN=f=>f>=25?'legendás':f>=10?'felnőtt':'kölyök';
 /* v1.8: A TANULÓK HŐSEI – ugyanazokkal a képekkel, mint a diák-appban (fantasy téma) */
 const HERO_IMG_T={gyogyito_f:'img-b5819318d4',gyogyito_l:'img-3aa1fe3696',harcos_f:'img-4e53a562e9',harcos_l:'img-ee2a0647ed',magus_f:'img-86cbc207c2',magus_l:'img-9cc883cace'};
@@ -247,7 +249,7 @@ async function boot(){
 
 /* ---------- keret ---------- */
 function render(){
-  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['heroes','Hősök'],['boss','😈 Főgonosz'],['polls','Szavazás'],['forge','Kovácsműhely'],['manage','Kezelés']];
+  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['heroes','Hősök'],['boss','😈 Főgonosz'],['cap','⚓ Kapitány'],['zaro','🏁 Szigetzáró'],['polls','Szavazás'],['forge','Kovácsműhely'],['manage','Kezelés']];
   $('app').innerHTML=`<header><h1>Matek-kaland<small>Tanári felület · ${esc(SESS.email||'')}</small></h1><div class="sp"></div>
     ${V.classes.length?`<select class="hsel" id="selCls">${V.classes.map(c=>`<option value="${c.id}" ${c.id===V.cls?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <select class="hsel" id="selPer">${[[7,'Utolsó 7 nap'],[30,'Utolsó 30 nap'],[120,'Utolsó 4 hónap'],[365,'Egész tanév']].map(([d,n])=>`<option value="${d}" ${+d===V.period?'selected':''}>${n}</option>`).join('')}</select>`:''}
@@ -256,14 +258,14 @@ function render(){
    <main id="main"></main>`;
   const m=$('main');
   if(!V.classes.length&&V.tab!=='manage')V.tab='manage';
-  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():V.tab==='forge'?forgeHTML():V.tab==='heroes'?heroesHTML():V.tab==='boss'?bossTabHTML():manageHTML();
+  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():V.tab==='forge'?forgeHTML():V.tab==='heroes'?heroesHTML():V.tab==='boss'?bossTabHTML():V.tab==='cap'?capTabHTML():V.tab==='zaro'?zaroHTML():manageHTML();
   if($('selCls'))$('selCls').onchange=async e=>{V.cls=e.target.value;localStorage.setItem('mk-t-cls',V.cls);V.student=null;V.detail=null;V.newPins=null;V.privDraft=null;await refresh()};
   if($('selPer'))$('selPer').onchange=async e=>{V.period=+e.target.value;V.detail=null;await refresh();if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnRef').onclick=async()=>{await loadClasses();await refresh();if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnOut').onclick=logout;
   if($('btnChest'))$('btnChest').onclick=chestOpen;
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='boss')loadBoss().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='boss')loadBoss().then(render);if(V.tab==='cap')loadCap().then(render);if(V.tab==='zaro')loadZaro().then(render);if(V.tab==='library')loadStamps().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
 
 /* ---------- Áttekintés ---------- */
 function topicMax(s,tp){const p=s.prog&&s.prog[tp];return p?p.max:null}
@@ -909,8 +911,10 @@ function libraryHTML(){
    <h3>Pecsétek diákonként</h3>
    ${S.length?`<div class="tw"><table><thead><tr><th>Diák</th>${isl.map(x=>`<th title="${esc(x.title)}">${code(x)}</th>`).join('')}<th>Összesen</th></tr></thead><tbody>
     ${S.map(s=>{const L=libOf(s);let n=0;return `<tr><td><b>${esc(s.nick)}</b></td>${isl.map(x=>{const r=L[x.id]||{};if(r.seal)n++;
-      return `<td class="small" title="${r.tries?`${r.tries} próbálkozás, legjobb ${r.best}/6`:''}">${r.seal?`🏅 <span class="muted">${esc(String(r.seal).replace(/^\d{4}\.\s*/,''))}</span>`:r.tries?`${r.best}/6`:'–'}</td>`}).join('')}<td><b>${n}</b> / ${isl.length}</td></tr>`}).join('')}</tbody></table></div>
-    <p class="small muted">🏅 = megvan A Könyvtáros pecsétje (dátummal). A szám a legjobb eredmény, ha még nincs pecsét. A végső, órai pecsét a következő frissítésben jön.</p>`:'<p class="muted">Még nincs diák.</p>'}
+      const so=LIBSTAMPS&&LIBSTAMPS[s.id]&&LIBSTAMPS[s.id][x.id];
+      return `<td class="small" title="${r.tries?`${r.tries} próbálkozás, legjobb ${r.best}/6`:''}">${r.seal?`🏅 <span class="muted">${esc(String(r.seal).replace(/^\d{4}\.\s*/,''))}</span>`:r.tries?`${r.best}/6`:'–'}
+        <button class="stampb ${so?'on':''}" data-stamp="${s.id}:${x.id}:${so?0:1}" title="${so?'Órai pecsét: '+fmtDT(so)+' – kattints a visszavonáshoz':'Órai pecsét: kattints, ha órán elmondta'}">🏛</button></td>`}).join('')}<td><b>${n}</b> / ${isl.length}${LIBSTAMPS&&LIBSTAMPS[s.id]?` · 🏛 ${Object.keys(LIBSTAMPS[s.id]).length}`:''}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="small muted">🏅 = megvan A Könyvtáros pecsétje (dátummal). A szám a legjobb eredmény, ha még nincs pecsét. 🏛 = <b>órai pecsét</b>: kattints rá, ha a diák órán elmondta a fogalmat (újra kattintva visszavonod). A diák a fogalomlapján látja.</p>`:'<p class="muted">Még nincs diák.</p>'}
    <details class="box" style="margin-top:14px"><summary><b>A vizsga 45 fogalmának címe</b> (a diákok polcán ez látszik)</summary>
     <p class="small muted">Soronként egy cím, a vizsgalista sorrendjében. A 45. a JOKER. Az üres sor helyén „N. fogalom” áll.</p>
     <textarea id="libTitles" style="min-height:260px">${esc(libTitlesT().join('\n'))}</textarea>
@@ -926,6 +930,114 @@ document.addEventListener('click',async e=>{
     await saveConfig({concepts:cur});render();toast('Mentve – a diákoknál a következő szinkronnál frissül');
   }catch(x){toast('Hiba: '+x.message)}
 });
+
+/* (v1.10) */
+/* ---------- v1.10 KÖNYVTÁR: órai pecsét ---------- */
+let LIBSTAMPS=null;
+async function loadStamps(){if(!V.cls)return;try{LIBSTAMPS=await rpc('teacher_lib_stamps',{p_class:V.cls})}catch(e){LIBSTAMPS=null}}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-stamp]');if(!t)return;
+  const [sid,cid,on]=t.dataset.stamp.split(':');t.disabled=true;
+  try{await rpc('teacher_lib_stamp',{p_student:sid,p_concept:cid,p_on:on==='1'});await loadStamps();render();toast(on==='1'?'🏛 Órai pecsét megadva':'Órai pecsét visszavonva')}
+  catch(x){t.disabled=false;toast('Hiba: '+x.message)}});
+
+/* ---------- v1.10 A KAPITÁNY PRÓBÁJA: megnyitás, élő állapot, eredmények, javasolt jegy ---------- */
+let CAPT=null,CAPOPEN={};
+async function loadCap(){if(!V.cls)return;try{CAPT=await rpc('teacher_cap_state',{p_class:V.cls});CAPT.err=null}catch(e){CAPT={err:e.message}}}
+const capGrade=(s,m)=>{if(!m)return '–';const p=s/m;return p>=.86?5:p>=.70?4:p>=.51?3:p>=.35?2:1};
+function capTabHTML(){
+  if(!CAPT)return '<p class="muted">Betöltés…</p>';
+  if(CAPT.err)return `<h2>⚓ A Kapitány próbája</h2><p class="err">Nem érhető el: ${esc(CAPT.err)}. Lefuttattad a <b>supabase/v1.10-kapitany-pecset.sql</b> fájlt?</p>`;
+  const t=CAPT.test,open=t&&t.open,L=CAPT.students||[];
+  const done=L.filter(s=>s.attempt&&s.attempt.finished_at),run=L.filter(s=>s.attempt&&!s.attempt.finished_at);
+  const avg=done.length?done.reduce((a,s)=>a+ +s.attempt.score/s.attempt.max,0)/done.length:0;
+  const st=s=>{const a=s.attempt;if(!a)return '<span class="muted">nem kezdte el</span>';
+    if(!a.finished_at){const m=Math.floor((Date.parse(CAPT.now)-Date.parse(a.started_at))/60000);return `<span class="pill y">⏳ folyamatban · ${m}. perc</span>`}
+    return `<span class="pill g">beadta ${fmtDT(a.finished_at)}</span>${a.late?' <span class="pill r" title="A 25 perc + 2 perc után adta be">késve</span>':''}`};
+  return `<h2>⚓ A Kapitány próbája</h2>
+   <p class="small muted">Szöveges feladatok: 8 feladat, 16 pont (felírás, összevonás, zárójelbontás, kiemelés, behelyettesítés). Te nyitod meg; a diák a Kikötőben (vagy a felugró ablakban) kezdi el, egyszer csinálhatja meg, a kezdéstől 25 perce van. A pontot a diák gépe számolja, a válaszokat itt mind látod. A jegyről te döntesz – a javasolt jegy a témazáró ponthatárai szerint (86/70/51/35%). Továbbvitt hiba: ha a rossz kifejezésébe jól helyettesített, az érték pontot ér.</p>
+   <div class="box" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    ${open?`<b>🟢 Nyitva</b> <span class="small">· ${fmtDT(t.closes_at)}-ig lehet elkezdeni</span> <button class="btn" data-capt="close">Lezárom (új kezdés nem lehet)</button>`
+      :`<b>⚪ Zárva</b> ${t?`<span class="small muted">· utoljára: ${fmtDT(t.opened_at)}</span>`:''} <button class="btn" data-capt="open">Megnyitom most (45 percig lehet elkezdeni)</button>`}
+    <button class="btn ghost" data-capt="ref">⟳ Frissítés</button></div>
+   <div class="kpis"><div class="kpi"><b>${done.length}</b><span>beadta</span></div><div class="kpi"><b>${run.length}</b><span>most dolgozik</span></div>
+    <div class="kpi"><b>${L.length-done.length-run.length}</b><span>nem kezdte el</span></div><div class="kpi"><b>${done.length?Math.round(avg*100)+'%':'–'}</b><span>átlag</span></div></div>
+   <div class="tw"><table><thead><tr><th>Diák</th><th>Állapot</th><th>Pont</th><th>Javasolt jegy</th><th></th></tr></thead><tbody>
+   ${L.map(s=>{const a=s.attempt,f=a&&a.finished_at;return `<tr><td><b>${esc(s.nick)}</b></td><td>${st(s)}</td><td>${f?`<b>${String(+a.score).replace('.',',')}</b> / ${a.max} (${Math.round(a.score/a.max*100)}%)`:'–'}</td>
+     <td>${f?`<b>${capGrade(+a.score,a.max)}</b>`:'–'}</td>
+     <td style="white-space:nowrap">${f?`<button class="btn sm ghost" data-capt="show:${s.id}">${CAPOPEN[s.id]?'Elrejt':'Válaszok'}</button>`:''} ${a?`<button class="btn sm ghost" data-capt="reset:${s.id}" title="Törli a próbálkozását: újra elkezdheti (pl. technikai hiba, hiányzás)">Újrakezdés</button>`:''}</td></tr>
+     ${f&&CAPOPEN[s.id]?`<tr><td colspan="5">${capAnsHTML(a.answers)}</td></tr>`:''}`}).join('')}
+   </tbody></table></div>
+   ${done.length?`<h3>Feladatonként</h3>${capItemsHTML(done)}`:''}`;
+}
+function capAnsHTML(ans){if(!Array.isArray(ans))return '<p class="muted small">Nincs adat.</p>';
+  return `<div class="small">${ans.map((t,i)=>`<div style="margin:6px 0"><b>${i+1}. ${esc(t.h)}</b> <span class="muted">${esc(t.t)}</span>
+    ${(t.f||[]).map(f=>`<div style="margin-left:14px">${f.ok?'✔':'✘'} ${esc(f.l)} – <b>${esc(f.a)||'<i>üres</i>'}</b>${f.ok?'':` <span class="muted">(helyes: ${esc(f.sol)})</span>`}</div>`).join('')}</div>`).join('')}</div>`}
+function capItemsHTML(done){const rows=[];
+  done.forEach(s=>(s.attempt.answers||[]).forEach((t,i)=>(t.f||[]).forEach((f,j)=>{const k=i+'.'+j;const r=rows[k]||(rows[k]={h:`${i+1}. ${t.h}`,l:f.l,ok:0,n:0});r.n++;if(f.ok)r.ok++})));
+  const list=Object.values(rows).sort((a,b)=>a.ok/a.n-b.ok/b.n);
+  return `<table>${list.map(r=>`<tr><td><b>${esc(r.h)}</b> <span class="small">${esc(r.l)}</span></td><td>${r.ok} / ${r.n} jó (${Math.round(r.ok/r.n*100)}%)</td></tr>`).join('')}</table><p class="small muted">A legnehezebb van legfelül.</p>`}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-capt]');if(!t)return;const [a,id]=t.dataset.capt.split(':');
+  try{
+    if(a==='open'){if(!confirm('Megnyitod A Kapitány próbáját? 45 percig lehet elkezdeni, mindenkinek 25 perce lesz a saját kezdésétől.'))return;CAPT=await rpc('teacher_cap_open',{p_class:V.cls,p_minutes:25,p_window:45});toast('⚓ A próba nyitva – a diákoknál a következő szinkronnál (kb. 20 mp) jelenik meg');render();return}
+    if(a==='close'){if(!confirm('Lezárod? Aki már elkezdte, még beadhatja; új kezdés nem lehet.'))return;CAPT=await rpc('teacher_cap_close',{p_class:V.cls});render();return}
+    if(a==='ref'){await loadCap();render();return}
+    if(a==='show'){CAPOPEN[id]=!CAPOPEN[id];render();return}
+    if(a==='reset'){const s=(CAPT.students||[]).find(x=>x.id===id);if(!confirm(`Törlöd ${s?s.nick:'a diák'} próbálkozását? Újra elkezdheti, amíg a próba nyitva van (új feladatokat kap).`))return;
+      await rpc('teacher_cap_reset',{p_student:id});await loadCap();render();toast('Törölve – újrakezdheti');return}
+  }catch(x){toast('Hiba: '+x.message)}});
+setInterval(()=>{if(V.tab==='cap'&&document.visibilityState==='visible'&&CAPT&&CAPT.test&&CAPT.test.open&&!document.querySelector('#main input:focus'))loadCap().then(()=>{if(V.tab==='cap')render()})},15000);
+
+/* ---------- v1.10 SZIGETZÁRÓ: ki lett „Az Alkimista-sziget Hőse”, osztályösszesítő, kivetítés ---------- */
+let ZARO=null;
+const ZARO_TOPICS=['betus','zk'];
+async function loadZaro(){if(!V.cls)return;
+  await Promise.all([loadHeroes(),loadStamps(),loadBoss(),loadCap().catch(()=>{})]);ZARO={at:Date.now()}}
+function zaroRows(){
+  const st=V.stats,S=st?st.students.filter(s=>s.in_stats&&s.active!==false):[];const H={};(HEROES||[]).forEach(h=>H[h.id]=h.state||{});
+  const open=(typeof LIB_CONCEPTS!=='undefined'?LIB_CONCEPTS:[]).filter(x=>libCfg()[x.id]==='open');
+  const bossS={};((BV.boss&&BV.boss.students)||[]).forEach(b=>bossS[b.id]=b);
+  const capS={};((CAPT&&CAPT.students)||[]).forEach(c=>capS[c.id]=c.attempt);
+  return S.map(s=>{const state=H[s.id]||{},lib=s.lib||{};
+    const gr=(s.grades||[]).filter(g=>ZARO_TOPICS.includes(g.topic)&&+g.grade>=4);
+    const best=Math.max(0,...gr.map(g=>+g.grade));
+    const seals=open.filter(x=>lib[x.id]&&lib[x.id].seal).length;
+    const stamps=LIBSTAMPS&&LIBSTAMPS[s.id]?Object.keys(LIBSTAMPS[s.id]).length:0;
+    const wins=Object.values(state.best||{}).reduce((a,b)=>a+(+b.wins||0),0);
+    const boss=bossS[s.id],cap=capS[s.id];
+    const fo=best>=4,ko=open.length>0&&seals===open.length,or=stamps>=1;
+    return {s,best,seals,nOpen:open.length,stamps,wins,hits:boss?boss.hits:0,cap,lvl:+state.clvl||1,fo,ko,or,hero:fo&&ko&&or}});
+}
+function zaroHTML(){
+  if(!ZARO)return '<p class="muted">Betöltés…</p>';
+  const R=zaroRows(),heroes=R.filter(r=>r.hero),yes=b=>b?'✔':'<span class="muted">–</span>';
+  const b=BV.boss,cap=R.filter(r=>r.cap&&r.cap.finished_at&&r.cap.score>=r.cap.max/2).length;
+  return `<h2>🏁 Szigetzáró – Alkimisták szigete</h2>
+   <p class="small muted">„Az Alkimista-sziget Hőse” feltételei: <b>Főgonosz</b> (legalább 4-es Próba-jegy összevonásból/behelyettesítésből vagy zárójelbontásból/kiemelésből) + <b>A Könyvtáros</b> pecsétje minden megnyitott szigetfogalomra + legalább egy <b>órai pecsét</b> (elmondás). Hős cím nélkül is tovább lehet menni a következő szigetre.</p>
+   <p><button class="btn" id="btnZaroProj">📽 Kivetítés</button> <button class="btn ghost" id="btnZaroRef">⟳ Frissítés</button></p>
+   <div class="kpis"><div class="kpi"><b>${heroes.length}</b><span>Hős (${R.length} diákból)</span></div>
+    <div class="kpi"><b>${R.filter(r=>r.fo).length}</b><span>legyőzte a Főgonoszt</span></div>
+    <div class="kpi"><b>${R.reduce((a,r)=>a+r.seals,0)}</b><span>Könyvtáros-pecsét</span></div>
+    <div class="kpi"><b>${R.reduce((a,r)=>a+r.stamps,0)}</b><span>órai pecsét</span></div>
+    <div class="kpi"><b>${R.reduce((a,r)=>a+r.wins,0)}</b><span>legyőzött hibaszörny</span></div>
+    <div class="kpi"><b>${cap}</b><span>Kapitány pecsétje</span></div></div>
+   <div class="tw"><table><thead><tr><th>Diák</th><th>Szint</th><th>Főgonosz</th><th>Könyvtáros</th><th>Órai pecsét</th><th>Hibaszörny</th><th>Krampusz-ütés</th><th>Kapitány</th><th>Hős</th></tr></thead><tbody>
+   ${R.sort((a,b)=>(b.hero-a.hero)||(b.fo+b.ko+b.or)-(a.fo+a.ko+a.or)||a.s.nick.localeCompare(b.s.nick,'hu')).map(r=>`<tr><td><b>${esc(r.s.nick)}</b></td><td>${r.lvl}</td>
+     <td>${r.fo?`✔ ${r.best}-es`:yes(0)}</td><td>${r.ko?'✔':''} ${r.seals} / ${r.nOpen}</td><td>${r.or?'✔':''} ${r.stamps}</td><td>${r.wins}</td><td>${r.hits}</td>
+     <td>${r.cap&&r.cap.finished_at?`${String(+r.cap.score).replace('.',',')} / ${r.cap.max}`:'–'}</td><td>${r.hero?'<b>🏳️ Hős</b>':''}</td></tr>`).join('')}
+   </tbody></table></div>
+   ${b?`<p class="small">😈 ${esc(b.name)}: ${b.left<=0?'<b>legyőzték</b>':`${b.left} / ${b.hp} életerő maradt`}${b.reward?` · jutalom: ${esc(b.reward)}`:''}</p>`:''}`;
+}
+function zaroProj(){
+  const R=zaroRows(),heroes=R.filter(r=>r.hero),b=BV.boss;
+  let o=$('zaroov');if(!o){o=document.createElement('div');o.id='zaroov';o.className='chov';document.body.appendChild(o)}
+  o.innerHTML=`<div class="chcard" style="max-width:1100px"><button class="chx" id="zaroX">✕</button>
+   <div class="chtitle">🏁 Az Alkimisták szigete</div>
+   <div class="chsub">${heroes.length?`<b>${heroes.length}</b> hős szerezte meg a Sziget-zászlót`:'Még senki nem szerezte meg a Sziget-zászlót – de van még idő!'}</div>
+   <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:18px 0">${heroes.map(r=>`<div style="background:#f8e7c4;color:#3b2a10;border-radius:14px;padding:12px 18px;font-size:1.5rem;font-weight:800">🏳️ ${esc(r.s.nick)}</div>`).join('')}</div>
+   <div class="chsub" style="font-size:1.15rem">Az osztály együtt: <b>${R.filter(r=>r.fo).length}</b> Főgonosz-győzelem · <b>${R.reduce((a,r)=>a+r.seals,0)}</b> Könyvtáros-pecsét · <b>${R.reduce((a,r)=>a+r.stamps,0)}</b> órai pecsét · <b>${R.reduce((a,r)=>a+r.wins,0)}</b> legyőzött hibaszörny${b&&b.left<=0?` · 😈 ${esc(b.name)} legyőzve`:''}</div></div>`;
+  $('zaroX').onclick=()=>o.remove();
+}
+document.addEventListener('click',e=>{if(e.target.id==='btnZaroProj')zaroProj();if(e.target.id==='btnZaroRef')loadZaro().then(render)});
 
 /* ---------- v1.6 VISSZAJELZÉSEK: olvasott, értesítés + jutalom ---------- */
 const FB_REWARD={bug:{gold:30,xp:20},idea:{gold:50,xp:30},like:{gold:0,xp:0}};
