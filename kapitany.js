@@ -112,56 +112,56 @@ function capTasks(seed){
     const d=ri(300,600,100),u=ri(250,400,50),k=ri(1,3),X=ri(2000,2600,200),N=name(NAMES_E);
     const ex=P({x:3,'':k*u-d});
     T.push({h:'Mozi',t:`Egy mozijegy <i>x</i> Ft, a pattogatott kukorica ${d} Ft-tal olcsóbb, mint egy jegy, egy üdítő ${u} Ft. ${N} két jegyet, egy kukoricát és ${k} üdítőt vesz.`,
-      vars:['x'],f:[{k:'expr',l:'a) Írd fel, mennyit fizet!',p:ex,sol:`2x + (x − ${d}) + ${k}·${u} = ${polyStr(ex)}`},
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel, mennyit fizet, és vond össze!',p:ex,sol:`2x + (x − ${d}) + ${k}·${u} = ${polyStr(ex)}`},
                    {k:'val',l:`b) Mennyit fizet, ha x = ${ft(X)}? (Ft)`,of:0,vals:{x:new Q(X)},v:pEval(ex,{x:new Q(X)})}]});
   }
   { // 2. összevonás + behelyettesítés: életkor
     const b=ri(2,6),c=ri(2,4),X=ri(10,14),N=name(NAMES_G);
     const ex=P({x:3,'':b-c});
     T.push({h:'Testvérek',t:`${N} most <i>x</i> éves. A bátyja ${b} évvel idősebb nála, a húga ${c} évvel fiatalabb nála.`,
-      vars:['x'],f:[{k:'expr',l:'a) Írd fel a három testvér életkorának összegét!',p:ex,sol:`x + (x + ${b}) + (x − ${c}) = ${polyStr(ex)}`},
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel a három testvér életkorának összegét, és vond össze!',p:ex,sol:`x + (x + ${b}) + (x − ${c}) = ${polyStr(ex)}`},
                    {k:'val',l:`b) Mennyi az összeg, ha x = ${X}?`,of:0,vals:{x:new Q(X)},v:pEval(ex,{x:new Q(X)})}]});
   }
   { // 3. zárójelbontás + behelyettesítés: aranyak
     const d=ri(3,9),m=ri(2,3),X=ri(8,15),A=name(NAMES_G),B=name(NAMES_G),C=name(NAMES_G);
     const ex=P({x:m+2,'':(m+1)*d});
     T.push({h:'Aranyak',t:`${A} <i>x</i> aranyat gyűjtött. ${B} ${nv(d)} többet, ${C} ${TIMES[m]} annyit, mint ${B}.`,
-      vars:['x'],f:[{k:'expr',l:'a) Írd fel, mennyi aranyuk van összesen!',p:ex,sol:`x + (x + ${d}) + ${m}(x + ${d}) = ${polyStr(ex)}`},
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel, mennyi aranyuk van összesen, és vond össze!',p:ex,sol:`x + (x + ${d}) + ${m}(x + ${d}) = ${polyStr(ex)}`},
                    {k:'val',l:`b) Mennyi aranyuk van, ha x = ${X}?`,of:0,vals:{x:new Q(X)},v:pEval(ex,{x:new Q(X)})}]});
   }
   { // 4. zárójelbontás + tizedes tört: téglalap kerülete
     const d=ri(2,6),A=pk([[7,2],[9,2],[11,2],[6,1],[13,2]]),a=new Q(A[0],A[1]);
     const ex=P({a:4,'':2*d});
     T.push({h:'Téglalap',t:`Egy téglalap egyik oldala <i>a</i> cm, a másik oldala ${d} cm-rel hosszabb.`,
-      vars:['a'],f:[{k:'expr',l:'a) Írd fel a téglalap kerületét!',p:ex,sol:`2a + 2(a + ${d}) = ${polyStr(ex)}`},
+      vars:['a'],f:[{k:'expr',l:'a) Írd fel a téglalap kerületét, és vond össze!',p:ex,sol:`2a + 2(a + ${d}) = ${polyStr(ex)}`},
                    {k:'val',l:`b) Mennyi a kerület, ha a = ${nf(a)}? (cm)`,of:0,vals:{a},v:pEval(ex,{a})}]});
   }
   { // 5. zárójelbontás két betűvel: kirándulás
     const v=ri(800,1500,100),k=ri(2,3),Nn=ri(18,24),X=ri(1000,1800,200);
     const ex=P({n:v,nx:1,x:k});
     T.push({h:'Kirándulás',t:`Az osztály <i>n</i> tanulója fejenként ${ft(v)} Ft-os vonatjegyet és <i>x</i> Ft-os belépőt fizet. A ${k} kísérő tanár csak belépőt fizet.`,
-      vars:['n','x'],f:[{k:'expr',l:'a) Írd fel a teljes költséget, és bontsd fel a zárójelet!',p:ex,sol:`n(${v} + x) + ${k}x = ${polyStr(ex)}`},
+      vars:['n','x'],f:[{k:'expr',l:'a) Írd fel a teljes költséget, és bontsd fel a zárójelet!',p:ex,expand:1,sol:`n(${v} + x) + ${k}x = ${polyStr(ex)}`},
                    {k:'val',l:`b) Mennyi a költség, ha n = ${Nn} és x = ${ft(X)}? (Ft)`,of:0,vals:{n:new Q(Nn),x:new Q(X)},v:pEval(ex,{n:new Q(Nn),x:new Q(X)})}]});
   }
   { // 6. kiemelés értelmezéssel: edzés
     const d=ri(3,6),b=ri(10,20,2),N=name(NAMES_G);
     const ex=P({x:d,'':d*b}),inner=P({x:1,'':b});
     T.push({h:'Edzés',t:`${N} ${d} napon át naponta <i>x</i> percet gyakorolt, és előtte minden nap ${b} percet bemelegített.`,
-      vars:['x'],f:[{k:'expr',l:'a) Írd fel, összesen hány percet edzett!',p:ex,sol:polyStr(ex)},
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel, összesen hány percet edzett, és vond össze!',p:ex,sol:polyStr(ex)},
                    {k:'fact',l:'b) Alakítsd szorzattá úgy, hogy a zárójelben egy nap teljes ideje álljon!',p:ex,F:new Map([['',new Q(d)]]),inner,sol:`${d}(x + ${b})`}]});
   }
   { // 7. kiemelés: pékség
     const k=ri(4,8),d=ri(10,30,5);
     const ex=P({x:2*k,'':k*d}),inner=P({x:2,'':d});
     T.push({h:'Pékség',t:`Egy kifli <i>x</i> Ft, egy zsemle ${d} Ft-tal drágább. ${k} kiflit és ${k} zsemlét vettünk.`,
-      vars:['x'],f:[{k:'expr',l:'a) Írd fel, mennyit fizettünk!',p:ex,sol:`${k}x + ${k}(x + ${d}) = ${polyStr(ex)}`},
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel, mennyit fizettünk, és vond össze!',p:ex,sol:`${k}x + ${k}(x + ${d}) = ${polyStr(ex)}`},
                    {k:'fact',l:'b) Alakítsd szorzattá úgy, hogy a zárójelben egy kifli és egy zsemle együttes ára álljon!',p:ex,F:new Map([['',new Q(k)]]),inner,sol:`${k}(2x + ${d})`}]});
   }
   { // 8. összevonás + zárójel: matricák
     const m=ri(2,4),a=ri(3,7),b=ri(1,a-1),X=ri(5,12),A=name(NAMES_E),B=name(NAMES_E),C=name(NAMES_E);
     const ex=P({x:2*m+1,'':2*a-b});
     T.push({h:'Matricák',t:`${A} <i>x</i> matricát gyűjtött. ${B} ${TIMES[m]} annyit, mint ${A}, és még ${na(a)}. ${C} ${nv(b)} kevesebbet, mint ${B}.`,
-      vars:['x'],f:[{k:'expr',l:'a) Írd fel, hány matricájuk van összesen!',p:ex,sol:`x + (${m}x + ${a}) + (${m}x + ${a} − ${b}) = ${polyStr(ex)}`},
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel, hány matricájuk van összesen, és vond össze!',p:ex,sol:`x + (${m}x + ${a}) + (${m}x + ${a} − ${b}) = ${polyStr(ex)}`},
                    {k:'val',l:`b) Hány matricájuk van, ha x = ${X}?`,of:0,vals:{x:new Q(X)},v:pEval(ex,{x:new Q(X)})}]});
   }
   return T;
@@ -173,13 +173,58 @@ function polyStr(m){const t=[...m].map(([k,c])=>({c,k})).sort((a,b)=>(b.k.length
 const fmtPt=v=>String(+v).replace('.',',');
 
 /* ---------- ellenőrzés ---------- */
+// v1.10.2: a válasz előkészítése (az első csoport tapasztalatai, dec. 16.)
+//  · mértékegység a végén (7200 Ft, 22 cm, 35 éves) – levágjuk
+//  · ezres pont (7.200) – a próbában minden együttható és érték egész, ezért a „pont + 3 jegy” ezres tagolás
+//  · szorzásjel két szám között (10*6) – a norm kitörölné, és 106 lenne belőle → 10(6)
+//  · egyenlőségjeles lánc (2a + 2(a + 2) = 4a + 4) – tagonként ellenőrizzük; az elején álló címke (K =) elhagyható
+const CAP_UNIT=/\s*(ft|forint(ot)?|cm|perc(et)?|éves|év|arany(at|uk)?|db|darab(ot)?|matricá(t|juk)|matrica)\.?\s*$/i;
+function capClean(raw){
+  let s=String(raw||'').trim();
+  for(let k=0;k<2;k++)s=s.replace(CAP_UNIT,'').trim();
+  s=s.replace(/(\d)\.(\d{3})(?!\d)/g,'$1$2').replace(/(\d)\.(\d{3})(?!\d)/g,'$1$2');
+  s=s.replace(/(\d)\s*[·*×]\s*(\d+(?:[.,]\d+)?)/g,'$1($2)').replace(/(\d)\s*[·*×]\s*(\d+(?:[.,]\d+)?)/g,'$1($2)');
+  return s;
+}
+function capSegs(raw){
+  let segs=String(raw||'').split('=').map(x=>capClean(x)).filter(x=>x);
+  if(segs.length>1&&!/[0-9+\-−–()·*×:\/]/.test(segs[0]))segs.shift();   // címke: K =, T =, összeg =
+  return segs;
+}
+function capExprOf(raw,vars){const g=capSegs(raw);if(!g.length)return null;   // az utolsó tag (továbbvitt hibához)
+  const p=parseAny(g[g.length-1],vars);return p.err?null:p.p}
+// v1.10.2: összevont-e a végső alak? Nem összevont, ha ugyanaz a tag (x, a, nx vagy a szám) két külön tagban is előfordul
+// (pl. 2a + 2(a + 2), x + (x + 5) + (x − 3), 3x + 600 − 400). A 6x + 10·6 összevont (10·6 egy tag), a 6(x + 10) is.
+// Ahol a feladat kéri (bontsd fel), ott betűs zárójel sem maradhat.
+function capSimplified(seg,vars,needExpand){
+  const s=norm(seg);
+  function split(str){const parts=[];let d=0,st=0;
+    for(let i=0;i<str.length;i++){const c=str[i];if(c==='(')d++;else if(c===')')d--;else if((c==='+'||c==='-')&&d===0&&i>0&&!/[(:\/]/.test(str[i-1])){parts.push(str.slice(st,i));st=i}}
+    parts.push(str.slice(st));return parts}
+  function ok(str){const seen=new Set();
+    for(const pt of split(str)){if(needExpand&&/\([^)]*[a-z]/.test(pt))return false;
+      const q=parseAny(pt,vars);if(q.err)return false;
+      for(const k of q.p.keys())if(seen.has(k))return false;
+      for(const k of q.p.keys())seen.add(k);
+      // a zárójelen belül is összevont legyen: 2(a + a + 2) nem az
+      const re=/\(([^()]*)\)/g;let m;while((m=re.exec(pt)))if(!ok(m[1]))return false}
+    return true}
+  return ok(s);
+}
+// érték: szám vagy kiszámolható kifejezés (10·6, 3·2400 + 100) – betű nélkül
+function capValOf(seg){let q=parseNum(seg);if(q)return q;const p=parseAny(seg,[]);if(p.err)return null;
+  if(p.p.size===0)return new Q(0);if(p.p.size===1&&p.p.has(''))return p.p.get('');return null}
 function capCheckField(task,fi,ans){
   const f=task.f[fi],raw=(ans[fi]||'').trim();if(!raw)return 0;
-  if(f.k==='expr'){const p=parseAny(raw,task.vars);return !p.err&&pEq(p.p,f.p)?1:0}
-  if(f.k==='val'){const q=parseNum(raw);if(!q)return 0;if(q.eq(f.v))return 1;
-    const own=parseAny((ans[f.of]||'').trim(),task.vars);   // továbbvitt hiba: a saját kifejezésébe jól helyettesített
-    if(!own.err&&own.p.size&&q.eq(pEval(own.p,f.vals)))return 1;return 0}
-  if(f.k==='fact'){const p=parseFactored(raw,task.vars);if(p.nofactor||p.err)return 0;
+  const g=capSegs(raw);if(!g.length)return 0;
+  if(f.k==='expr'){for(const x of g){const p=parseAny(x,task.vars);if(p.err||!pEq(p.p,f.p))return 0}
+    return capSimplified(g[g.length-1],task.vars,!!f.expand)?1:0.5}
+  if(f.k==='val'){const q=capValOf(g[g.length-1]);if(!q)return 0;if(q.eq(f.v))return 1;
+    const own=capExprOf(ans[f.of]||'',task.vars);   // továbbvitt hiba: a saját kifejezésébe jól helyettesített
+    if(own&&own.size&&q.eq(pEval(own,f.vals)))return 1;return 0}
+  if(f.k==='fact'){const last=g[g.length-1];
+    for(const x of g.slice(0,-1)){const p=parseAny(x,task.vars);if(p.err||!pEq(p.p,f.p))return 0}
+    const p=parseFactored(last,task.vars);if(p.nofactor||p.err)return 0;
     const F=new Map([[p.F.k,p.F.c]]),I=pFromTerms(p.inner);
     return pEq(F,f.F)&&pEq(I,f.inner)?1:0}
   return 0;
@@ -205,6 +250,30 @@ function capTick(){const el=document.getElementById('capclock');if(!CV||!el){cle
   const left=Math.max(0,CV.deadline-Date.now()),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
   el.textContent=`⏱ ${m}:${String(s).padStart(2,'0')}`;el.classList.toggle('warn',left<3*60000);
   if(left<=0){clearInterval(capBegin.t);capFinish(true)}}
+/* v1.10.2: saját billentyűzet a próbában is (érintőképernyőn alapból bekapcsolva, mint a Gyakorlásban) */
+let capKP=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,capAct=0;const capCaret={};
+function capKPHTML(t){
+  const b=(k,c='')=>`<button type="button" class="${c}" data-capk="${k}">${k}</button>`,ls=[...t.vars];
+  const top=[...ls.map(l=>b(l,'l')),b('('),b(')'),b('=')];
+  return `<div class="kp show capkp"><div class="row" style="grid-template-columns:repeat(${top.length},1fr)">${top.join('')}</div>
+    <div class="row" style="grid-template-columns:repeat(4,1fr)">${['7','8','9','+','4','5','6','−','1','2','3','·','0',',','⌫','C'].map(k=>b(k)).join('')}</div></div>`;
+}
+document.addEventListener('focusin',e=>{const j=e.target.dataset&&e.target.dataset.capin;if(j!==undefined)capAct=+j});
+['keyup','click','select','input','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const el=e.target;if(el&&el.dataset&&el.dataset.capin!==undefined)capCaret[el.dataset.capin]=[el.selectionStart,el.selectionEnd]}));
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('[data-capk]'))e.preventDefault()});   // a gomb ne vegye el a fókuszt
+document.addEventListener('click',e=>{
+  const tg=e.target.closest&&e.target.closest('[data-capkp]');if(tg&&CV&&!CV.result){capKP=!capKP;capRender();return}
+  const kb=e.target.closest&&e.target.closest('[data-capk]');if(!kb||!CV||CV.result)return;
+  const a=document.getElementById('capin'+capAct)||document.getElementById('capin0');if(!a)return;
+  const k=kb.dataset.capk,v=a.value,c=capCaret[a.dataset.capin];
+  const s0=c?Math.min(c[0],v.length):v.length,s1=c?Math.min(c[1],v.length):v.length;let L=v.slice(0,s0),R=v.slice(s1);
+  if(k==='C'){L='';R=''}
+  else if(k==='⌫'){if(s1===s0){const m=L.match(/ [+−=] $/);L=m?L.slice(0,-3):L.slice(0,-1)}}
+  else if(k==='+'||k==='−'||k==='='){L=L.replace(/\s+$/,'');R=R.replace(/^\s+/,'');L+=(L.trim()&&!/\($/.test(L))?' '+k+' ':k}
+  else L+=k;
+  a.value=L+R;const pos=L.length;capCaret[a.dataset.capin]=[pos,pos];try{a.setSelectionRange(pos,pos)}catch(_){}
+  a.dispatchEvent(new Event('input',{bubbles:true}));   // mentés és a pöttyök frissítése a meglévő kezelővel
+});
 function capRender(){
   let o=document.getElementById('capov');
   if(!o){o=document.createElement('div');o.id='capov';o.className='overlay show capov';document.body.appendChild(o)}
@@ -213,8 +282,8 @@ function capRender(){
   o.innerHTML=`<div class="capbox"><div class="caphead"><b>⚓ A Kapitány próbája${CV.guest?' <span class="tiny">(próba-kör, nem számít)</span>':''}</b><span id="capclock" class="capclock">⏱</span></div>
     <div class="capdots">${CV.tasks.map((x,k)=>`<button class="${k===CV.i?'on':''} ${filled(k)===x.f.length?'full':filled(k)?'half':''}" data-capgo="${k}">${k+1}</button>`).join('')}</div>
     <div class="captask"><div class="capn">${CV.i+1}. ${t.h}</div><p class="capt">${t.t}</p>
-     ${t.f.map((f,j)=>`<label class="capf"><span>${f.l}</span><input id="capin${j}" data-capin="${j}" value="${esc(a[j]||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="${f.k==='val'?'egy szám':f.k==='fact'?'pl. 3(x + 5)':'pl. 3x + 20'}"></label>`).join('')}
-     <p class="tiny muted">Szorzásjel nem kell (2x, 3(x + 4)), az osztás jele „:”. Tizedesvessző is jó.</p></div>
+     ${t.f.map((f,j)=>`<label class="capf"><span>${f.l}</span><input id="capin${j}" data-capin="${j}" value="${esc(a[j]||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${capKP?'none':'text'}" placeholder="${f.k==='val'?'egy szám':f.k==='fact'?'pl. 3(x + 5)':'pl. 3x + 20'}"></label>`).join('')}
+     <p class="tiny muted">Szorzásjel nem kell (2x, 3(x + 4)), az osztás jele „:”. Tizedesvessző is jó. <button type="button" class="btn ghost sm" data-capkp="t" style="padding:2px 8px">⌨ ${capKP?'Telefon billentyűzete':'Saját billentyűzet'}</button> <span style="opacity:.6">v1.10.2</span></p>${capKP?capKPHTML(t):''}</div>
     <div class="capnav"><button class="btn ghost" data-capgo="${CV.i-1}" ${CV.i?'':'disabled'}>‹ Előző</button>
      ${CV.i<n-1?`<button class="btn" data-capgo="${CV.i+1}">Következő ›</button>`:''}
      <button class="btn ${CV.i===n-1?'':'ghost'}" data-cap="submit">Beadom</button></div></div>`;
@@ -228,7 +297,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.
 async function capFinish(auto){
   if(!CV||CV.sending)return;
   const {s,max}=capScore(CV.tasks,CV.answers);
-  const detail=CV.tasks.map((t,i)=>({h:t.h,t:t.t.replace(/<[^>]+>/g,''),f:t.f.map((f,j)=>({l:f.l,a:String((CV.answers[i]||[])[j]||'').slice(0,80),ok:capCheckField(t,j,CV.answers[i]||[]),sol:f.k==='val'?nf(f.v):f.sol}))}));
+  const detail=CV.tasks.map((t,i)=>({h:t.h,t:t.t.replace(/<[^>]+>/g,''),f:t.f.map((f,j)=>{const ok=capCheckField(t,j,CV.answers[i]||[]);return {l:f.l+(ok===0.5?' [½ pont: helyes, de nincs összevonva]':''),a:String((CV.answers[i]||[])[j]||'').slice(0,80),ok,sol:f.k==='val'?nf(f.v):f.sol}})}));
   CV.sending=true;
   if(CV.guest){CV.result={score:s,max,detail};capResult();return}
   try{const d=await rpc('student_cap_finish',{p_token:ACC.token,p_answers:detail,p_score:s,p_max:max});CAP=d}
@@ -251,8 +320,8 @@ function capResult(){
     <div class="capsum"><div class="capbig">${fmtPt(R.score)} / ${R.max} pont</div>
      ${CV.guest?'<p class="tiny">Ez csak próba-kör volt, nem ment el a Mesterhez.</p>':`<p class="tiny">A Mester látja a válaszaidat, és ő dönt a jegyről.</p>${rw?`<p>Jutalom: <b>+${rw.xp} XP</b>, <b>+${rw.g} ${T().cur}</b>${rw.seal?' · ⚓ megkaptad <b>A Kapitány pecsétjét</b>!':''}</p>`:''}`}</div>
     ${R.detail.map((t,i)=>`<div class="capres"><div class="capn">${i+1}. ${esc(t.h)}</div><p class="tiny">${esc(t.t)}</p>
-      ${t.f.map(f=>`<div class="caprow ${f.ok?'ok':'bad'}"><span>${f.ok?'✔':'✘'}</span><div><div class="tiny">${esc(f.l)}</div>
-        <div>✍️ Te írtad: <b>${esc(f.a)||'<i>(üres)</i>'}</b></div>${f.ok?'':`<div>✅ Helyes: <b>${esc(f.sol)}</b></div>`}</div></div>`).join('')}</div>`).join('')}
+      ${t.f.map(f=>`<div class="caprow ${f.ok?'ok':'bad'}"><span>${f.ok===0.5?'½':f.ok?'✔':'✘'}</span><div><div class="tiny">${esc(f.l)}</div>
+        <div>✍️ Te írtad: <b>${esc(f.a)||'<i>(üres)</i>'}</b></div>${f.ok===1||f.ok===true?'':`<div>✅ Helyes: <b>${esc(f.sol)}</b></div>`}</div></div>`).join('')}</div>`).join('')}
     <p style="text-align:center"><button class="btn" data-cap="close">Bezár</button></p></div>`;
 }
 function capResultFromServer(){const me=CAP&&CAP.me;if(!me||!Array.isArray(me.answers))return;
