@@ -1479,6 +1479,7 @@ const cur=()=>S.mode==='practice'?S.ptask:(inBattle()?S.battle.task:null);
 const SB={url:'https://mqckkudxqxyskvxwtunr.supabase.co',key:'sb_publishable_sQockj8mHy7ncdp1F4H70w_Wf6RrxKe'};   // ← ide jön a Supabase Project URL és a publishable key
 const SB_ON=()=>!!(SB.url&&SB.key);
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem('mk-session')||'null')}catch(e){}
+const TESTER=()=>!!(ACC&&ACC.nick==='Tanuló');   // v1.11: Laci tesztfiókja – neki a még zárt Tervezők szigete is nyitva van
 if(!SB_ON())ACC=null;
 const saveKey=()=>ACC?'matek7-kaland-u-'+ACC.id:'matek7-kaland-v1';
 /* v1.7.3 mentésvédelem: az össz-XP sosem csökken – ezzel döntjük el, melyik mentés a jó */
@@ -4203,8 +4204,10 @@ function applyConfig(cfg){
   if(!cfg)return;
   LIBCFG={concepts:cfg.concepts||{},titles:Array.isArray(cfg.concept_titles)?cfg.concept_titles:[]};   // v1.6 Könyvtár
   TRIAL_TOPICS=Array.isArray(cfg.trial_topics)?cfg.trial_topics.slice():null;   // v1.7: jegyes altémák
-  ISL_CFG=cfg.islands&&typeof cfg.islands==='object'?cfg.islands:{};CUR_ISLAND=S.island||CUR_ISLAND;islFix();   // v1.10.1: szigetek
+  ISL_CFG=cfg.islands&&typeof cfg.islands==='object'?{...cfg.islands}:{};
   if(cfg.lessons)ISLANDS.forEach(i=>Array.isArray(i.lessons)&&i.lessons.forEach(l=>{if(typeof l==='object'&&l.play&&cfg.lessons[l.play])l.st=cfg.lessons[l.play]}));
+  if(TESTER()){ISL_CFG[3]='open';ISLANDS.find(i=>i.id===3).lessons.forEach(l=>{if(l.play)l.st='open'});if(TRIAL_TOPICS&&!TRIAL_TOPICS.includes('nv'))TRIAL_TOPICS.push('nv')}   // v1.11: tesztfiók
+  CUR_ISLAND=S.island||CUR_ISLAND;islFix();   // v1.10.1: szigetek
   if(Array.isArray(cfg.privs)&&cfg.privs.length){S.privs=cfg.privs.map(p=>({...p}));
     for(const d of PRIVILEGES)if(/^k\d+$/.test(d.id)&&!S.privs.some(p=>p.id===d.id))S.privs.push({...d})}   // v1.3: az új alapkiváltságok a mentett listához is
 }
