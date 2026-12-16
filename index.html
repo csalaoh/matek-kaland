@@ -1509,7 +1509,7 @@ function render(){
   if(SND.unlocked)musicSync();
   if(S.mode==='falu'&&!faluOK())S.mode='map';
   const th=T();document.body.className=S.theme+(S.mode==='falu'||(S.mode==='map'&&islandOK())?' mode-falu':'');
-  const nvW=S.topic==='nv'||(S.mode==='map'&&CUR_ISLAND===3);$('worldName').textContent=nvW?'Tervezők szigete':th.world;$('worldSub').textContent=nvW?'2. sziget · Geometria':S.topic==='zk'?th.sub.replace(TOPICS.betus,TOPICS.zk):th.sub;
+  const nvW=S.topic==='nv'||CUR_ISLAND===3&&S.topic!=='betus'&&S.topic!=='zk'||CUR_ISLAND===3&&!['practice'].includes(S.mode);$('worldName').textContent=nvW?'Tervezők szigete':th.world;$('worldSub').textContent=nvW?'2. sziget · Geometria':S.topic==='zk'?th.sub.replace(TOPICS.betus,TOPICS.zk):th.sub;
   $('emblem').innerHTML=th.emblem;$('goldIcon').innerHTML=th.icon;
   $('gold').textContent=S.gold;$('goldName').textContent=th.cur;renderHeroBtn();
   $('tFantasy').classList.toggle('on',S.theme==='fantasy');$('tScifi').classList.toggle('on',S.theme==='scifi');
@@ -3460,6 +3460,9 @@ const santaOn=()=>!!(S.santa&&S.santa.own&&S.santa.on&&santaSeason()&&S.theme===
 function santaShopHTML(){if(!santaSeason()||!S.cls)return '';const own=S.santa&&S.santa.own,can=isoDay()<=SANTA_CLAIM_END;if(!own&&!can)return '';
   return `<div class="shopitem" style="border:2px dashed #c62828"><div style="font-size:2.2rem;line-height:1">🎅</div><div class="grow"><h4>Mikulás-sapka${own?'<span class="badge">megvan</span>':''}</h4><div class="tiny">Ajándék a Mestertől minden hősnek – csak kinézet, január 6-ig viselheted. (Z és Retekharcos ötlete)</div></div>
    ${own?`<button class="btn ${S.santa.on?'ghost':''}" data-act="santa-toggle">${S.santa.on?'Leveszem':'Felveszem'}</button>`:`<button class="btn" data-act="santa-get">Elkérem – ingyen</button>`}</div>`}   // v1.7: a felszerelés a Táskából
+const FALU_NAMES={3:{gyak:'Körzőiskola',arena:'Mérnökök Arénája',proba:'Próbák tornya',bolt:'Tervező eszközök Boltja',cehaz:'Tervezők céhe'}};   // v1.11: szigetenként saját falu
+const fName=b=>(FALU_NAMES[CUR_ISLAND]||{})[b.k]||b.name;
+const faluImg=()=>CUR_ISLAND===3?'Képek/falu-tervezok.webp':BG_IMG.fantasy_falu;
 const faluOK=()=>S.theme==='fantasy'&&typeof BG_IMG!=='undefined'&&!!BG_IMG.fantasy_falu;
 const FW=2576,FH=1438,FP=(x,y)=>[x/FW*100,y/FH*100];
 const FPLAZA=FP(1226,927);
@@ -3479,9 +3482,9 @@ function faluBadge(k){
   return '';
 }
 function faluHTML(){
-  return `<div class="fev">${bossCardHTML()}${evCardHTML()}${pollCardHTML()}</div><div class="fwrap" id="fwrap"><div class="falu" id="falu"><img class="fmap" src="${BG_IMG.fantasy_falu}" alt="A falu" draggable="false">
-   ${FALU.map(b=>{const [x0,y0,x1,y1]=b.rect,bd=faluBadge(b.k);return `<button class="fbld" data-fb="${b.k}" aria-label="${b.fn}: ${b.name}" style="left:${x0/FW*100}%;top:${y0/FH*100}%;width:${(x1-x0)/FW*100}%;height:${(y1-y0)/FH*100}%"></button>
-   <div class="flbl ${bd?'badge':''}" data-bd="${bd}" id="fl-${b.k}" style="left:${b.lbl[0]}%;top:${b.lbl[1]}%"><i>${b.ic}</i><span>${b.fn}<small>${b.name}</small></span></div>`}).join('')}
+  return `<div class="fev">${bossCardHTML()}${evCardHTML()}${pollCardHTML()}</div><div class="fwrap" id="fwrap"><div class="falu" id="falu"><img class="fmap" src="${faluImg()}" alt="A falu" draggable="false">
+   ${FALU.map(b=>{const [x0,y0,x1,y1]=b.rect,bd=faluBadge(b.k);return `<button class="fbld" data-fb="${b.k}" aria-label="${b.fn}: ${fName(b)}" style="left:${x0/FW*100}%;top:${y0/FH*100}%;width:${(x1-x0)/FW*100}%;height:${(y1-y0)/FH*100}%"></button>
+   <div class="flbl ${bd?'badge':''}" data-bd="${bd}" id="fl-${b.k}" style="left:${b.lbl[0]}%;top:${b.lbl[1]}%"><i>${b.ic}</i><span>${b.fn}<small>${fName(b)}</small></span></div>`}).join('')}
    <div class="flib" style="left:${FP(1479,1389)[0]}%;top:${FP(1479,1389)[1]}%"><img src="Karakterek/konyvtaros.webp" alt=""></div>${wandHTML()}<div class="fwalker" id="fhero" title="A hősöd – kattints rá!"><span class="fme">${CL()?clsName():T().hero} · ${S.clvl}. szint · ${rankName(S.clvl)}${petPending()?' · 🐾 új társ!':''}</span><div class="finner" id="fheroIn">${avatarSVG(S.theme,{...EQ(),cls:S.cls})}</div></div>
   </div></div>
   <div class="fquick"><button data-fq="hos"><b>🧝</b>Hős<kbd>H</kbd></button>${FALU.map(b=>`<button data-fq="${b.k}"><b>${b.ic}</b>${b.fn}<kbd>${b.key}</kbd></button>`).join('')}</div>`;
@@ -3533,7 +3536,7 @@ function fGo(k,quick){
   if(quick||Math.hypot(fPos[0]-b.door[0],fPos[1]-b.door[1])<1){fEnter(b);return}
   document.querySelectorAll('.flbl').forEach(l=>l.classList.toggle('hot',l.id==='fl-'+k));
   const atPlaza=Math.hypot(fPos[0]-FPLAZA[0],fPos[1]-FPLAZA[1])<1;
-  fToast(`${b.name} felé…`);fWalk((atPlaza?[]:[FPLAZA]).concat(b.path,[b.door]),()=>fEnterScene(b));
+  fToast(`${fName(b)} felé…`);fWalk((atPlaza?[]:[FPLAZA]).concat(b.path,[b.door]),()=>fEnterScene(b));
 }
 /* ---- v1.7 Hős gomb a fejlécben: arckép (a hősképből kivágva), szint, „!” ha valami vár ---- */
 const FACE={harcos_f:[.44,.235],harcos_l:[.455,.235],magus_f:[.5,.25],magus_l:[.51,.255],gyogyito_f:[.44,.215],gyogyito_l:[.455,.22]};
@@ -3706,7 +3709,7 @@ function islandHTML(){
     return `<button class="ispot st-${st}" data-ispot="${k}" style="left:${s.p[0]}%;top:${s.p[1]}%" aria-label="${title}"></button>
      ${st==='soon'?`<div class="ifog" style="left:${s.p[0]}%;top:${s.p[1]}%"></div>`:''}
      <div class="ilbl st-${st}" style="left:${s.lbl[0]}%;top:${s.lbl[1]}%"><b>${title}</b><small>${sub}</small></div>`}).join('');
-  return `<div class="ihead"><div><div class="ititle">${isl.ch} ${isl.name}</div><div class="isub">${isl.title} · kattints egy nyitott helyszínre, és a hősöd odasétál${CUR_ISLAND===3?' · <i>ideiglenes térkép</i>':''}</div></div></div>
+  return `<div class="ihead"><div><div class="ititle">${isl.ch} ${isl.name}</div><div class="isub">${isl.title} · kattints egy nyitott helyszínre, és a hősöd odasétál</div></div></div>
    <div class="ichips">${chips}</div>
    <div class="fwrap" id="iwrap"><div class="falu isle" id="isle"><img class="fmap" src="${M.img()}" alt="${isl.name}" draggable="false">
     ${spots}
