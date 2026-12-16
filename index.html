@@ -1848,15 +1848,16 @@ function bestOnAnswer(t,r,halfway){if(!t||(S.battle&&S.battle.kind==='trial'))re
         bestPop(m,`Legyőzted: ${m.n}!`,`${TROPHY[tr]} ${nt?`Új ${TROPHY_N[tr]} trófea!`:`${TROPHY_N[tr]} fokozaton`} · +${x} XP, +${g} ${T().cur}<br><span class="tiny">Vigyázz: ha újra elköveted a hibát, feltámad.</span>`,'win')}}
     else b.streak=0}}
 const bestAlive=()=>BEST.filter(m=>S.best&&S.best[m.c]&&S.best[m.c].alive);
+const bestShown=()=>BEST.filter(m=>m.tp!=='nv'||islOpen(3)||(S.best&&S.best[m.c]));   // v1.11: rejtve, amíg a sziget zárva
 function bestiaryOpen(){const th=T();S.best=S.best||{};
-  const cards=BEST.map(m=>{const b=S.best[m.c];const met=b&&b.bites;
+  const cards=bestShown().map(m=>{const b=S.best[m.c];const met=b&&b.bites;
     return `<div class="bcard ${met?(b.alive?'alive':'beaten'):'unmet'}"><div class="bimg"><img src="${bestImg(m)}" alt=""></div>
       <h4>${met?m.n:'???'}</h4>${met?`<div class="tiny brule">${m.rule}<br><code>${m.ex}</code></div>
       <div class="bst">${b.alive?`<span class="pill r">él · ${b.streak}/${BEST_WIN}</span>`:`<span class="pill g">legyőzve</span>`}${b.trophy?` <span title="legjobb trófea">${TROPHY[b.trophy]}</span>`:''}</div>
       <div class="tiny" style="opacity:.75">Harapások: ${b.bites}${b.wins?` · győzelmek: ${b.wins}`:''}</div>`:'<div class="tiny" style="opacity:.7">Még nem találkoztatok. Remélhetőleg nem is fogtok.</div>'}</div>`}).join('');
   const met=BEST.filter(m=>S.best[m.c]&&S.best[m.c].bites).length,alive=bestAlive().length;
   hlpOpen(`<h2>📖 Bestiárium</h2><p class="tiny">Minden tipikus hibának saját szörnye van. Ha elköveted a hibát, megharap. <b>Legyőzöd</b>, ha ${BEST_WIN}-ször egymás után, segítség nélkül jól oldasz meg ilyen feladatot – a trófea a fokozattól függ (🥉 1. · 🥈 2. · 🥇 3.). A Próbán a Bestiárium nem számít, és semmit nem veszítesz miatta.</p>
-    <p><b>${met}/${BEST.length}</b> szörnnyel találkoztál, <b>${alive}</b> él még.${alive?' Az Arénában bekapcsolhatod a 🏹 <b>Vadászat</b> módot: a saját szörnyeid feladatai jönnek, +20% XP-ért.':''}</p>
+    <p><b>${met}/${bestShown().length}</b> szörnnyel találkoztál, <b>${alive}</b> él még.${alive?' Az Arénában bekapcsolhatod a 🏹 <b>Vadászat</b> módot: a saját szörnyeid feladatai jönnek, +20% XP-ért.':''}</p>
     <div class="bgrid">${cards}</div><p><button class="btn" data-hlp="close">Bezárás</button></p>`)}
 /* v1.8: SZINTLÁDA – minden szintlépés után a diák választ: arany / AP / gyógyitalok */
 function chestOpts(){const l=S.clvl;return [{k:'gold',ic:'💰',t:`${40+10*l} arany`},{k:'ap',ic:'🔮',t:`+${S.ap>=apMax()?'0 (tele vagy!)':Math.min(5,apMax()-S.ap)} AP`},{k:'pot',ic:'🧪',t:'2 gyógyital'}]}
@@ -4337,7 +4338,7 @@ function start(){
   started=true;load();gearMigrate();
   if(ACC){try{applyConfig(JSON.parse(localStorage.getItem('mk-config-'+ACC.id)||'null'))}catch(e){}netLoad();
     NET.startAt=localAt;try{const b=localStorage.getItem(baseKey());NET.baseAt=b?+b:null}catch(e){}}
-  if(!ACC){ISL_CFG={3:'open'};ISLANDS.find(i=>i.id===3).lessons.forEach(l=>{if(l.play)l.st='open'})}   // v1.11: vendégként a Tervezők szigete is kipróbálható (hajóúttal)
+  if(!ACC&&/[?&]elozetes=1/.test(location.search)){ISL_CFG={3:'open'};ISLANDS.find(i=>i.id===3).lessons.forEach(l=>{if(l.play)l.st='open'})}   // v1.11: tanári előnézet vendégként: …/index.html?elozetes=1
   dayLoad();regenAP();applyDayBonus();regenHP();S.ptask=gen(S.level);render();focusAns();
   if(ACC){
     sync({pull:true,localAt}).then(()=>{regenHP();render();pollsFetch();forgeFetch()});setInterval(forgeFetch,600000);setInterval(pollsFetch,180000);
@@ -4393,7 +4394,7 @@ const APP_VERSION='1.11';
 /* Új kiadásnál: APP_VERSION + a sw.js VERSION-je + egy új bejegyzés a lista ELEJÉRE.
    by: a diák beceneve, ha az ő ötlete volt (a Súgóban és az Újdonságok ablakban megjelenik). */
 const CHANGELOG=[
-  {v:'1.11',date:'2027. január',title:'Megnyílt a Tervezők szigete',items:[
+  {v:'1.11',date:'2027. január',title:'Megnyílt a Tervezők szigete',show:()=>islOpen(3),items:[
     {t:'📐 Új sziget a térképen: a Tervezők szigete (geometria). Itt semmi sem készül szemmértékre – csak körzővel és vonalzóval. A sziget füle a térkép tetején világít: koppints rá, és a hajó átvisz. Az Alkimisták szigetére bármikor visszahajózhatsz.'},
     {t:'🗼 Körzőtorony – Szerkesztőasztal: igazi szerkesztés a telefonodon. Körző (a sugarat leolvashatod), egyenes, és a metszéspontok maguktól megjelennek. Felezőmerőleges, szögfelező, merőleges, a háromszög nevezetes vonalai. A csillag attól függ, hány lépésből oldod meg.'},
     {t:'⭐ Mesterfokon (★★★) semmit nem kapsz készen: te veszed fel az ábrát az adatokból (például egy 6 cm-es szakaszt vagy egy 60°-os szöget), aztán szerkesztesz.'},
@@ -4536,7 +4537,8 @@ const hlpEsc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':
 function hlpOpen(html){hlpClose();const o=document.createElement('div');o.id='hlpov';o.className='hlpov';o.innerHTML=`<div class="hlpcard">${html}</div>`;
   o.addEventListener('click',e=>{if(e.target===o)hlpClose()});document.body.appendChild(o);return o}
 function hlpClose(){const o=document.getElementById('hlpov');if(o)o.remove()}
-function changelogHTML(n){return CHANGELOG.slice(0,n||CHANGELOG.length).map(r=>`<div style="margin:6px 0 12px"><div><span class="vtag">v${r.v}</span><b>${hlpEsc(r.title)}</b> <span class="tiny">${hlpEsc(r.date)}</span></div>
+const visLog=()=>CHANGELOG.filter(r=>!r.show||r.show());   // v1.11: rejtett bejegyzés, amíg nem aktuális
+function changelogHTML(n){return visLog().slice(0,n||CHANGELOG.length).map(r=>`<div style="margin:6px 0 12px"><div><span class="vtag">v${r.v}</span><b>${hlpEsc(r.title)}</b> <span class="tiny">${hlpEsc(r.date)}</span></div>
   <ul>${r.items.map(i=>`<li>${hlpEsc(i.t)}${i.by?` <span class="by">– ${hlpEsc(i.by)} ötlete alapján</span>`:''}</li>`).join('')}</ul></div>`).join('')}
 
 function helpPanel(open){
@@ -4657,9 +4659,9 @@ async function fbSend(btn){
 /* ---------- Újdonságok ablak frissítés után ---------- */
 function whatsNew(force){
   let seen=null;try{seen=localStorage.getItem('mk-seen-ver')}catch(e){}
-  if(!force&&seen===APP_VERSION)return;
+  const lv=visLog()[0].v;if(!force&&(seen===lv||seen===APP_VERSION&&lv===APP_VERSION))return;
   if(!force&&(document.getElementById('loginov')||document.getElementById('ov')||document.getElementById('hlpov')||document.getElementById('hpov'))){setTimeout(()=>whatsNew(),4000);return}
-  try{localStorage.setItem('mk-seen-ver',APP_VERSION)}catch(e){}
+  try{localStorage.setItem('mk-seen-ver',lv)}catch(e){}
   hlpOpen(`<h2>🆕 Újdonságok</h2>${changelogHTML(1)}
    <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" data-hlp="close">Szuper!</button><button class="btn ghost" data-hlp="news">Összes változás a Súgóban →</button></p>`);
 }
