@@ -108,7 +108,7 @@ function gTri(opt={}){
 /* ★★★ – adatokból */
 function gDataFm(){const L=pk([4,4.5,5,5.5,6,6.5,7]);
   return{gp:[],go:[],data:{k:'fm',L},min:6,target:null,others:[],free:true,
-    text:`Szerkessz egy <b>${String(L).replace('.',',')} cm</b> hosszú szakaszt, és szerkeszd meg a <b>felezőmerőlegesét</b>!`,plain:`${String(L).replace('.',',')} cm-es szakasz és a felezőmerőlegese`,
+    text:`Szerkessz egy <b>${String(L).replace('.',',')} cm</b> hosszú <b>AB</b> szakaszt, és szerkeszd meg a <b>felezőmerőlegesét</b>!<br><span class="tiny">A végpontokat jelöld meg a Címke eszközzel (A, B).</span>`,plain:`${String(L).replace('.',',')} cm-es szakasz és a felezőmerőlegese`,
     why:'Előbb a hosszt mérted fel körzővel egy félegyenesre, aztán két egyforma körrel megkaptad a felezőmerőlegest.'}}
 function gData60(){
   return{gp:[],go:[],data:{k:'60'},min:7,target:null,others:[],free:true,
@@ -127,7 +127,7 @@ function gDataTri(){
     const line=kind==='fm'?`${art(sn)} ${sn} oldal felezőmerőlegesét`:kind==='sf'?`${art(v)} ${v} csúcsnál lévő szögfelezőt`:`${art(v)} ${v} csúcsból induló magasságvonalat`;
     const f=x=>String(x).replace('.',',');
     return{gp:[],go:[],data:{k:'tri',a,b,c,kind,v,side:sn},min:kind==='fm'?8:kind==='sf'?11:10,target:null,others:[],free:true,
-      text:`Szerkessz háromszöget: <b>a = ${f(a)} cm, b = ${f(b)} cm, c = ${f(c)} cm</b>! Utána szerkeszd meg <b>${line}</b>!<br><span class="tiny">a = BC, b = CA, c = AB. Az oldalakat szakasszal (vagy egyenessel) is meghúzhatod.</span>`,
+      text:`Szerkessz háromszöget: <b>a = ${f(a)} cm, b = ${f(b)} cm, c = ${f(c)} cm</b>! Utána szerkeszd meg <b>${line}</b>!<br><span class="tiny">a = BC, b = CA, c = AB. A csúcsokat jelöld meg a Címke eszközzel (A, B, C) – az oldalak betűi maguktól odakerülnek. Az oldalakat szakasszal (vagy egyenessel) is meghúzhatod.</span>`,
       plain:`Háromszög (a=${f(a)}, b=${f(b)}, c=${f(c)} cm) és ${line}`,
       why:'A háromszöget két körrel szerkesztetted meg (a harmadik csúcs mindkét körön rajta van), utána jöhetett a nevezetes vonal.'}}
 }
@@ -148,7 +148,9 @@ function lineVerdict(g,l,pts){
   if(g.data){
     const d=g.data,tol=2.5;
     const lineLike=g.objs.filter(o=>o.t==='l'||o.t==='r'||o.t==='s');
-    if(d.k==='fm'){let wrongLen=null;
+    if(d.k==='fm'){const lc=lblCheck(g,pts);if(!lc.ok)return lc;
+      {const s=same(l,{p:mid(lc.P.A,lc.P.B),d:rot(unit(sub(lc.P.B,lc.P.A)))});if(s.par&&s.thru)return{ok:true}}
+      let wrongLen=null;
       for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const P=pts[i],Q=pts[j];
         if(!lineLike.some(o=>onObj(P,o)&&onObj(Q,o)))continue;
         const s=same(l,{p:mid(P,Q),d:rot(unit(sub(Q,P)))});if(!(s.par&&s.thru))continue;
@@ -164,8 +166,8 @@ function lineVerdict(g,l,pts){
       const hasAng=rays.some(r1=>rays.some(r2=>r1!==r2&&dist(r1.p,r2.p)<0.6&&Math.abs(deg(Math.acos(Math.max(-1,Math.min(1,dot(unit(sub(r1.q,r1.p)),unit(sub(r2.q,r2.p)))))))-60)<0.6));
       return{ok:false,msg:hasAng?'Megvan a 60°-os szög, de ez az egyenes nem a felezője.':'Előbb szerkessz 60°-os szöget két félegyenessel (közös kezdőponttal)! Tipp: a szabályos háromszög minden szöge 60°.'};
     }
-    if(d.k==='tri'){const T=findTri(pts,d);
-      if(!T)return{ok:false,msg:'Még nincs meg a háromszög a megadott oldalakkal. A harmadik csúcs két kör metszéspontja.'};
+    if(d.k==='tri'){if(!findTri(pts,d))return{ok:false,msg:'Még nincs meg a háromszög a megadott oldalakkal. A harmadik csúcs két kör metszéspontja.'};
+      const lc=lblCheck(g,pts);if(!lc.ok)return lc;const T=lc.T;
       const L=triLines(T),t=L.find(x=>x.k===d.kind&&(d.kind==='fm'?x.side===d.side||x.side===d.side.split('').reverse().join(''):x.v===d.v));
       const s=same(l,t);if(s.par&&s.thru)return{ok:true,tri:T,target:t};
       for(const o of L){const so=same(l,o);if(so.par&&so.thru)return{ok:false,err:'Rossz nevezetes vonal',msg:`Ez ${o.name}, nem ${t.name}.`}}
@@ -187,9 +189,21 @@ function findTri(pts,d){const tol=2.5,A=d.a*U,B=d.b*U,C=d.c*U;   // a = BC, b = 
   for(const p of pts)for(const q of pts){if(p===q||Math.abs(dist(p,q)-A)>tol)continue;   // p = B, q = C
     for(const r of pts){if(r===p||r===q)continue;if(Math.abs(dist(r,q)-B)<=tol&&Math.abs(dist(r,p)-C)<=tol)return[{...r,n:'A'},{...p,n:'B'},{...q,n:'C'}]}}
   return null}
+/* v1.11n: CÍMKÉK (Laci kérése) – a diák a Címke eszközzel betűzi a csúcsokat; az oldalak (a, b, c) ebből jönnek.
+   A címkézés nem lépés. ★★★-on kötelező: háromszögnél A, B, C; szakasznál A, B. */
+const az=w=>/^[aeiouáéíóöőúüű]/i.test(w)?'az':'a';
+const lblNeed=g=>g.data&&(g.data.k==='tri'?['A','B','C']:g.data.k==='fm'?['A','B']:null);
+function lblPts(g,pts){const L=g.lbl||{},o={};for(const k of Object.keys(L)){const p=pts.find(q=>dist(q,L[k])<0.6);if(p)o[k]=p}return o}
+function lblCheck(g,pts){const need=lblNeed(g);if(!need)return{ok:true};const P=lblPts(g,pts),miss=need.filter(k=>!P[k]);
+  if(miss.length)return{ok:false,msg:`Előbb jelöld meg ${need.length===3?'a csúcsokat':'a szakasz végpontjait'} a Címke eszközzel (${need.join(', ')})! Hiányzik: ${miss.join(', ')}.`};
+  const f=x=>String(x).replace('.',','),d=g.data;
+  if(d.k==='fm'){const l=dist(P.A,P.B);if(Math.abs(l-d.L*U)>2.5)return{ok:false,err:'Rossz hossz',msg:`Az AB szakasz ${cm(l)} cm hosszú, de ${f(d.L)} cm kellett. Nézd meg a címkéket, vagy mérd fel újra a hosszt!`};return{ok:true,P}}
+  const sides=[['a','B','C',d.a],['b','C','A',d.b],['c','A','B',d.c]];
+  for(const [n,X,Y,v] of sides){const l=dist(P[X],P[Y]);if(Math.abs(l-v*U)>2.5)return{ok:false,msg:`A címkék nem illenek az adatokhoz: ${az(n)} ${n} oldal ${az(X)} ${X} és ${Y} csúcs közötti oldal, ${f(v)} cm-nek kell lennie, de a te ábrádon ${cm(l)} cm. (${az(n)==='az'?'Az':'A'} ${n} oldal ${az(n)} ${n.toUpperCase()} csúccsal szemben van.)`}}
+  return{ok:true,P,T:[{...P.A,n:'A'},{...P.B,n:'B'},{...P.C,n:'C'}]}}
 function solutionLine(g,pts){   // a helyes vonal (a ★★★-nál csak ha már megvan a kiinduló ábra)
   if(g.target)return g.target;const d=g.data;
-  if(d.k==='tri'){const T=findTri(pts,d);if(!T)return null;return triLines(T).find(x=>x.k===d.kind&&(d.kind==='fm'?x.side===d.side||x.side===d.side.split('').reverse().join(''):x.v===d.v))}
+  if(d.k==='tri'){const lc=lblCheck(g,pts),T=lc.ok&&lc.T||findTri(pts,d);if(!T)return null;return triLines(T).find(x=>x.k===d.kind&&(d.kind==='fm'?x.side===d.side||x.side===d.side.split('').reverse().join(''):x.v===d.v))}
   return null}
 
 /* ---------- Segítség (csak ★): a következő lépéshez szükséges pontok villognak ---------- */
@@ -240,8 +254,13 @@ const CSS=`
 .gb .gtools .sp{flex:1}
 .gb .gboard{background:#fff;border:1.5px solid #9fb3bd;border-radius:14px;overflow:hidden}
 .gb svg.gsvg{display:block;width:100%;max-width:560px;margin:0 auto;aspect-ratio:400/460;touch-action:none;user-select:none;-webkit-user-select:none}
-.gb .gstat{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 6px;min-height:1.4em;font-size:.92rem;color:#14303d}
-.gb .gmsg.bad{color:#b3361f}.gb .gmsg.ok{color:#1f7a4d}.gb .gsteps{opacity:.7}
+.gb .gstat{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 6px;min-height:2.8em;align-items:flex-start;font-size:.92rem;color:#14303d}
+.gb .gboard{position:relative}.gb .glbar{position:absolute;top:6px;left:6px;right:6px;z-index:2;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.96);border:1.5px solid #2f6fb0;border-radius:12px;padding:6px 8px;box-shadow:0 3px 10px rgba(0,0,0,.15)}.gb .glbar:empty{display:none}.gb .glbar button{min-width:44px;min-height:40px;border-radius:10px;border:1.5px solid #2f6fb0;background:#fff;color:#14303d;font:800 16px inherit;cursor:pointer}
+.gb .gmsg.bad{color:#b3361f}
+.menet{background:#fffdf6;border:1.5px solid #d8c9a3;border-radius:14px;padding:10px 14px;margin-top:10px;color:#14303d}.menet h4{margin:0 0 6px}.menet ol{margin:4px 0 8px;padding-left:22px}.menet li{margin:3px 0;line-height:1.45}
+.menet .mblank{font:700 15px inherit;width:3.2em;text-align:center;padding:2px 4px;border:1.5px solid #9fb3bd;border-radius:6px}.menet .mblank.bad{border-color:#b3361f;background:#fbe5e0}
+.menet .mitem{display:block;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:10px;border:1.5px solid #9fb3bd;background:#fff;color:#14303d;font:15px inherit;cursor:pointer}.menet .mitem.in{border-color:#1f7a4d;background:#e3f5ea}.menet .mpool{margin:6px 0 10px;padding-top:6px;border-top:1px dashed #d8c9a3}
+.gmsg.ok{color:#1f7a4d}.gmsg.bad{color:#b3361f}.gb .gmsg.ok{color:#1f7a4d}.gb .gsteps{opacity:.7}
 .gq .gfig{background:#fff;border:1.5px solid #9fb3bd;border-radius:14px;max-width:420px;margin:6px auto}
 .gq .gfig svg{display:block;width:100%}
 .gq .gopts{display:grid;gap:8px;margin-top:10px}.gq .gopts button{min-height:46px;text-align:left;padding:8px 14px;border-radius:10px;border:1.5px solid #9fb3bd;background:#fff;color:#14303d;font:600 15px inherit;cursor:pointer}
@@ -254,14 +273,14 @@ function injectCSS(){if(document.getElementById('geoCSS'))return;const s=documen
 
 function Board(el,t,opts){
   injectCSS();const g=t.g;opts=opts||{};
-  const tools=[['circ','Körző'],['line','Egyenes'],...(g.free?[['seg','Szakasz'],['pt','Pont'],['ray','Félegyenes']]:[])];   // v1.11m: Szakasz (Laci kérése)
-  let mode=g.mode||(g.free&&!g.objs.length?'pt':'circ'),lock=false,lastR=null,comp=null,lineP=null,rayP=null,segP=null,preview=null,pts=rebuildPts(g),fresh=[],goodLine=-1,hintOn=!!opts.help&&!!g.helpOn;
+  const tools=[['circ','Körző'],['line','Egyenes'],...(g.free?[['seg','Szakasz'],['pt','Pont'],['ray','Félegyenes']]:[]),...(lblNeed(g)?[['lbl','Címke']]:[])];   // v1.11m: Szakasz (Laci kérése)
+  let mode=g.mode||(g.free&&!g.objs.length?'pt':'circ'),lock=false,lastR=null,comp=null,lineP=null,rayP=null,segP=null,lblP=null,preview=null,pts=rebuildPts(g),fresh=[],goodLine=-1,hintOn=!!opts.help&&!!g.helpOn;
   el.innerHTML=`<div class="gb"><div class="gtools">${tools.map(([k,n])=>`<button type="button" data-gt="${k}" aria-pressed="${k===mode}">${n}</button>`).join('')}
     <button type="button" class="lock" data-gt="lock" aria-pressed="false">Nyílás megtartása</button><span class="sp"></span>
     <button type="button" data-gt="undo">Vissza</button>${opts.help?`<button type="button" data-gt="help" aria-pressed="${hintOn}">Segítség</button>`:''}</div>
     <div class="gstat"><span class="gmsg"></span><span class="gsteps"></span></div>
-    <div class="gboard"><svg class="gsvg" viewBox="0 0 ${W} ${H}"></svg></div></div>`;
-  const svg=el.querySelector('svg'),msgEl=el.querySelector('.gmsg'),stepsEl=el.querySelector('.gsteps');
+    <div class="gboard"><div class="glbar"></div><svg class="gsvg" viewBox="0 0 ${W} ${H}"></svg></div></div>`;
+  const svg=el.querySelector('svg'),msgEl=el.querySelector('.gmsg'),stepsEl=el.querySelector('.gsteps'),lbEl=el.querySelector('.glbar');
   const say=(m,c)=>{msgEl.textContent=m||'';msgEl.className='gmsg'+(c?' '+c:'')};
   const svgPt=e=>{const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
   const tol=()=>26*W/svg.getBoundingClientRect().width;
@@ -299,20 +318,29 @@ function Board(el,t,opts){
     if(preview&&comp)h+=lbl(comp.c.x+preview/2,comp.c.y-12,'r = '+cm(preview)+' cm',18,brass,true);
     const sel=comp?comp.c:lineP||rayP||segP;
     if(sel)h+=`<circle cx="${sel.x}" cy="${sel.y}" r="11" fill="none" stroke="${brass}" stroke-width="3"/>`;
+    {const need=lblNeed(g);if(need){const P=lblPts(g,pts),cen=P.A&&P.B&&P.C?{x:(P.A.x+P.B.x+P.C.x)/3,y:(P.A.y+P.B.y+P.C.y)/3}:null;
+      for(const k of need)if(P[k]){const o=cen?unit(sub(P[k],cen)):{x:-0.7,y:-0.7};h+=`<text x="${(P[k].x+o.x*22).toFixed(1)}" y="${(P[k].y+o.y*22+7).toFixed(1)}" text-anchor="middle" font-weight="800" font-size="20" paint-order="stroke" stroke="#fff" stroke-width="5" fill="#14303d">${k}</text>`}
+      if(cen)for(const [n,X,Y] of [['a','B','C'],['b','C','A'],['c','A','B']]){const m=mid(P[X],P[Y]),o=unit(sub(m,cen));h+=`<text x="${(m.x+o.x*20).toFixed(1)}" y="${(m.y+o.y*20+7).toFixed(1)}" text-anchor="middle" font-style="italic" font-weight="700" font-size="19" paint-order="stroke" stroke="#fff" stroke-width="5" fill="#b07d1a">${n}</text>`}
+      if(lblP)h+=`<circle cx="${lblP.x}" cy="${lblP.y}" r="12" fill="none" stroke="#2f6fb0" stroke-width="3"/>`}}
+    for(const q of g.nm||[]){if(Object.values(g.lbl||{}).some(v=>dist(v,q)<0.6))continue;if(!pts.some(p=>dist(p,q)<0.6))continue;
+      h+=`<text x="${(q.x+11).toFixed(1)}" y="${(q.y-9).toFixed(1)}" font-weight="700" font-size="15" paint-order="stroke" stroke="#fff" stroke-width="4" fill="#8a5a00">${q.n}</text>`}
     svg.innerHTML=h;stepsEl.textContent=`Lépések: ${nSteps(g)}`;
+    if(lbEl){const need=lblNeed(g);lbEl.innerHTML=lblP&&need?`<span class="tiny">Melyik betű legyen ez a pont?</span> ${need.map(k=>`<button type="button" data-gl="${k}">${k}</button>`).join('')} <button type="button" data-gl="-">✕ Nincs</button>`:''}
     if(ht)say(ht.t);
   }
-  function setMode(m){mode=m;g.mode=m;comp=null;lineP=null;rayP=null;segP=null;preview=null;el.querySelectorAll('[data-gt]').forEach(b=>{if(['circ','line','seg','pt','ray'].includes(b.dataset.gt))b.setAttribute('aria-pressed',b.dataset.gt===m)});draw();
-    if(!hintOn)say({circ:'Körző: koppints egy pontra (középpont), majd húzd ki a nyílást.',line:'Egyenes: koppints két megszerkesztett pontra.',seg:'Szakasz: koppints a két végpontjára (megszerkesztett pontok).',pt:'Pont: koppints oda, ahová új pontot teszel (vonalra is teheted).',ray:'Félegyenes: koppints a kezdőpontra, aztán arra, amerre menjen.'}[m])}
+  function setMode(m){mode=m;g.mode=m;comp=null;lineP=null;rayP=null;segP=null;lblP=null;preview=null;el.querySelectorAll('[data-gt]').forEach(b=>{if(['circ','line','seg','pt','ray','lbl'].includes(b.dataset.gt))b.setAttribute('aria-pressed',b.dataset.gt===m)});draw();
+    if(!hintOn)say({circ:'Körző: koppints egy pontra (középpont), majd húzd ki a nyílást.',line:'Egyenes: koppints két megszerkesztett pontra.',seg:'Szakasz: koppints a két végpontjára (megszerkesztett pontok).',lbl:'Címke: koppints egy pontra, és válaszd ki a betűjét. Nem számít lépésnek.',pt:'Pont: koppints oda, ahová új pontot teszel (vonalra is teheted).',ray:'Félegyenes: koppints a kezdőpontra, aztán arra, amerre menjen.'}[m])}
+  function useName(p){if(!p||ptName(g,p))return;g.nm=g.nm||[];const used=new Set([...g.gp.map(q=>q.n),...Object.keys(g.lbl||{}),...g.nm.map(q=>q.n)]);
+    const n=NAME_POOL.find(x=>!used.has(x))||('P'+(g.nm.length+1));g.nm.push({x:p.x,y:p.y,n})}   // v1.11p: a pont az első használatkor kap nevet
   function addObj(o){if(t.done)return;g.objs.push(o);rebuild()}
   function addCircle(c,r){if(r<4){say('Ez túl kicsi kör. Húzd ki jobban a körzőt!','bad');return}
-    const before=pts.length;addObj({t:'c',c:{x:c.x,y:c.y},r});lastR=r;comp=null;preview=null;draw();
+    const before=pts.length;useName(c);addObj({t:'c',c:{x:c.x,y:c.y},r});lastR=r;comp=null;preview=null;draw();
     if(opts.exam)return;
     const disj=g.objs.some(o=>o.t==='c'&&o!==g.objs[g.objs.length-1]&&dist(o.c,c)>o.r+r+0.5&&Math.abs(o.r-r)<0.5);
     if(disj){if(opts.onWrong)opts.onWrong('Túl kicsi körzőnyílás');say('Ez a két egyforma kör nem metszi egymást: a körzőnyílás legyen nagyobb, mint a két középpont távolságának fele.','bad')}
     else if(pts.length===before)say('Ez a kör semmit nem metsz, így nem kaptál új pontot. Más nyílás kell.','bad')
     else{const eq=g.objs.filter(o=>o.t==='c'&&o!==g.objs[g.objs.length-1]&&Math.abs(o.r-r)<0.5);if(!hintOn)say(eq.length?`Új metszéspontok. Ugyanakkora nyílás, mint egy korábbi körnél (r = ${cm(r)} cm).`:`Új metszéspontok (r = ${cm(r)} cm).`)}}
-  function addLine(p,q){addObj({t:'l',p:{x:p.x,y:p.y},q:{x:q.x,y:q.y}});lineP=null;draw();if(opts.exam)return;judge(g.objs.length-1)}
+  function addLine(p,q){useName(p);useName(q);addObj({t:'l',p:{x:p.x,y:p.y},q:{x:q.x,y:q.y}});lineP=null;draw();if(opts.exam)return;judge(g.objs.length-1)}
   function judge(i){const l=g.objs[i],v=lineVerdict(g,l,pts);
     if(v.ok){goodLine=i;draw();opts.onSolve&&opts.onSolve({steps:nSteps(g)});return}
     if(g.data&&g.data.k==='tri'&&!v.err&&!findTri(pts,g.data)&&g.objs.filter(o=>o.t==='l').length<=3){say('Oldalegyenes kész. '+v.msg);return}
@@ -332,18 +360,23 @@ function Board(el,t,opts){
     if(mode==='circ'){if(!comp)return;if(comp.fresh&&dist(comp.down,p)<tol()){draw();return}
       const s=snap(p);addCircle(comp.c,s&&s!==comp.c?dist(comp.c,s):quant(dist(comp.c,p)));return}
     if(mode==='pt'){if(snap(p)){say('Itt már van pont.','bad');return}const q=snapObj(p)||p;addObj({t:'pt',p:{x:q.x,y:q.y}});say('Új pont.');return}
+    if(mode==='lbl'){const s=snap(p);if(!s){say('Koppints egy megszerkesztett pontra!','bad');return}lblP=s;draw();return}
     if(mode==='seg'){const s=snap(p);if(!s){say(pts.length?'A szakasz két megszerkesztett pont között húzható: koppints egy pontra!':'A lap még üres: előbb tegyél le pontokat a Pont eszközzel.','bad');return}
       if(!segP){segP=s;draw();say('Most a szakasz másik végpontja.');return}
-      if(s===segP)return;addObj({t:'s',p:{x:segP.x,y:segP.y},q:{x:s.x,y:s.y}});const L=dist(segP,s);segP=null;draw();if(!opts.exam&&!hintOn)say(`Szakasz kész (${cm(L)} cm).`);return}
+      if(s===segP)return;useName(segP);useName(s);addObj({t:'s',p:{x:segP.x,y:segP.y},q:{x:s.x,y:s.y}});const L=dist(segP,s);segP=null;draw();if(!opts.exam&&!hintOn)say(`Szakasz kész (${cm(L)} cm).`);return}
     if(mode==='ray'){if(!rayP){const s=snap(p);if(!s){say(pts.length?'A félegyenes egy meglévő pontból indul: koppints egy pontra!':'A lap még üres: előbb tegyél le egy pontot a Pont eszközzel, abból indul a félegyenes.','bad');return}rayP=s;draw();say('Most koppints arra, amerre a félegyenes menjen.');return}
-      const s=snap(p),q=s&&s!==rayP?s:p;if(dist(q,rayP)<8)return;addObj({t:'r',p:{x:rayP.x,y:rayP.y},q:{x:q.x,y:q.y}});rayP=null;draw();if(!opts.exam&&!hintOn)say('Félegyenes kész.');return}
+      const s=snap(p),q=s&&s!==rayP?s:p;if(dist(q,rayP)<8)return;useName(rayP);if(s&&s!==rayP)useName(s);addObj({t:'r',p:{x:rayP.x,y:rayP.y},q:{x:q.x,y:q.y}});rayP=null;draw();if(!opts.exam&&!hintOn)say('Félegyenes kész.');return}
     const s=snap(p);if(!s){say(pts.length?'Egyenest csak megszerkesztett pontokon át húzhatsz.':'A lap még üres: előbb tegyél le pontokat a Pont eszközzel.','bad');return}
     if(!lineP){lineP=s;draw();say('Most a második pont.');return}
     if(s===lineP)return;addLine(lineP,s)});
+  lbEl.addEventListener('click',e=>{const b=e.target.closest('[data-gl]');if(!b||!lblP||t.done)return;const k=b.dataset.gl;g.lbl=g.lbl||{};
+    for(const x of Object.keys(g.lbl))if(dist(g.lbl[x],lblP)<0.6)delete g.lbl[x];
+    if(k!=='-')g.lbl[k]={x:lblP.x,y:lblP.y};lblP=null;draw();opts.onChange&&opts.onChange();
+    const need=lblNeed(g),P=lblPts(g,pts),miss=need.filter(x=>!P[x]);say(miss.length?`Még jelöld meg: ${miss.join(', ')}.`:need.length===3?'Megvannak a csúcsok – az oldalak betűi is a helyükön.':'Megvannak a végpontok.')});
   el.querySelector('.gtools').addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(!b)return;const k=b.dataset.gt;
     if(k==='lock'){lock=!lock;b.setAttribute('aria-pressed',lock);if(lock&&!lastR)say('Az első kör után ugyanazt a nyílást használja.');return}
     if(k==='help'){hintOn=!hintOn;g.helpOn=hintOn;b.setAttribute('aria-pressed',hintOn);if(hintOn&&opts.onHelp)opts.onHelp();draw();if(!hintOn)say('');return}
-    if(k==='undo'){if(t.done)return;if(comp||lineP||rayP||segP){comp=null;lineP=null;rayP=null;segP=null;preview=null;draw();return}if(!g.objs.length)return;g.objs.pop();goodLine=-1;rebuild();say('Visszavontam az utolsó lépést.');return}
+    if(k==='undo'){if(t.done)return;if(comp||lineP||rayP||segP||lblP){comp=null;lineP=null;rayP=null;segP=null;lblP=null;preview=null;draw();return}if(!g.objs.length)return;g.objs.pop();goodLine=-1;rebuild();say('Visszavontam az utolsó lépést.');return}
     setMode(k)});
   setMode(mode);if(g.free&&!g.objs.length&&!t.done&&!hintOn)say('Üres a lap: az ábrát az adatokból te veszed fel. Kezdd egy ponttal, abból indíthatod a félegyenest.');if(t.done&&t.okLine!=null){goodLine=t.okLine;draw();if(!opts.exam)say('Kész – megvan a vonal!','ok')}else if(t.done&&g.showSol)say('A helyes vonal zöld szaggatott vonallal látszik.')
   return{draw,pts:()=>pts,say,setGood:i=>{goodLine=i;draw()}};
@@ -511,6 +544,79 @@ let ISL3_IMG=null;
 const island3=()=>{if(!ISL3_IMG)ISL3_IMG='Képek/tervezok-sziget.webp';   // v1.11k: Gemini-térkép (a kódból rajzolt island3SVG tartalék marad)
   return{W:IW3,H:IH3,spots:ISL3_SPOTS,road:ISL3_ROAD,edges:ISL3_EDGES,img:ISL3_IMG}};
 
-window.GEO={island3,W,H,U,DIRS,genAsztal,genQuick,Board,evaluate,quickHTML,judgeQuick,rebuildPts,lineVerdict,solutionLine,triLines,hintFor,cm,
+/* =====================================================================
+   v1.11p: A SZERKESZTÉS MENETE (Laci kérése) – a diák lépéseiből, a tankönyv stílusában (Geometria I., 13. lecke).
+   ★: az app élőben írja · ★★: a megoldás után kitölti a hiányzó részeket · ★★★: sorba rakja a saját lépéseit (+2 hamis mondat)
+   ===================================================================== */
+const NAME_POOL='PQRSTUVWXYZKLMNDEFGH'.split('');
+const azL=n=>/^[AEFILMNORSUXÁÉÍÓÖŐÚÜŰ]/.test(String(n))?'az':'a';   // a betű kiejtése szerint: az F (ef), az M (em) …
+const Az=n=>azL(n)==='az'?'Az':'A';
+function ptName(g,p){if(!p)return null;const gp=g.gp.find(q=>dist(q,p)<0.6);if(gp&&gp.n)return gp.n;
+  for(const [k,v] of Object.entries(g.lbl||{}))if(dist(v,p)<0.6)return k;const m=(g.nm||[]).find(q=>dist(q,p)<0.6);return m?m.n:null}
+function targetName(g,pts){if(g.target&&g.target.name)return g.target.name;const d=g.data;if(!d)return '';
+  if(d.k==='fm')return 'az AB szakasz felezőmerőlegese';if(d.k==='60')return 'a 60°-os szög szögfelezője';
+  if(d.k==='tri'){const s=solutionLine(g,pts);return s&&s.name||''}return ''}
+const TK=(k,v)=>`\u0001${k}|${v}\u0002`,TKstrip=x=>x.replace(/\u0001\w\|([^\u0002]*)\u0002/g,'$1');
+function menetSteps(g,okLine){const out=[];let prev=rebuildPts({...g,objs:[]});
+  g.objs.forEach((o,i)=>{const now=rebuildPts({...g,objs:g.objs.slice(0,i+1)},prev);
+    const made=now.filter(p=>!prev.some(q=>dist(p,q)<0.5)).map(p=>ptName(g,p)).filter(Boolean);
+    const nm=p=>ptName(g,p)||'?',uses=[],creates=[...made];let raw='';
+    if(o.t==='pt'){const n=ptName(g,o.p);if(n)creates.push(n);raw=n?`Felvesszük ${azL(n)} ${n} pontot.`:'Felveszünk egy pontot.'}
+    else if(o.t==='c'){const n=nm(o.c),r=cm(o.r);if(n)uses.push(n);raw=`Megrajzoljuk ${azL(n)} ${TK('n',n)} középpontú, ${TK('r',r)} cm sugarú kört.`}
+    else if(o.t==='r'){const n=nm(o.p),m=ptName(g,o.q);if(n)uses.push(n);if(m)uses.push(m);raw=`Rajzolunk egy ${TK('n',n)} kezdőpontú félegyenest${m?` ${azL(m)} ${m} ponton át`:''}.`}
+    else if(o.t==='s'){const n=nm(o.p),m=nm(o.q);uses.push(n,m);raw=`Megrajzoljuk ${azL(n)} ${TK('n',n)}${TK('n',m)} szakaszt.`}
+    else if(o.t==='l'){const n=nm(o.p),m=nm(o.q);uses.push(n,m);raw=`Megrajzoljuk ${azL(n)} ${TK('n',n)} és ${azL(m)} ${TK('n',m)} ponton átmenő egyenest.`}
+    const fresh=made.filter(n=>!(o.t==='pt'&&n===ptName(g,o.p)));
+    if(fresh.length)raw+=` Így kapjuk ${fresh.map(n=>`${azL(n)} ${n}`).join(' és ')} pontot.`;
+    if(i===okLine){const tn=targetName(g,rebuildPts(g));if(tn)raw+=` Ez ${tn}.`}
+    out.push({i,raw,txt:TKstrip(raw),uses:uses.filter(Boolean),creates:creates.filter(Boolean),o});prev=now});
+  return out}
+// ★★: kitöltős mondat – a középpont, a sugár és az egyenes pontjainak helyén üres mező
+function menetBlanks(st){let k=0;return st.map(s=>{const keys=[];
+  const html=esc(s.raw).replace(/\u0001(\w)\|([^\u0002]*)\u0002/g,(_,kind,v)=>{const id='mb'+(k++);keys.push({id,v,num:kind==='r'});
+    return kind==='r'?`<input class="mblank" data-mb="${id}" inputmode="decimal" size="4">`:`<input class="mblank" data-mb="${id}" size="2" maxlength="3" autocapitalize="characters">`});
+  return {...s,html,keys}})}
+// ★★★: hamis mondatok
+function menetFakes(st,g){const f=[],circ=st.filter(s=>s.o.t==='c'),lin=st.filter(s=>s.o.t==='l');
+  if(circ.length){const s=pk(circ),r=s.o.r/U,dr=r>2?pk([-1,1]):1,n=ptName(g,s.o.c);f.push({fake:true,txt:`Megrajzoljuk ${azL(n)} ${n} középpontú, ${String(Math.round((r+dr)*10)/10).replace('.',',')} cm sugarú kört.`})}
+  const names=[...new Set(st.flatMap(s=>s.creates.concat(s.uses)))];
+  if(names.length>=3){for(let k=0;k<20&&f.length<2;k++){const a=pk(names),b=pk(names);if(a===b)continue;
+    if(st.some(s=>s.uses.includes(a)&&s.uses.includes(b))||st.some(s=>s.creates.includes(a)&&s.uses.includes(b)||s.creates.includes(b)&&s.uses.includes(a)))continue;const txt=`Megrajzoljuk ${azL(a)} ${a} és ${azL(b)} ${b} ponton átmenő egyenest.`;if(!f.some(x=>x.txt===txt))f.push({fake:true,txt})}}
+  while(f.length<2&&names.length){const a=pk(names);f.push({fake:true,txt:`Megrajzoljuk ${azL(a)} ${a} középpontú, ${pk(['1','1,5','10'])} cm sugarú kört.`})}
+  return f.slice(0,2)}
+function menetOrderOk(st,order,given){const have=new Set(given);
+  for(const i of order){const s=st[i];if(!s||s.fake)return{ok:false,msg:'Van a listádban olyan lépés, amit nem csináltál meg – két hamis mondat is van a dobozban!'};
+    const miss=s.uses.filter(n=>!have.has(n));if(miss.length)return{ok:false,msg:`Ez a lépés még nem jöhet: „${s.txt}” – ${miss.map(n=>`${azL(n)} ${n}`).join(', ')} pont ekkor még nincs meg.`};s.creates.forEach(n=>have.add(n))}
+  const real=st.map((s,i)=>i).filter(i=>!st[i].fake),left=real.filter(i=>!order.includes(i));
+  if(left.length)return{ok:false,msg:`Még ${left.length} lépés hiányzik a leírásodból.`};return{ok:true}}
+/* A menet doboza. mode: 'live' | 'fill' | 'order'. t.men tárolja az állapotot; onDone(): ha a kitöltés/sorrend jó */
+function Menete(el,t,opts){injectCSS();const g=t.g,mode=opts.mode;t.men=t.men||{};const M=t.men;
+  const st=menetSteps(g,t.okLine!=null?t.okLine:-1);
+  if(mode==='live'){el.innerHTML=st.length?`<div class="menet"><h4>📝 A szerkesztés menete</h4><ol>${st.map(s=>`<li>${esc(s.txt)}</li>`).join('')}</ol></div>`:'';return}
+  if(mode==='fill'){const bl=menetBlanks(st);M.vals=M.vals||{};
+    el.innerHTML=`<div class="menet"><h4>📝 A szerkesztés menete – egészítsd ki!</h4><p class="tiny">Nézd meg a rajzodat: melyik pont körül, mekkora sugárral, melyik pontokon át? ${M.ok?'':'(+ bónusz, ha hibátlan)'}</p><ol>${bl.map(s=>`<li>${s.html}</li>`).join('')}</ol>
+      ${M.ok?'<p class="gmsg ok">✔ Hibátlan leírás!</p>':`<button type="button" class="btn" data-men="check">Ellenőrzöm</button> <span class="gmsg mmsg"></span>`}</div>`;
+    const keys=bl.flatMap(s=>s.keys);el.querySelectorAll('[data-mb]').forEach(inp=>{const k=keys.find(x=>x.id===inp.dataset.mb);inp.value=M.vals[k.id]||'';if(M.ok){inp.value=k.v;inp.disabled=true}
+      inp.addEventListener('input',()=>{M.vals[k.id]=inp.value;inp.classList.remove('bad')})});
+    const btn=el.querySelector('[data-men=check]');if(btn)btn.addEventListener('click',()=>{let bad=0;
+      el.querySelectorAll('[data-mb]').forEach(inp=>{const k=keys.find(x=>x.id===inp.dataset.mb),v=String(inp.value||'').trim().replace('.',',');
+        const ok=k.num?Math.abs(parseFloat(v.replace(',','.'))-parseFloat(String(k.v).replace(',','.')))<0.051:v.toUpperCase()===String(k.v).toUpperCase();inp.classList.toggle('bad',!ok);if(!ok)bad++});
+      if(bad){el.querySelector('.mmsg').className='gmsg mmsg bad';el.querySelector('.mmsg').textContent=`${bad} helyen nem stimmel – nézd meg a rajzon!`;M.tries=(M.tries||0)+1;return}
+      M.ok=true;Menete(el,t,opts);opts.onDone&&opts.onDone(M.tries||0)});
+    return}
+  // order
+  if(!M.pool){const fk=menetFakes(st,g);M.items=[...st.map(s=>({txt:s.txt})),...fk];M.pool=M.items.map((x,i)=>i).sort(()=>Math.random()-.5);M.list=[]}
+  const all=[...st,...M.items.slice(st.length).map(x=>({...x,uses:[],creates:[]}))];
+  const given=[...g.gp.map(p=>p.n).filter(Boolean)];
+  el.innerHTML=`<div class="menet"><h4>📝 A szerkesztés menete – rakd sorba a lépéseidet!</h4><p class="tiny">Koppints a mondatokra a helyes sorrendben. Vigyázz: két mondat nem a te szerkesztésedből való. ${M.ok?'':'(+ bónusz, ha jó)'}</p>
+    <ol class="mlist">${M.list.map(i=>`<li><button type="button" class="mitem in" data-mo="${i}" ${M.ok?'disabled':''}>${esc(M.items[i].txt)}</button></li>`).join('')||'<li class="tiny" style="list-style:none;opacity:.7">(még üres)</li>'}</ol>
+    ${M.ok?'<p class="gmsg ok">✔ Pontos leírás!</p>':`<div class="mpool">${M.pool.filter(i=>!M.list.includes(i)).map(i=>`<button type="button" class="mitem" data-mo="${i}">${esc(M.items[i].txt)}</button>`).join('')}</div>
+    <button type="button" class="btn" data-men="check">Ellenőrzöm</button> <span class="gmsg mmsg"></span>`}</div>`;
+  el.querySelectorAll('[data-mo]').forEach(b=>b.addEventListener('click',()=>{if(M.ok)return;const i=+b.dataset.mo;M.list=M.list.includes(i)?M.list.filter(x=>x!==i):[...M.list,i];Menete(el,t,opts)}));
+  const btn=el.querySelector('[data-men=check]');if(btn)btn.addEventListener('click',()=>{const r=menetOrderOk(all,M.list,given);
+    if(!r.ok){const m=el.querySelector('.mmsg');m.className='gmsg mmsg bad';m.textContent=r.msg;M.tries=(M.tries||0)+1;return}
+    M.ok=true;Menete(el,t,opts);opts.onDone&&opts.onDone(M.tries||0)})}
+
+window.GEO={Menete,menetSteps,island3,W,H,U,DIRS,genAsztal,genQuick,Board,evaluate,quickHTML,judgeQuick,rebuildPts,lineVerdict,solutionLine,triLines,hintFor,cm,
   _test:{inter,cc,same,findTri,rebuildPts,lineVerdict,hintFor,quant,dist,sub,unit,cr,mul,add,onObj,triLines}};
 })();

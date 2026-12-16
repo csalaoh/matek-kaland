@@ -1925,16 +1925,25 @@ function nvRenderTask(t){
   const key=t.uid+'|'+(t.done?1:0)+'|'+(exam?1:0);
   if(t.kind==='asztal'){
     if(box.dataset.key!==key||!NVB||!box.querySelector('.gsvg')){
-      box.dataset.key=key;box.innerHTML=`<div class="nvq">${t.g.text}</div><div id="geoBoard"></div><div class="gacts" id="geoActs"></div>`;
+      box.dataset.key=key;box.innerHTML=`<div class="nvq">${t.g.text}</div><div id="geoBoard"></div><div id="geoMenet"></div><div class="gacts" id="geoActs"></div>`;
       NVB=GEO.Board($('geoBoard'),t,{exam,help:pr&&t.level===1,
         onSolve:info=>nvSolved(t,info),
         onWrong:(err,msg)=>{t.lastErr=err;if(pr&&err){t.bit=t.bit||{};if(!t.bit[err]){t.bit[err]=1;bestOnAnswer(t,{status:'wrong',err},false)}}},
-        onHelp:()=>{if(!t.hint)t.hint=1},onChange:()=>{if(exam)nvExamMark()}})}
+        onHelp:()=>{if(!t.hint)t.hint=1},onChange:()=>{if(exam)nvExamMark();else nvMenet(t)}})}
+    nvMenet(t);
     $('geoActs').innerHTML=exam?'':pr?(t.done?`<button class="btn" type="button" data-nv="next">Következő →</button>`:`<button class="btn ghost" type="button" data-nv="giveup">Feladom – mutasd a megoldást</button>`):'';
     return}
   box.dataset.key=key;box.innerHTML=GEO.quickHTML(t,{exam})+(exam?'':'');
   const n=$('gqNum');if(n&&!t.done){n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nvQuickAnswer(t,n.value)}});if(exam)n.addEventListener('input',()=>{t.input=n.value;nvExamMark()})}
 }
+/* v1.11p: A szerkesztés menete – ★ élőben, ★★ kitöltés, ★★★ sorbarakás (csak Gyakorlásban; a Próbán később) */
+const MEN_BONUS={2:{g:4,x:5},3:{g:8,x:10}};
+function nvMenet(t){const el=$('geoMenet');if(!el||!t||t.kind!=='asztal')return;
+  if(nvExam()||S.mode!=='practice'){el.innerHTML='';return}
+  if(t.level===1){GEO.Menete(el,t,{mode:'live'});return}
+  if(!t.done||t.okLine==null){el.innerHTML='';return}
+  GEO.Menete(el,t,{mode:t.level===2?'fill':'order',onDone:tries=>{if(t.menBonus)return;t.menBonus=1;const b=MEN_BONUS[t.level],k=tries?0.5:1,gg=Math.round(b.g*k),xx=Math.round(b.x*k);
+    S.gold+=gg;addXP(xx);sfx('coin');banner(`📝 ${tries?'Jó leírás':'Hibátlan leírás'}! +${gg} ${T().cur}, +${xx} XP`);if(typeof save==='function')save()}})}
 function nvSolved(t,info){if(t.done)return;
   t.done=true;t.okLine=t.g.objs.length-1;const m=t.g.min,st=info.steps;let stars=st<=m?3:st<=m+2?2:1;if(t.hint)stars=Math.min(stars,2);
   if(stars===1)t.half=true;t.stars=stars;
@@ -4454,6 +4463,8 @@ const CHANGELOG=[
     {t:'📐 Új sziget a térképen: a Tervezők szigete (geometria). Itt semmi sem készül szemmértékre – csak körzővel és vonalzóval. A sziget füle a térkép tetején világít: koppints rá, és a hajó átvisz. Az Alkimisták szigetére bármikor visszahajózhatsz.'},
     {t:'🗼 Körzőtorony – Szerkesztőasztal: igazi szerkesztés a telefonodon. Körző (a sugarat leolvashatod), egyenes, és a metszéspontok maguktól megjelennek. Felezőmerőleges, szögfelező, merőleges, a háromszög nevezetes vonalai. A csillag attól függ, hány lépésből oldod meg.'},
     {t:'⭐ Mesterfokon (★★★) semmit nem kapsz készen: te veszed fel az ábrát az adatokból (például egy 6 cm-es szakaszt vagy egy 60°-os szöget), aztán szerkesztesz.'},
+    {t:'📝 A szerkesztés menete: Inas fokon az app minden lépésedet leírja, ahogy a tankönyv. Segéd fokon a megoldás után te egészíted ki a hiányzó részeket, Mesterfokon pedig sorba rakod a saját lépéseidet (vigyázz, két hamis mondat is van köztük). Hibátlan leírásért bónusz jár.'},
+    {t:'🏷️ Mesterfokon a Szakasz és a Címke eszköz is a kezedben van: a csúcsokat te betűzöd (A, B, C), az oldalak betűi (a, b, c) maguktól a helyükre kerülnek. A címkézés nem számít lépésnek, de nélküle a gép nem tudja, melyik az A csúcs.'},
     {t:'⚡ Az Arénában és a Küszöbőröknél gyors geometriai feladatok jönnek: melyik vonal ez, hova esik a metszéspont, mi a következő lépés, szögszámítás.'},
     {t:'🗝️ Próba a Tervezők szigetén: feladatsor Beadom gombbal, menet közbeni visszajelzés nélkül – mint a dolgozat. Az 5-öshöz két jó szerkesztés kell, és az egyik adatokból indul.'},
     {t:'📖 Négy új szörny a Bestiáriumban: Vonalcserélő Kaméleon, Kurtakörzős Törpe, Kancsal Küklopsz és Szakaszfogoly Pók.'},
