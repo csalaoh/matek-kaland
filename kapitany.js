@@ -104,7 +104,7 @@ const nf=q=>{const v=q instanceof Q?q:new Q(q);const d=decStr(v);return (v.n<0?'
 const SUF_VAL={1:'gyel',2:'vel',3:'mal',4:'gyel',5:'tel',6:'tal',7:'tel',8:'cal',9:'cel',10:'zel'},SUF_ACC={1:'et',2:'t',3:'at',4:'et',5:'öt',6:'ot',7:'et',8:'at',9:'et',10:'et'};
 const nv=n=>`${n}-${SUF_VAL[n]}`,na=n=>`${n}-${SUF_ACC[n]}`,TIMES={2:'kétszer',3:'háromszor',4:'négyszer'};
 const ft=n=>n<10000?String(n):String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
-function capTasks(seed){
+function capTasksNeh(seed){   // az 1. csoport (dec. 16., 1. óra) feladatsora – az újrapontozáshoz megmarad
   const r=mulberry(seed);for(let k=0;k<5;k++)r();const ri=(a,b,st=1)=>a+st*Math.floor(r()*((b-a)/st+1)),pk=a=>a[Math.floor(r()*a.length)];
   const used=new Set(),name=pool=>{let n;do n=pk(pool);while(used.has(n));used.add(n);return n};
   const T=[];
@@ -166,6 +166,70 @@ function capTasks(seed){
   }
   return T;
 }
+/* v1.10.3: könnyített feladatsor (2. csoport, dec. 16.) – ugyanaz a 8 helyzet és 16 pont, kisebb lépésekkel:
+   kevesebb adat, kerek számok, egész oldal, egy betű a kirándulásban, a kiemelés két lépésre bontva */
+function capTasks(seed){
+  const r=mulberry(seed);for(let k=0;k<5;k++)r();const ri=(a,b,st=1)=>a+st*Math.floor(r()*((b-a)/st+1)),pk=a=>a[Math.floor(r()*a.length)];
+  const used=new Set(),name=pool=>{let n;do n=pk(pool);while(used.has(n));used.add(n);return n};
+  const T=[];
+  { // 1. mozi: két jegy + egy kukorica (üdítő nélkül)
+    const d=ri(200,500,100),X=ri(2000,3000,500),N=name(NAMES_E);
+    const ex=P({x:3,'':-d});
+    T.push({h:'Mozi',lv:'k',t:`Egy mozijegy <i>x</i> Ft. A pattogatott kukorica ${d} Ft-tal olcsóbb, mint egy jegy, vagyis (<i>x</i> − ${d}) Ft. ${N} két jegyet és egy kukoricát vesz.`,
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel, mennyit fizet, és vond össze!',p:ex,sol:`2x + (x − ${d}) = ${polyStr(ex)}`},
+                   {k:'val',l:`b) Mennyit fizet, ha x = ${ft(X)}? (Ft)`,of:0,vals:{x:new Q(X)},v:pEval(ex,{x:new Q(X)})}]});
+  }
+  { // 2. testvérek
+    const b=ri(2,5),c=ri(1,3),X=ri(10,12),N=name(NAMES_G);
+    const ex=P({x:3,'':b-c});
+    T.push({h:'Testvérek',lv:'k',t:`${N} most <i>x</i> éves. A bátyja ${b} évvel idősebb nála, a húga ${c} évvel fiatalabb nála.`,
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel a három testvér életkorának összegét, és vond össze!',p:ex,sol:`x + (x + ${b}) + (x − ${c}) = ${polyStr(ex)}`},
+                   {k:'val',l:`b) Mennyi az összeg, ha x = ${X}?`,of:0,vals:{x:new Q(X)},v:pEval(ex,{x:new Q(X)})}]});
+  }
+  { // 3. aranyak: csak „kétszer annyi”
+    const d=ri(2,5),X=ri(5,10),A=name(NAMES_G),B=name(NAMES_G);
+    const ex=P({x:4,'':d});
+    T.push({h:'Aranyak',lv:'k',t:`${A} <i>x</i> aranyat gyűjtött. ${B} ${nv(d)} többet gyűjtött, mint ${A}, a harmadik barátjuk pedig kétszer annyit, mint ${A}.`,
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel, mennyi aranyuk van összesen, és vond össze!',p:ex,sol:`x + (x + ${d}) + 2x = ${polyStr(ex)}`},
+                   {k:'val',l:`b) Mennyi aranyuk van, ha x = ${X}?`,of:0,vals:{x:new Q(X)},v:pEval(ex,{x:new Q(X)})}]});
+  }
+  { // 4. téglalap: egész oldal
+    const d=ri(2,5),A=ri(4,8);
+    const ex=P({a:4,'':2*d});
+    T.push({h:'Téglalap',lv:'k',t:`Egy téglalap egyik oldala <i>a</i> cm, a másik oldala ${d} cm-rel hosszabb, vagyis (<i>a</i> + ${d}) cm. (A kerület: a négy oldal összege.)`,
+      vars:['a'],f:[{k:'expr',l:'a) Írd fel a téglalap kerületét, és vond össze!',p:ex,sol:`2a + 2(a + ${d}) = ${polyStr(ex)}`},
+                   {k:'val',l:`b) Mennyi a kerület, ha a = ${A}? (cm)`,of:0,vals:{a:new Q(A)},v:pEval(ex,{a:new Q(A)})}]});
+  }
+  { // 5. kirándulás: egy betű, adott létszám
+    const v=ri(500,1000,100),k=2,Nn=pk([10,20]),X=ri(1000,1500,500);
+    const ex=P({x:Nn+k,'':Nn*v});
+    T.push({h:'Kirándulás',lv:'k',t:`Az osztály ${Nn} tanulója fejenként ${ft(v)} Ft-os vonatjegyet és <i>x</i> Ft-os belépőt fizet. A ${k} kísérő tanár csak belépőt fizet.`,
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel a teljes költséget, és bontsd fel a zárójelet!',p:ex,expand:1,sol:`${Nn}(${v} + x) + ${k}x = ${polyStr(ex)}`},
+                   {k:'val',l:`b) Mennyi a költség, ha x = ${ft(X)}? (Ft)`,of:0,vals:{x:new Q(X)},v:pEval(ex,{x:new Q(X)})}]});
+  }
+  { // 6. edzés
+    const d=ri(2,5),b=ri(5,15,5),N=name(NAMES_G);
+    const ex=P({x:d,'':d*b}),inner=P({x:1,'':b});
+    T.push({h:'Edzés',lv:'k',t:`${N} ${d} napon át naponta <i>x</i> percet gyakorolt, és előtte minden nap ${b} percet bemelegített. Egy nap tehát (<i>x</i> + ${b}) percet edzett.`,
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel, összesen hány percet edzett, és vond össze!',p:ex,sol:`${d}x + ${d*b}`},
+                   {k:'fact',l:`b) Írd fel szorzatként: a napok száma · egy nap ideje! (pl. 3(x + 5))`,p:ex,F:new Map([['',new Q(d)]]),inner,sol:`${d}(x + ${b})`}]});
+  }
+  { // 7. pékség: előbb egy pár ára, aztán a szorzat
+    const k=ri(3,5),d=ri(10,20,10);
+    const ex=P({x:2*k,'':k*d}),pair=P({x:2,'':d});
+    T.push({h:'Pékség',lv:'k',t:`Egy kifli <i>x</i> Ft, egy zsemle ${d} Ft-tal drágább, vagyis (<i>x</i> + ${d}) Ft. ${k} kiflit és ${k} zsemlét vettünk, vagyis ${k} „kifli + zsemle” párt.`,
+      vars:['x'],f:[{k:'expr',l:'a) Mennyibe kerül EGY kifli és EGY zsemle együtt? Írd fel, és vond össze!',p:pair,sol:`x + (x + ${d}) = ${polyStr(pair)}`},
+                   {k:'fact',l:`b) Írd fel szorzatként, mennyit fizettünk a ${k} párért! (pl. 3(2x + 5))`,p:ex,F:new Map([['',new Q(k)]]),inner:pair,sol:`${k}(${polyStr(pair)})`}]});
+  }
+  { // 8. matricák: kétszer annyi, kis számok
+    const a=ri(2,5),b=ri(1,a-1),X=ri(4,8),A=name(NAMES_E),B=name(NAMES_E),C=name(NAMES_E);
+    const ex=P({x:5,'':2*a-b});
+    T.push({h:'Matricák',lv:'k',t:`${A} <i>x</i> matricát gyűjtött. ${B} kétszer annyit, mint ${A}, és még ${na(a)}, vagyis (2<i>x</i> + ${a}) darabot. ${C} ${nv(b)} kevesebbet, mint ${B}.`,
+      vars:['x'],f:[{k:'expr',l:'a) Írd fel, hány matricájuk van összesen, és vond össze!',p:ex,sol:`x + (2x + ${a}) + (2x + ${a} − ${b}) = ${polyStr(ex)}`},
+                   {k:'val',l:`b) Hány matricájuk van, ha x = ${X}?`,of:0,vals:{x:new Q(X)},v:pEval(ex,{x:new Q(X)})}]});
+  }
+  return T;
+}
 function polyStr(m){const t=[...m].map(([k,c])=>({c,k})).sort((a,b)=>(b.k.length-a.k.length)||(a.k===''?1:0)-(b.k===''?1:0)||a.k.localeCompare(b.k));
   if(!t.length)return '0';
   return t.map((x,i)=>{const neg=x.c.n<0,a=new Q(Math.abs(x.c.n),x.c.d);const co=(x.k&&a.n===1&&a.d===1)?'':nf(a);
@@ -180,7 +244,7 @@ const fmtPt=v=>String(+v).replace('.',',');
 //  · egyenlőségjeles lánc (2a + 2(a + 2) = 4a + 4) – tagonként ellenőrizzük; az elején álló címke (K =) elhagyható
 const CAP_UNIT=/\s*(ft|forint(ot)?|cm|perc(et)?|éves|év|arany(at|uk)?|db|darab(ot)?|matricá(t|juk)|matrica)\.?\s*$/i;
 function capClean(raw){
-  let s=String(raw||'').trim();
+  let s=String(raw||'').trim().replace(/[•∙]/g,'·');
   for(let k=0;k<2;k++)s=s.replace(CAP_UNIT,'').trim();
   s=s.replace(/(\d)\.(\d{3})(?!\d)/g,'$1$2').replace(/(\d)\.(\d{3})(?!\d)/g,'$1$2');
   s=s.replace(/(\d)\s*[·*×]\s*(\d+(?:[.,]\d+)?)/g,'$1($2)').replace(/(\d)\s*[·*×]\s*(\d+(?:[.,]\d+)?)/g,'$1($2)');
@@ -283,7 +347,7 @@ function capRender(){
     <div class="capdots">${CV.tasks.map((x,k)=>`<button class="${k===CV.i?'on':''} ${filled(k)===x.f.length?'full':filled(k)?'half':''}" data-capgo="${k}">${k+1}</button>`).join('')}</div>
     <div class="captask"><div class="capn">${CV.i+1}. ${t.h}</div><p class="capt">${t.t}</p>
      ${t.f.map((f,j)=>`<label class="capf"><span>${f.l}</span><input id="capin${j}" data-capin="${j}" value="${esc(a[j]||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="${capKP?'none':'text'}" placeholder="${f.k==='val'?'egy szám':f.k==='fact'?'pl. 3(x + 5)':'pl. 3x + 20'}"></label>`).join('')}
-     <p class="tiny muted">Szorzásjel nem kell (2x, 3(x + 4)), az osztás jele „:”. Tizedesvessző is jó. <button type="button" class="btn ghost sm" data-capkp="t" style="padding:2px 8px">⌨ ${capKP?'Telefon billentyűzete':'Saját billentyűzet'}</button> <span style="opacity:.6">v1.10.2</span></p>${capKP?capKPHTML(t):''}</div>
+     <p class="tiny muted">Szorzásjel nem kell (2x, 3(x + 4)), az osztás jele „:”. Tizedesvessző is jó. <button type="button" class="btn ghost sm" data-capkp="t" style="padding:2px 8px">⌨ ${capKP?'Telefon billentyűzete':'Saját billentyűzet'}</button> <span style="opacity:.6">v1.10.3</span></p>${capKP?capKPHTML(t):''}</div>
     <div class="capnav"><button class="btn ghost" data-capgo="${CV.i-1}" ${CV.i?'':'disabled'}>‹ Előző</button>
      ${CV.i<n-1?`<button class="btn" data-capgo="${CV.i+1}">Következő ›</button>`:''}
      <button class="btn ${CV.i===n-1?'':'ghost'}" data-cap="submit">Beadom</button></div></div>`;
@@ -297,7 +361,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.
 async function capFinish(auto){
   if(!CV||CV.sending)return;
   const {s,max}=capScore(CV.tasks,CV.answers);
-  const detail=CV.tasks.map((t,i)=>({h:t.h,t:t.t.replace(/<[^>]+>/g,''),f:t.f.map((f,j)=>{const ok=capCheckField(t,j,CV.answers[i]||[]);return {l:f.l+(ok===0.5?' [½ pont: helyes, de nincs összevonva]':''),a:String((CV.answers[i]||[])[j]||'').slice(0,80),ok,sol:f.k==='val'?nf(f.v):f.sol}})}));
+  const detail=CV.tasks.map((t,i)=>({h:t.h+(t.lv==='k'?' (könnyített)':''),t:t.t.replace(/<[^>]+>/g,''),f:t.f.map((f,j)=>{const ok=capCheckField(t,j,CV.answers[i]||[]);return {l:f.l+(ok===0.5?' [½ pont: helyes, de nincs összevonva]':''),a:String((CV.answers[i]||[])[j]||'').slice(0,80),ok,sol:f.k==='val'?nf(f.v):f.sol}})}));
   CV.sending=true;
   if(CV.guest){CV.result={score:s,max,detail};capResult();return}
   try{const d=await rpc('student_cap_finish',{p_token:ACC.token,p_answers:detail,p_score:s,p_max:max});CAP=d}
