@@ -127,7 +127,7 @@ function gDataTri(){
     const line=kind==='fm'?`${art(sn)} ${sn} oldal felezőmerőlegesét`:kind==='sf'?`${art(v)} ${v} csúcsnál lévő szögfelezőt`:`${art(v)} ${v} csúcsból induló magasságvonalat`;
     const f=x=>String(x).replace('.',',');
     return{gp:[],go:[],data:{k:'tri',a,b,c,kind,v,side:sn},min:kind==='fm'?8:kind==='sf'?11:10,target:null,others:[],free:true,
-      text:`Szerkessz háromszöget: <b>a = ${f(a)} cm, b = ${f(b)} cm, c = ${f(c)} cm</b>! Utána szerkeszd meg <b>${line}</b>!<br><span class="tiny">a = BC, b = CA, c = AB. Az oldalakat egyenessel is meghúzhatod.</span>`,
+      text:`Szerkessz háromszöget: <b>a = ${f(a)} cm, b = ${f(b)} cm, c = ${f(c)} cm</b>! Utána szerkeszd meg <b>${line}</b>!<br><span class="tiny">a = BC, b = CA, c = AB. Az oldalakat szakasszal (vagy egyenessel) is meghúzhatod.</span>`,
       plain:`Háromszög (a=${f(a)}, b=${f(b)}, c=${f(c)} cm) és ${line}`,
       why:'A háromszöget két körrel szerkesztetted meg (a harmadik csúcs mindkét körön rajta van), utána jöhetett a nevezetes vonal.'}}
 }
@@ -147,7 +147,7 @@ function lineVerdict(g,l,pts){
   // ★★★: a célvonalat a diák saját szerkesztéséből számoljuk
   if(g.data){
     const d=g.data,tol=2.5;
-    const lineLike=g.objs.filter(o=>o.t==='l'||o.t==='r');
+    const lineLike=g.objs.filter(o=>o.t==='l'||o.t==='r'||o.t==='s');
     if(d.k==='fm'){let wrongLen=null;
       for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const P=pts[i],Q=pts[j];
         if(!lineLike.some(o=>onObj(P,o)&&onObj(Q,o)))continue;
@@ -254,8 +254,8 @@ function injectCSS(){if(document.getElementById('geoCSS'))return;const s=documen
 
 function Board(el,t,opts){
   injectCSS();const g=t.g;opts=opts||{};
-  const tools=[['circ','Körző'],['line','Egyenes'],...(g.free?[['pt','Pont'],['ray','Félegyenes']]:[])];
-  let mode=g.mode||(g.free&&!g.objs.length?'pt':'circ'),lock=false,lastR=null,comp=null,lineP=null,rayP=null,preview=null,pts=rebuildPts(g),fresh=[],goodLine=-1,hintOn=!!opts.help&&!!g.helpOn;
+  const tools=[['circ','Körző'],['line','Egyenes'],...(g.free?[['seg','Szakasz'],['pt','Pont'],['ray','Félegyenes']]:[])];   // v1.11m: Szakasz (Laci kérése)
+  let mode=g.mode||(g.free&&!g.objs.length?'pt':'circ'),lock=false,lastR=null,comp=null,lineP=null,rayP=null,segP=null,preview=null,pts=rebuildPts(g),fresh=[],goodLine=-1,hintOn=!!opts.help&&!!g.helpOn;
   el.innerHTML=`<div class="gb"><div class="gtools">${tools.map(([k,n])=>`<button type="button" data-gt="${k}" aria-pressed="${k===mode}">${n}</button>`).join('')}
     <button type="button" class="lock" data-gt="lock" aria-pressed="false">Nyílás megtartása</button><span class="sp"></span>
     <button type="button" data-gt="undo">Vissza</button>${opts.help?`<button type="button" data-gt="help" aria-pressed="${hintOn}">Segítség</button>`:''}</div>
@@ -278,6 +278,7 @@ function Board(el,t,opts){
     let h=`<defs><pattern id="gdot" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" fill="${soft}"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#gdot)"/>`;
     g.objs.forEach((o,i)=>{
       if(o.t==='c')h+=`<circle cx="${o.c.x}" cy="${o.c.y}" r="${o.r}" fill="none" stroke="${ink}" stroke-width="1.2" opacity=".7"/>`;
+      else if(o.t==='s')h+=`<line x1="${o.p.x}" y1="${o.p.y}" x2="${o.q.x}" y2="${o.q.y}" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
       else if(o.t!=='pt'){const f=far(o.p,o.q,o.t==='l');h+=`<line x1="${f[0]}" y1="${f[1]}" x2="${f[2]}" y2="${f[3]}" stroke="${i===goodLine?ok:ink}" stroke-width="${i===goodLine?3:1.4}"/>`}});
     if(g.showSol){const f=far(g.showSol.p,add(g.showSol.p,g.showSol.d),true);h+=`<line x1="${f[0]}" y1="${f[1]}" x2="${f[2]}" y2="${f[3]}" stroke="${ok}" stroke-width="3" stroke-dasharray="10 7"/>`}
     if(preview&&comp)h+=`<circle cx="${comp.c.x}" cy="${comp.c.y}" r="${preview}" fill="none" stroke="${brass}" stroke-width="1.5" stroke-dasharray="5 5"/><line x1="${comp.c.x}" y1="${comp.c.y}" x2="${comp.c.x+preview}" y2="${comp.c.y}" stroke="${brass}" stroke-width="1.5"/>`;
@@ -296,13 +297,13 @@ function Board(el,t,opts){
         h+=`<text x="${p.x+o.x*18}" y="${p.y+o.y*18+6}" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="${ink}">${p.n}</text>`}}
     g.objs.forEach(o=>{if(o.t==='c')h+=lbl(o.c.x+o.r*0.71,o.c.y-o.r*0.71,'r = '+cm(o.r)+' cm',13,ink)});
     if(preview&&comp)h+=lbl(comp.c.x+preview/2,comp.c.y-12,'r = '+cm(preview)+' cm',18,brass,true);
-    const sel=comp?comp.c:lineP||rayP;
+    const sel=comp?comp.c:lineP||rayP||segP;
     if(sel)h+=`<circle cx="${sel.x}" cy="${sel.y}" r="11" fill="none" stroke="${brass}" stroke-width="3"/>`;
     svg.innerHTML=h;stepsEl.textContent=`Lépések: ${nSteps(g)}`;
     if(ht)say(ht.t);
   }
-  function setMode(m){mode=m;g.mode=m;comp=null;lineP=null;rayP=null;preview=null;el.querySelectorAll('[data-gt]').forEach(b=>{if(['circ','line','pt','ray'].includes(b.dataset.gt))b.setAttribute('aria-pressed',b.dataset.gt===m)});draw();
-    if(!hintOn)say({circ:'Körző: koppints egy pontra (középpont), majd húzd ki a nyílást.',line:'Egyenes: koppints két megszerkesztett pontra.',pt:'Pont: koppints oda, ahová új pontot teszel (vonalra is teheted).',ray:'Félegyenes: koppints a kezdőpontra, aztán arra, amerre menjen.'}[m])}
+  function setMode(m){mode=m;g.mode=m;comp=null;lineP=null;rayP=null;segP=null;preview=null;el.querySelectorAll('[data-gt]').forEach(b=>{if(['circ','line','seg','pt','ray'].includes(b.dataset.gt))b.setAttribute('aria-pressed',b.dataset.gt===m)});draw();
+    if(!hintOn)say({circ:'Körző: koppints egy pontra (középpont), majd húzd ki a nyílást.',line:'Egyenes: koppints két megszerkesztett pontra.',seg:'Szakasz: koppints a két végpontjára (megszerkesztett pontok).',pt:'Pont: koppints oda, ahová új pontot teszel (vonalra is teheted).',ray:'Félegyenes: koppints a kezdőpontra, aztán arra, amerre menjen.'}[m])}
   function addObj(o){if(t.done)return;g.objs.push(o);rebuild()}
   function addCircle(c,r){if(r<4){say('Ez túl kicsi kör. Húzd ki jobban a körzőt!','bad');return}
     const before=pts.length;addObj({t:'c',c:{x:c.x,y:c.y},r});lastR=r;comp=null;preview=null;draw();
@@ -331,6 +332,9 @@ function Board(el,t,opts){
     if(mode==='circ'){if(!comp)return;if(comp.fresh&&dist(comp.down,p)<tol()){draw();return}
       const s=snap(p);addCircle(comp.c,s&&s!==comp.c?dist(comp.c,s):quant(dist(comp.c,p)));return}
     if(mode==='pt'){if(snap(p)){say('Itt már van pont.','bad');return}const q=snapObj(p)||p;addObj({t:'pt',p:{x:q.x,y:q.y}});say('Új pont.');return}
+    if(mode==='seg'){const s=snap(p);if(!s){say(pts.length?'A szakasz két megszerkesztett pont között húzható: koppints egy pontra!':'A lap még üres: előbb tegyél le pontokat a Pont eszközzel.','bad');return}
+      if(!segP){segP=s;draw();say('Most a szakasz másik végpontja.');return}
+      if(s===segP)return;addObj({t:'s',p:{x:segP.x,y:segP.y},q:{x:s.x,y:s.y}});const L=dist(segP,s);segP=null;draw();if(!opts.exam&&!hintOn)say(`Szakasz kész (${cm(L)} cm).`);return}
     if(mode==='ray'){if(!rayP){const s=snap(p);if(!s){say(pts.length?'A félegyenes egy meglévő pontból indul: koppints egy pontra!':'A lap még üres: előbb tegyél le egy pontot a Pont eszközzel, abból indul a félegyenes.','bad');return}rayP=s;draw();say('Most koppints arra, amerre a félegyenes menjen.');return}
       const s=snap(p),q=s&&s!==rayP?s:p;if(dist(q,rayP)<8)return;addObj({t:'r',p:{x:rayP.x,y:rayP.y},q:{x:q.x,y:q.y}});rayP=null;draw();if(!opts.exam&&!hintOn)say('Félegyenes kész.');return}
     const s=snap(p);if(!s){say(pts.length?'Egyenest csak megszerkesztett pontokon át húzhatsz.':'A lap még üres: előbb tegyél le pontokat a Pont eszközzel.','bad');return}
@@ -339,7 +343,7 @@ function Board(el,t,opts){
   el.querySelector('.gtools').addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(!b)return;const k=b.dataset.gt;
     if(k==='lock'){lock=!lock;b.setAttribute('aria-pressed',lock);if(lock&&!lastR)say('Az első kör után ugyanazt a nyílást használja.');return}
     if(k==='help'){hintOn=!hintOn;g.helpOn=hintOn;b.setAttribute('aria-pressed',hintOn);if(hintOn&&opts.onHelp)opts.onHelp();draw();if(!hintOn)say('');return}
-    if(k==='undo'){if(t.done)return;if(comp||lineP||rayP){comp=null;lineP=null;rayP=null;preview=null;draw();return}if(!g.objs.length)return;g.objs.pop();goodLine=-1;rebuild();say('Visszavontam az utolsó lépést.');return}
+    if(k==='undo'){if(t.done)return;if(comp||lineP||rayP||segP){comp=null;lineP=null;rayP=null;segP=null;preview=null;draw();return}if(!g.objs.length)return;g.objs.pop();goodLine=-1;rebuild();say('Visszavontam az utolsó lépést.');return}
     setMode(k)});
   setMode(mode);if(g.free&&!g.objs.length&&!t.done&&!hintOn)say('Üres a lap: az ábrát az adatokból te veszed fel. Kezdd egy ponttal, abból indíthatod a félegyenest.');if(t.done&&t.okLine!=null){goodLine=t.okLine;draw();if(!opts.exam)say('Kész – megvan a vonal!','ok')}else if(t.done&&g.showSol)say('A helyes vonal zöld szaggatott vonallal látszik.')
   return{draw,pts:()=>pts,say,setGood:i=>{goodLine=i;draw()}};
