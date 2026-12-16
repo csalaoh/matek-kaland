@@ -126,10 +126,15 @@ details.tlog summary{cursor:pointer;color:var(--acc2);font-weight:700}
 <script>
 const SB={url:'https://mqckkudxqxyskvxwtunr.supabase.co',key:'sb_publishable_sQockj8mHy7ncdp1F4H70w_Wf6RrxKe'};   // ← ugyanaz a Supabase Project URL és publishable key, mint az index.html-ben
 const APP_URL=new URL('./',location.href).href;
-const TOPICS={betus:'Betűs kifejezések',zk:'Zárójelbontás és kiemelés',lib:'Könyvtár'};
+const TOPICS={betus:'Betűs kifejezések',zk:'Zárójelbontás és kiemelés',nv:'A háromszög nevezetes vonalai',lib:'Könyvtár'};
 const LESSONS=[{key:'betus',name:'Betűs kifejezések: összevonás, helyettesítés',ready:true,def:'open'},
                {key:'zk',name:'Zárójelbontás és kiemelés',ready:true,def:'open'},
-               {key:'szoveges',name:'Szöveges feladatok',ready:false,def:'soon'}];
+               {key:'szoveges',name:'Szöveges feladatok',ready:false,def:'soon'},
+               {key:'nv',name:'Tervezők szigete · Körzőtorony – A háromszög nevezetes vonalai',ready:true,def:'soon'}];   // v1.11
+// v1.10.1: szigetek a játék sorrendjében; a II. mindig nyitva. ready:false = a sziget tartalma még nincs kész, nem nyitható.
+const ISLANDS_T=[{id:2,ch:'II.',name:'Alkimisták szigete',ready:true},{id:3,ch:'III.',name:'Tervezők szigete',ready:true},{id:4,ch:'IV.',name:'Óriások szigete',ready:false},
+  {id:6,ch:'VI.',name:'Építőmesterek szigete',ready:false},{id:5,ch:'V.',name:'Kereskedők szigete',ready:false},{id:1,ch:'I.',name:'Rejtvények szigete',ready:false},{id:7,ch:'VII.',name:'Jóslatok szigete',ready:false}];
+const islandStateT=(c,id)=>id===2?'open':((c.config&&c.config.islands&&c.config.islands[id])||'soon');
 const DEFAULT_PRIVS=[
   {id:'p1',name:'Zene önálló munkához',desc:'Egy órán fülhallgatóval zenét hallgathatsz önálló munka közben.',lvl:2,ap:10,limit:'none',cls:'',test:false,on:true},
   {id:'p3',name:'Ehetsz az órán',desc:'Egy órán ehetsz valamit (csendben, rendet hagyva).',lvl:3,ap:15,limit:'none',cls:'',test:false,on:true},
@@ -272,8 +277,8 @@ function topicMax(s,tp){const p=s.prog&&s.prog[tp];return p?p.max:null}
 function overviewHTML(){
   const st=V.stats;if(!st)return '<p class="muted">Nincs adat.</p>';
   const S=st.students,N=S.length,act=S.filter(s=>s.n>0).length,tot=S.reduce((a,s)=>a+s.n,0),ok=S.reduce((a,s)=>a+s.ok,0);
-  const cols=[['nick','Becenév'],['last_seen','Utolsó válasz'],['days','Aktív nap'],['n','Feladat'],['acc','Helyes'],['betus','Összevonás'],['zk','Zárójel/kiemelés'],['clvl','Karakter'],['grades','Jegyek']];
-  const val=(s,k)=>k==='acc'?(s.n?s.ok/s.n:-1):k==='betus'||k==='zk'?(topicMax(s,k)||0):k==='grades'?effGrades(s).length:k==='last_seen'?((s.last_ans||s.last_seen)?new Date(s.last_ans||s.last_seen).getTime():0):k==='nick'?s.nick.toLowerCase():(s[k]||0);
+  const cols=[['nick','Becenév'],['last_seen','Utolsó válasz'],['days','Aktív nap'],['n','Feladat'],['acc','Helyes'],['betus','Összevonás'],['zk','Zárójel/kiemelés'],['nv','Nevezetes vonalak'],['clvl','Karakter'],['grades','Jegyek']];
+  const val=(s,k)=>k==='acc'?(s.n?s.ok/s.n:-1):k==='betus'||k==='zk'||k==='nv'?(topicMax(s,k)||0):k==='grades'?effGrades(s).length:k==='last_seen'?((s.last_ans||s.last_seen)?new Date(s.last_ans||s.last_seen).getTime():0):k==='nick'?s.nick.toLowerCase():(s[k]||0);
   const rows=[...S].sort((a,b)=>{const x=val(a,V.sort),y=val(b,V.sort);return (x>y?1:x<y?-1:0)*V.sortDir});
   return `<h2>${esc(curClass().name)} – áttekintés</h2>
    <div class="kpis"><div class="kpi"><b>${act} / ${N}</b><span>gyakorolt az időszakban</span></div>
@@ -285,7 +290,7 @@ function overviewHTML(){
    ${rows.map(s=>`<tr class="click ${s.n?'':'idle'}" data-stu="${s.id}"><td><b>${esc(s.nick)}</b>${s.active?'':' <span class="pill r">letiltva</span>'}${s.locked?' <span class="pill y">zárolva</span>':''}</td>
      <td title="${s.last_ans!==undefined?`Utolsó megoldott feladat: ${s.last_ans?new Date(s.last_ans).toLocaleString('hu-HU'):'még nincs'} · ma ${s.n_today||0} feladat, kb. ${s.min_today||0} perc aktív (két válasz között legfeljebb 3 perc számít) · app megnyitva: ${ago(s.last_seen)}`:''}">${s.last_ans!==undefined?`${ago(s.last_ans)}${s.n_today?`<div class="small">ma ${s.n_today} f. · ${s.min_today} p</div>`:''}`:ago(s.last_seen)}</td><td>${s.days}</td><td>${s.n}</td>
      <td>${s.n?`<div style="display:flex;gap:6px;align-items:center"><div class="bar ok" style="width:60px"><i style="width:${pct(s.ok,s.n)}%"></i></div>${pct(s.ok,s.n)}%</div>`:'–'}</td>
-     <td class="stars">${stars(topicMax(s,'betus'))}</td><td class="stars">${stars(topicMax(s,'zk'))}</td>
+     <td class="stars">${stars(topicMax(s,'betus'))}</td><td class="stars">${stars(topicMax(s,'zk'))}</td><td class="stars">${stars(topicMax(s,'nv'))}</td>
      <td>${s.clvl?`${s.clvl}. szint${s.cls?' · '+(CLS_NAME[s.cls]||''):''}`:'–'}${petList(s).length?` <span class="small" title="${petList(s).map(p=>esc(p.name)).join(', ')}">🐾${petList(s).length}</span>`:''}</td>
      <td>${s.grades.map(g=>gChip(g,s)).join('')||'–'}</td></tr>`).join('')}
    </tbody></table></div>
@@ -338,7 +343,7 @@ function gradeFlags(g){
   if(g.log_n===undefined)return [];       // régi SQL: nincs adat, nincs jelzés
   const f=[];
   if(!g.log_n){f.push('nincs napló');return f}
-  const need=g.hp||BOSS_HP[g.boss]||0;if(g.log_dmg<need)f.push(`a napló szerint csak ${g.log_dmg} sebzés (kellett: ${need})`);
+  const need=g.hp||BOSS_HP[g.boss]||0;if(g.topic!=='nv'&&g.log_dmg<need)f.push(`a napló szerint csak ${g.log_dmg} sebzés (kellett: ${need})`);   // v1.11: a geometria-próba feladatsor, nincs sebzés
   const sec=(new Date(g.at)-new Date(g.started))/1000;if(sec>0&&sec/g.log_n<4)f.push(`túl gyors: ${Math.round(sec)} mp alatt ${g.log_n} válasz`);
   if(g.ev_n!==g.log_n)f.push(`a feladatnaplóban ${g.ev_n} próbaválasz van, a próbanaplóban ${g.log_n}`);
   return f;
@@ -387,7 +392,7 @@ function studentHTML(){
      <td class="small">${t.won?(()=>{const g=(s.grades||[]).find(x=>x.id===t.id),fl=g?gradeFlags(g):[];return g&&g.log_n!==undefined?(fl.length?`<span class="pill y">⚠ ${esc(fl.join('; '))}</span>`:'<span class="pill g">rendben</span>'):'–'})():'–'}</td>
      <td>${Array.isArray(t.log)&&t.log.length?`<details class="tlog"${t.id===V.openTrial?' open':''}><summary>${t.log.length} válasz</summary><table>${t.log.map(l=>`<tr><td class="small">${'★'.repeat(l.level||0)}</td><td class="small">${esc(l.task)}</td><td class="small"><code>${esc(l.answer)}</code></td><td>${res(l)}</td></tr>`).join('')}</table></details>`:'–'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted small">Még nem próbázott.</p>'}
    <h3>Feladatnapló (legutóbbi ${Math.min(n,300)})</h3>${n?`<div class="tw"><table><thead><tr><th>Mikor</th><th>Hol</th><th>Feladat</th><th>Válasza</th><th>Eredmény</th><th>Tipp</th></tr></thead><tbody>
-    ${ev.slice(0,300).map(e=>`<tr><td class="small">${fmtDT(e.ts)}</td><td class="small">${modeN[e.mode]||esc(e.mode)} · ${e.topic==='zk'?(e.kind==='ki'?'Kiemelés':'Bontás'):'Összevonás'} ${'★'.repeat(e.level||0)}</td>
+    ${ev.slice(0,300).map(e=>`<tr><td class="small">${fmtDT(e.ts)}</td><td class="small">${modeN[e.mode]||esc(e.mode)} · ${e.topic==='nv'?(e.kind==='gyors'?'Geometria – gyors':'Szerkesztőasztal'):e.topic==='zk'?(e.kind==='ki'?'Kiemelés':'Bontás'):'Összevonás'} ${'★'.repeat(e.level||0)}</td>
      <td class="small">${esc(e.task)}</td><td class="small"><code>${esc(e.answer)}</code></td><td class="small">${res(e)}</td><td class="small">${e.hint?'💡'.repeat(e.hint):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted small">Nincs feladat az időszakban.</p>'}`;
 }
 
@@ -446,6 +451,9 @@ function manageHTML(){
       <td style="white-space:nowrap"><button class="chip ${s==='open'?'on':''}" data-lesson="${l.key}:open" ${l.ready?'':'disabled'}>Nyitva</button> <button class="chip ${s!=='open'?'on':''}" data-lesson="${l.key}:soon">Zárva</button></td>
       <td style="white-space:nowrap"><button class="chip ${tg?'on':''}" data-tgrade="${l.key}:1" ${l.ready?'':'disabled'}>Igen</button> <button class="chip ${tg?'':'on'}" data-tgrade="${l.key}:0" ${l.ready?'':'disabled'}>Nem</button></td></tr>`}).join('')}</table>
      <p class="small muted">Jegy a Próbán: altémánként egy jegy (4-es vagy 5-ös). A 4-es után még megszerezhető az 5-ös, az a 4-es helyére kerül.</p>
+     <h3>Szigetek</h3><p class="small muted">Amikor megnyitsz egy szigetet, a diákok a térképre lépve egy hajóúttal érkeznek oda (nyitány). A korábbi szigetekre a fülekkel bármikor visszahajózhatnak.</p>
+     <table>${ISLANDS_T.map(i=>{const st=islandStateT(c,i.id);return `<tr><td>${i.ch} ${esc(i.name)}${i.ready?'':' <span class="pill">még nincs kész</span>'}</td>
+      <td style="white-space:nowrap">${i.id===2?'<span class="pill g">mindig nyitva</span>':`<button class="chip ${st==='open'?'on':''}" data-island="${i.id}:open" ${i.ready?'':'disabled'}>Nyitva</button> <button class="chip ${st!=='open'?'on':''}" data-island="${i.id}:soon">Zárva</button>`}</td></tr>`}).join('')}</table>
      ${classBox}</div></div>
    <h3>Diákok (${S.length})</h3>${S.length?`<table><thead><tr><th>Becenév</th><th>Utoljára</th><th>Állapot</th><th></th></tr></thead><tbody>
     ${S.map(s=>`<tr><td><b>${esc(s.nick)}</b></td><td class="small">${ago(s.last_seen)}</td><td>${s.active?'<span class="pill g">aktív</span>':'<span class="pill r">letiltva</span>'}${s.locked?' <span class="pill y">zárolva (sok hibás PIN)</span>':''}${s.in_stats===false?' <span class="pill">statisztikán kívül</span>':''}</td>
@@ -499,6 +507,7 @@ document.addEventListener('click',async e=>{
       await api(`students?id=eq.${s.id}`,{method:'DELETE'});await refresh();toast('Törölve: '+s.nick);return}
     if(t.dataset.redeem){const [sid,cid]=t.dataset.redeem.split('|');await api(`coupons?student_id=eq.${sid}&cid=eq.${encodeURIComponent(cid)}`,{method:'PATCH',body:{redeemed_at:new Date().toISOString()}});await refresh();toast('Kupon beváltva');return}
     if(t.dataset.tgrade){const [k,v]=t.dataset.tgrade.split(':');const c=curClass();const cur=trialTopicsT(c).filter(x=>x!==k);await saveConfig({trial_topics:v==='1'?[...cur,k]:cur});render();toast('Mentve – a diákoknál a következő szinkronnál frissül');return}
+    if(t.dataset.island){const [k,v]=t.dataset.island.split(':');const c=curClass();await saveConfig({islands:{...((c.config||{}).islands||{}),[k]:v}});render();toast('Mentve – a diákoknál a következő szinkronnál frissül');return}
     if(t.dataset.lesson){const [k,v]=t.dataset.lesson.split(':');const c=curClass();await saveConfig({lessons:{...((c.config||{}).lessons||{}),[k]:v}});render();toast('Mentve – a diákoknál a következő szinkronnál frissül');return}
     if(t.id==='btnPAdd'){V.privDraft.push({id:'p'+Date.now(),name:'Új kiváltság',desc:'',lvl:2,ap:10,limit:'none',cls:'',test:false,on:true});render();return}
     if(t.dataset.pdel){V.privDraft.splice(+t.dataset.pdel,1);render();return}

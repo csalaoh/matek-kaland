@@ -360,10 +360,12 @@ body.scifi .hslot{background:rgba(255,255,255,.05)}
 .ihead{display:flex;align-items:center;padding:12px 16px 4px;color:#fff;background:linear-gradient(#1c2a22,#24382b)}
 .ititle{font-family:var(--head);font-size:1.25rem;font-weight:800}
 .isub{font-size:.8rem;opacity:.8}
+.nvhide{display:none!important}.nvq{font-size:1.08rem;margin:4px 0 6px;line-height:1.45}
 .ichips{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 10px;background:#24382b;scrollbar-width:thin}
 .ichip{flex:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.78rem;cursor:pointer;font-family:inherit;white-space:nowrap}
 .ichip.on{background:#c8962e;border-color:#c8962e;color:#1b140a}
 .ichip.lk{opacity:.6}
+.ichip.inew{animation:inew 1.4s ease-in-out infinite;border-color:#f0cf7a}@keyframes inew{50%{box-shadow:0 0 0 4px rgba(240,207,122,.45)}}
 .ispot{position:absolute;width:4.2%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;background:rgba(200,150,46,.85);cursor:pointer;box-shadow:0 0 0 3px rgba(0,0,0,.25);padding:0}
 .ispot.st-open,.ispot.st-boss{animation:ipulse 1.8s ease-out infinite}
 /* v1.10: Kikötő-képregény és A Kapitány próbája */
@@ -710,6 +712,7 @@ button.step{font-family:inherit;cursor:pointer;background:transparent}
 
 <script src="esemenyek.js"></script>
 <script src="konyvtar.js"></script>
+<script src="geo.js"></script>
 <script>
 /* ================= ENGINE (téma-független) ================= */
 function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}
@@ -1155,10 +1158,13 @@ function zkHint(t){
   return h;
 }
 
-const TOPICS={betus:'Betűs kifejezések',zk:'Zárójelbontás és kiemelés'};
-const isTwo=t=>t.topic==='zk'?!!t.two:t.level===3;
+const TOPICS={betus:'Betűs kifejezések',zk:'Zárójelbontás és kiemelés',nv:'A háromszög nevezetes vonalai'};
+const isTwo=t=>t.topic==='zk'?!!t.two:t.topic==='nv'?false:t.level===3;
 const zkOpen=()=>ISLANDS.some(i=>i.lessons.some&&i.lessons.some(l=>l.play==='zk'&&l.st==='open'));
 function setTopic(tp,dir){
+  if(tp==='nv'){const od=S.ndir;if(dir)S.ndir=dir;if(tp!==S.topic){S.prog[S.topic]={level:S.level,max:S.max,streak:S.streak,miss:S.miss};
+      const q=S.prog[tp]||{level:1,max:1,streak:0,miss:0};S.level=q.level;S.max=q.max;S.streak=q.streak;S.miss=q.miss;S.topic=tp;S.ptask=gen(S.level)}
+    else if(S.ndir!==od||!S.ptask||S.ptask.topic!=='nv')S.ptask=gen(S.level);return}
   const oldDir=S.dir;if(dir)S.dir=dir;
   if(tp!==S.topic){S.prog[S.topic]={level:S.level,max:S.max,streak:S.streak,miss:S.miss};
     const q=S.prog[tp]||{level:1,max:1,streak:0,miss:0};S.level=q.level;S.max=q.max;S.streak=q.streak;S.miss=q.miss;S.topic=tp;S.ptask=gen(S.level)}
@@ -1460,9 +1466,11 @@ const HEAL_OK=20,HEAL_PART=10;
 function regenHP(){const d=isoDay();if(S.hp==null||S.hpDay!==d){S.hp=hpMax();S.hpDay=d}S.hp=Math.min(S.hp,hpMax())}
 function healHP(n){if(S.hp>=hpMax())return 0;const h=Math.min(n,hpMax()-S.hp);S.hp+=h;return h}
 const exhausted=()=>S.hp<=0;
-function gen(l,tp=S.topic,dir){const t=tp==='zk'?genZK(l,dir):l===1?genL1():l===2?genL2():genL3();t.done=false;t.hint=0;t.fb=null;t.input='';return t}
+function gen(l,tp=S.topic,dir){if(tp==='nv')return GEO.genAsztal(l,dir||S.ndir||'mix');const t=tp==='zk'?genZK(l,dir):l===1?genL1():l===2?genL2():genL3();t.done=false;t.hint=0;t.fb=null;t.input='';return t}
+const genB=(l,tp,dir)=>tp==='nv'?GEO.genQuick(l):gen(l,tp,dir);   // v1.11: harcban (Aréna, Küszöbőr) a geometriából gyors feladat jön
 const inBattle=()=>S.battle&&((S.mode==='arena'&&(S.battle.kind==='arena'||S.battle.kind==='gate'))||(S.mode==='trial'&&S.battle.kind==='trial'));
-const islandTopics=()=>['betus',...(zkOpen()?['zk']:[])];   // az aktuális sziget nyitott leckéi
+const islandTopics=()=>{const isl=ISLANDS.find(i=>i.id===CUR_ISLAND),open=Array.isArray(isl&&isl.lessons)?[...new Set(isl.lessons.filter(l=>typeof l==='object'&&l.play&&l.st==='open').map(l=>l.play))]:[];
+  return open.length?open:['betus',...(zkOpen()?['zk']:[])]};   // az aktuális sziget nyitott leckéi (v1.11: ha még egy sincs nyitva, az Alkimista-sziget)
 const cur=()=>S.mode==='practice'?S.ptask:(inBattle()?S.battle.task:null);
 
 
@@ -1483,12 +1491,13 @@ const triesLeft=(tp,k)=>{const kk=tKey(tp,k);if(S.tries[kk]==null)S.tries[kk]=tr
 const triesWhen=k=>trialDef(k).per==='week'?'ezen a héten':'ma';
 const topicCode=n=>TOPICS[n]?n:(Object.keys(TOPICS).find(k=>TOPICS[k]===n)||n);
 const gradeBest=tp=>Math.max(0,...(S.grades||[]).filter(g=>(g.tp||topicCode(g.topic))===tp).map(g=>+g.grade||0));
-const trialTopics=()=>{const open=islandTopics();return TRIAL_TOPICS?open.filter(t=>TRIAL_TOPICS.includes(t)):open};
-function snapshot(){S.prog[S.topic]={level:S.level,max:S.max,streak:S.streak,miss:S.miss};return {_at:Date.now(),theme:S.theme,topic:S.topic,dir:S.dir,prog:S.prog,trialTopic:S.trialTopic,level:S.level,max:S.max,streak:S.streak,miss:S.miss,gold:S.gold,xp:S.xp,clvl:S.clvl,owned:S.owned,potions:S.potions,tries:S.tries,triesDay:today(),triesWeek:weekKey(),grades:S.grades,coupons:S.coupons,ap:S.ap,apDate:S.apDate,evApDay:S.evApDay,evGifts:S.evGifts,wandDay:S.wandDay,hp:S.hp,hpDay:S.hpDay,cls:S.cls,gender:S.gender,eq:S.eq,beaten:S.beaten,fLast:S.fLast,iLast:S.iLast,gateFails:S.gateFails,gateNote:S.gateNote,pets:S.pets,petOn:S.petOn,petAcc:S.petAcc,lib:S.lib,fbGot:S.fbGot,gear:S.gear,msgGot:S.msgGot,petRename:S.petRename,curveFrom:S.curveFrom,letters:S.letters,santa:S.santa,best:S.best,hunt:S.hunt,lvChest:S.lvChest,forgeSeen:S.forgeSeen,forgeDay:S.forgeDay,bossWon:S.bossWon,capDone:S.capDone,lastAct:S.lastAct,rest:S.rest,xmas:S.xmas}}
+const trialTopics=()=>trialTopicsFor(CUR_ISLAND);   // v1.11: az aktuális sziget jegyes altémái
+function snapshot(){S.prog[S.topic]={level:S.level,max:S.max,streak:S.streak,miss:S.miss};return {_at:Date.now(),theme:S.theme,topic:S.topic,dir:S.dir,ndir:S.ndir,prog:S.prog,trialTopic:S.trialTopic,level:S.level,max:S.max,streak:S.streak,miss:S.miss,gold:S.gold,xp:S.xp,clvl:S.clvl,owned:S.owned,potions:S.potions,tries:S.tries,triesDay:today(),triesWeek:weekKey(),grades:S.grades,coupons:S.coupons,ap:S.ap,apDate:S.apDate,evApDay:S.evApDay,evGifts:S.evGifts,wandDay:S.wandDay,hp:S.hp,hpDay:S.hpDay,cls:S.cls,gender:S.gender,eq:S.eq,beaten:S.beaten,fLast:S.fLast,iLast:S.iLast,gateFails:S.gateFails,gateNote:S.gateNote,pets:S.pets,petOn:S.petOn,petAcc:S.petAcc,lib:S.lib,fbGot:S.fbGot,gear:S.gear,msgGot:S.msgGot,petRename:S.petRename,curveFrom:S.curveFrom,letters:S.letters,santa:S.santa,best:S.best,hunt:S.hunt,lvChest:S.lvChest,forgeSeen:S.forgeSeen,forgeDay:S.forgeDay,bossWon:S.bossWon,capDone:S.capDone,lastAct:S.lastAct,rest:S.rest,xmas:S.xmas,island:S.island,islSeen:S.islSeen}}
 function save(){if(NET.hold)return;try{localStorage.setItem(saveKey(),JSON.stringify(snapshot()))}catch(e){}if(ACC)NET.dirty=true}
 function load(){try{applyState(JSON.parse(localStorage.getItem(saveKey())||'null'))}catch(e){}}
 function applyState(d){if(!d)return;
-  for(const k of ['theme','topic','dir','prog','trialTopic','level','max','streak','miss','gold','xp','clvl','owned','potions','grades','coupons','ap','apDate','evApDay','evGifts','wandDay','hp','hpDay','cls','gender','eq','beaten','fLast','iLast','gateFails','gateNote','pets','petOn','petAcc','lib','fbGot','gear','msgGot','petRename','curveFrom','letters','santa','best','hunt','lvChest','forgeSeen','forgeDay','bossWon','capDone','lastAct','rest','xmas'])if(d[k]!==undefined)S[k]=d[k];
+  for(const k of ['theme','topic','dir','ndir','prog','trialTopic','level','max','streak','miss','gold','xp','clvl','owned','potions','grades','coupons','ap','apDate','evApDay','evGifts','wandDay','hp','hpDay','cls','gender','eq','beaten','fLast','iLast','gateFails','gateNote','pets','petOn','petAcc','lib','fbGot','gear','msgGot','petRename','curveFrom','letters','santa','best','hunt','lvChest','forgeSeen','forgeDay','bossWon','capDone','lastAct','rest','xmas','island','islSeen'])if(d[k]!==undefined)S[k]=d[k];
+  if(S.island){CUR_ISLAND=+S.island||2;islFix()}
   if(d.curveFrom===undefined)S.curveFrom=+d.clvl||1;   // v1.8 előtti mentés: a mostani szintig a régi XP-igény
   petMigrate();gearMigrate();
   if(d.tries){const t={};for(const [k,v] of Object.entries(d.tries))if(k.endsWith('t5')?d.triesWeek===weekKey():d.triesDay===today())t[k]=v;S.tries=t}
@@ -1499,7 +1508,7 @@ function render(){
   if(SND.unlocked)musicSync();
   if(S.mode==='falu'&&!faluOK())S.mode='map';
   const th=T();document.body.className=S.theme+(S.mode==='falu'||(S.mode==='map'&&islandOK())?' mode-falu':'');
-  $('worldName').textContent=th.world;$('worldSub').textContent=S.topic==='zk'?th.sub.replace(TOPICS.betus,TOPICS.zk):th.sub;
+  const nvW=S.topic==='nv'||(S.mode==='map'&&CUR_ISLAND===3);$('worldName').textContent=nvW?'Tervezők szigete':th.world;$('worldSub').textContent=nvW?'2. sziget · Geometria':S.topic==='zk'?th.sub.replace(TOPICS.betus,TOPICS.zk):th.sub;
   $('emblem').innerHTML=th.emblem;$('goldIcon').innerHTML=th.icon;
   $('gold').textContent=S.gold;$('goldName').textContent=th.cur;renderHeroBtn();
   $('tFantasy').classList.toggle('on',S.theme==='fantasy');$('tScifi').classList.toggle('on',S.theme==='scifi');
@@ -1539,6 +1548,7 @@ function renderMode(){
   if(S.mode==='falu'){v.innerHTML=faluHTML();if(f)f.innerHTML='';requestAnimationFrame(faluAfter);return}
   if(S.mode==='map'&&islandOK()){v.innerHTML=islandHTML();if(f)f.innerHTML='';requestAnimationFrame(islandAfter);return}
   if(S.mode==='map'){v.innerHTML=`${evCardHTML()}<div class="lvl story-l">${th.mapTitle}</div><p class="introbox">${th.mapIntro}</p><div class="mapwrap">${mapSVG()}</div><p class="maphint">← Húzd oldalra a térképet →</p>`;f.innerHTML=`<p class="rules" id="mapMsg">Kattints a nyitott helyszínre az induláshoz!</p><p class="rules" style="display:flex;gap:6px;flex-wrap:wrap">${ACC?'':'<button class="btn ghost" data-act="ev-next" style="padding:4px 10px;font-size:.8rem">Tesztgomb: másik napi esemény</button>'}</p>`;return}
+  if(S.mode==='practice'&&S.topic==='nv'){v.innerHTML=nvPracticeHTML();f.innerHTML=nvRulesHTML();return}
   if(S.mode==='practice'){
     const zk=S.topic==='zk',chips=[['betus','','Összevonás'],...(zkOpen()?[['zk','fel','Zárójelbontás'],['zk','ki','Kiemelés'],['zk','mix','Oda-vissza']]:[])];
     v.innerHTML=`${evCardHTML()}${chips.length>1?`<div class="topics">${chips.map(([tp,d,n])=>`<button type="button" class="tchip ${S.topic===tp&&(!d||S.dir===d)?'on':''}" data-act="topic-${tp}${d?'-'+d:''}">${n}</button>`).join('')}</div>`:''}
@@ -1595,16 +1605,22 @@ function renderMode(){
      ${!isTrial?gateCardHTML():''}
      <div class="grid3">${list.map((e,i)=>{const idx=isTrial?3+i:i;const left=isTrial?triesLeft(S.trialTopic,e.key):null,best=isTrial?gradeBest(S.trialTopic):0,done=isTrial&&best>=e.grade;
        return `<button class="pick ${done?'done':''}" data-start="${S.mode}:${i}" ${(isTrial&&(left<=0||done))||(!isTrial&&exhausted())?'disabled':''}>${(()=>{const src=monsterSrc(isTrial?'trial':'arena',i);return src?`<img class="pickmon" src="${src}" alt="">`:enemySVG(S.theme,idx,names[i].c)})()}<h4>${names[i].n}</h4>
-        <span class="tiny">${e.hp} életerő · rossz válasznál −${e.hit}</span>
-        ${isTrial?`<span class="grade">Élesben: ${e.grade===5?'5 (jeles)':'4 (jó)'}</span><span class="tiny">${e.req>2?'Csak a 3. fokozatú támadás sebzi':'2. vagy 3. fokozatú támadás sebzi'}</span>
+        <span class="tiny">${isTrial&&S.trialTopic==='nv'?`${NV_EXAM[e.key].items.length} feladat · Beadom gombbal`:`${e.hp} életerő · rossz válasznál −${e.hit}`}</span>
+        ${isTrial?`<span class="grade">Élesben: ${e.grade===5?'5 (jeles)':'4 (jó)'}</span><span class="tiny">${S.trialTopic==='nv'?(e.grade===5?'2 szerkesztés (az egyik adatokból) + 6 gyors feladat':'1 szerkesztés + 5 gyors feladat'):e.req>2?'Csak a 3. fokozatú támadás sebzi':'2. vagy 3. fokozatú támadás sebzi'}</span>
           <span class="tiny">${done?`<b>✔ Megszerezve${best>e.grade?' – már 5-ösöd van ebből':''}</b>`:left>0?`${e.per==='week'?'Ezen a héten':'Ma'} még ${left} próbálkozás`:`<b>${e.per==='week'?'Erre a hétre elfogyott – hétfőtől újra':'Mára elfogyott – holnap újra'}</b>`}</span>`
                  :`<span class="tiny">Gyenge támadással csak a feléig sebezhető</span><span class="tiny">Jutalom: ${e.gold} ${th.cur} + ${e.xp} XP</span>`}</button>`}).join('')}</div>`;
-    f.innerHTML=isTrial?`<ul class="rules"><li>Mindenki <b>${TRIAL_HP} életerővel</b>, felszerelés és bájital nélkül indul.</li><li>A 4-eshez a 2. vagy 3. fokozatú támadás kell, az 5-öshöz <b>csak a 3. fokozatú</b> hat: ${th.immune.toLowerCase()}</li><li>A 4-esre <b>naponta ${TRIALS[0].lim}</b>, az 5-ösre <b>hetente ${TRIALS[1].lim}</b> próbálkozásod van altémánként.</li><li>Altémánként <b>egy jegyet</b> szerezhetsz. Ha megvan a 4-es, még megpróbálhatod az 5-öst – az a 4-es helyére kerül. Az 5-ös után ebből az altémából nincs több próba.</li><li>${zkOpen()?' A zárójelbontás és kiemelés próbáján vegyesen jön a bontás és a kiemelés.':''} ${ACC?'A győzelem valódi jegyet ér: a tanárod látja.':'Vendégként jegyet nem kapsz.'}</li>
+    f.innerHTML=isTrial&&S.trialTopic==='nv'?`<ul class="rules"><li>A Tervezők szigetén a Próba <b>feladatsor</b>: menet közben nincs visszajelzés, a végén a <b>Beadom</b> gombbal adod be – mint a dolgozatot.</li>
+      <li><b>4-es:</b> 1 szerkesztés (★★) + 5 gyors feladat. A szerkesztésnek jónak kell lennie (legfeljebb 4 lépéssel a legrövidebb megoldás fölött), és legfeljebb 1 gyors feladat lehet rossz.</li>
+      <li><b>5-ös:</b> 2 szerkesztés – az egyik adatokból indul (★★★) – és 6 gyors feladat. Mindkét szerkesztés legyen jó, legfeljebb 2 lépéssel a legrövidebb fölött, és legfeljebb 1 gyors feladat lehet rossz. <b>Egy rossz szerkesztés kizárja az 5-öst.</b></li>
+      <li>A 4-esre <b>naponta ${TRIALS[0].lim}</b>, az 5-ösre <b>hetente ${TRIALS[1].lim}</b> próbálkozásod van. Altémánként egy jegy; az 5-ös a 4-es helyére kerül.</li><li>${ACC?'A beadott Próba valódi jegyet ér: a tanárod látja a feladatokat és a válaszaidat.':'Vendégként jegyet nem kapsz.'}</li>
+      ${ACC?'':'<li><button class="btn ghost" data-act="reset-tries" style="padding:4px 10px;font-size:.8rem">Tesztgomb: próbálkozások és vendég-jegyek visszaállítása</button></li>'}</ul>`
+     :isTrial?`<ul class="rules"><li>Mindenki <b>${TRIAL_HP} életerővel</b>, felszerelés és bájital nélkül indul.</li><li>A 4-eshez a 2. vagy 3. fokozatú támadás kell, az 5-öshöz <b>csak a 3. fokozatú</b> hat: ${th.immune.toLowerCase()}</li><li>A 4-esre <b>naponta ${TRIALS[0].lim}</b>, az 5-ösre <b>hetente ${TRIALS[1].lim}</b> próbálkozásod van altémánként.</li><li>Altémánként <b>egy jegyet</b> szerezhetsz. Ha megvan a 4-es, még megpróbálhatod az 5-öst – az a 4-es helyére kerül. Az 5-ös után ebből az altémából nincs több próba.</li><li>${zkOpen()?' A zárójelbontás és kiemelés próbáján vegyesen jön a bontás és a kiemelés.':''} ${ACC?'A győzelem valódi jegyet ér: a tanárod látja.':'Vendégként jegyet nem kapsz.'}</li>
       ${ACC?'':'<li><button class="btn ghost" data-act="reset-tries" style="padding:4px 10px;font-size:.8rem">Tesztgomb: próbálkozások és vendég-jegyek visszaállítása</button></li>'}</ul>`
      :`<ul class="rules"><li>Minden körben te választod a támadás erejét: gyengébb, de biztosabb feladat, vagy nehezebb, de nagyobbat üt.</li><li>Gyenge (1. fokozatú) támadással minden ellenfél csak az életereje <b>feléig</b> sebezhető (a jelölés a csíkon) – a győzelemhez erősebb támadás kell.</li><li>Jó válasz → az ellenfél sebződik. Rossz válasz → ő üt vissza, és megmutatjuk a helyes megoldást.</li><li>Az életerőd a harcok között megmarad. Ha 0-ra csökken, kimerülsz: gyakorlással (+20 HP jó válaszonként), bájitallal vagy éjfélkor gyógyulsz. Vereségnél semmit nem veszítesz, a megszerzett XP megmarad.</li></ul>`;
     return;
   }
   const b=S.battle,t=b.task,busy=t&&!t.done;
+  if(b.exam){v.innerHTML=b.over?`<div class="lvl story-l">Próba (${TOPICS.nv}): ${b.name} <span class="grade">${b.grade===5?'5 (jeles)':'4 (jó)'}</span></div>${b.ehp<=0?victorySummary(b):defeatSummary(b)}${nvExamReviewHTML(b)}`:nvExamHTML(b);f.innerHTML='';return}   // v1.11
   const pAnim=S.anim&&S.anim.who==='p',eAnim=S.anim&&S.anim.who==='e';
   const isGate=b.kind==='gate';
   v.innerHTML=`<div class="lvl story-l">${isTrial?`Próba (${TOPICS[b.topic||'betus']})`:isGate?`Küszöbőr – a ${b.lvl}. szint kapuja`:'Aréna'}: ${b.name}${isTrial?` <span class="grade">${b.grade===5?'5 (jeles)':'4 (jó)'}</span>`:''}</div>
@@ -1644,7 +1660,9 @@ function renderTask(){
   const t=cur(),th=T();
   $('taskArea').classList.toggle('hidden',!t);
   const fb=$('fb');
-  if(!t){fb.className='fb';return}
+  if(!t){fb.className='fb';nvShow(false);return}
+  if(t.topic==='nv'){nvRenderTask(t);if(t.fb){fb.className='fb show '+t.fb.cls;fb.innerHTML=t.fb.html}else fb.className='fb';return}
+  nvShow(false);
   const zk=t.topic==='zk';
   $('qlabel').textContent=(zk?(t.kind==='ki'?'Emeld ki a közös tényezőt!':t.combine?'Bontsd fel a zárójelet, aztán vond össze!':'Bontsd fel a zárójelet!'):t.level===3?th.q3:th.q1)+(t.forged?` ⚒️ ${t.forged.by} kovácsolta`:'');
   const pen=!zk&&S.mode==='practice';   // a Kiemelő csak gyakorlásnál segít, harcban (Aréna, Próba, szintőr) nem
@@ -1679,9 +1697,10 @@ function buyToast(name,price,extra){sfx('coin');const th=T();let t=$('buyToast')
 function banner(txt){const b=$('banner');b.textContent=txt;b.className='banner show';clearTimeout(banner.t);banner.t=setTimeout(()=>b.className='banner',6000)}
 function focusAns(){setTimeout(()=>{if(!$('kp').classList.contains('show')&&!$('ans').disabled)$('ans').focus()},30)}
 /* v1.9.1 (Burkinai Gladiátor ötlete): rossz / részben jó válasznál a saját válasz is látsszon a helyes mellett, hogy össze lehessen hasonlítani */
-function myAnsHTML(t){const f=v=>esc(String(v||'').trim()).replace(/\^2/g,'²').replace(/\^3/g,'³').replace(/-/g,'−').replace(/\*/g,'·').replace(/\s*([+−])\s*/g,' $1 ').replace(/^ ([+−]) /,'$1').replace(/\( ([+−]) /g,'($1').trim()||'<i>(üres)</i>';
+function myAnsHTML(t){if(t.topic==='nv'&&t.kind==='asztal')return '';const f=v=>esc(String(v||'').trim()).replace(/\^2/g,'²').replace(/\^3/g,'³').replace(/-/g,'−').replace(/\*/g,'·').replace(/\s*([+−])\s*/g,' $1 ').replace(/^ ([+−]) /,'$1').replace(/\( ([+−]) /g,'($1').trim()||'<i>(üres)</i>';
   return `<div class="anscmp">✍️ Te írtad: <b>${f(t.input)}</b>${isTwo(t)?` → <b>${f(t.input2)}</b>`:''}</div>`}
 function solutionHTML(t){
+  if(t.topic==='nv')return t.kind==='gyors'?t.quick.sol:'A helyes vonal zöld szaggatott vonallal látszik a rajzon.';
   if(t.topic==='zk')return zkSolution(t);
   const simp=exprHTML(mapToTerms(t.target));
   if(t.level<3)return `Helyes megoldás: <b>${simp}</b>`;
@@ -1802,6 +1821,10 @@ const BEST=[
   {c:'EGY',n:'Árnyéktolvaj',img:'arnyektolvaj',err:['Láthatatlan egyes'],tp:'*',k:['','fel'],rule:'Az x azt jelenti: 1x. A −x pedig −1x.',ex:'3x − x = 2x'},
   {c:'MAR',n:'Gorgó',img:'gorgo',err:['Egy tagot nem osztottál el'],tp:'zk',k:['ki'],rule:'Kiemelésnél minden tagot el kell osztani a kiemelt tényezővel.',ex:'6a + 9 = 3(2a + 3)'},
   {c:'FEL',n:'Szundikáló Sárkány',img:'szundi-sarkany',err:['@halfway'],tp:'zk',k:['ki'],rule:'A legnagyobb közös tényezőt emeld ki – ne akadj meg félúton!',ex:'12a + 8 = 4(3a + 2)'},
+  {c:'NVL',n:'Vonalcserélő Kaméleon',img:'vonalcserelo-kameleon',err:['Rossz nevezetes vonal'],tp:'nv',k:['asztal','gyors'],rule:'Minden nevezetes vonalnak más a dolga: a felezőmerőleges az oldal felezőpontján megy át merőlegesen, a szögfelező a csúcsból felezi a szöget, a magasság a csúcsból merőleges a szemközti oldalegyenesre.',ex:'magasság: csúcs → ⊥ szemközti oldalegyenes'},
+  {c:'KUR',n:'Kurtakörzős Törpe',img:'kurtakorzos-torpe',err:['Túl kicsi körzőnyílás'],tp:'nv',k:['asztal'],rule:'Két kör csak akkor metszi egymást, ha a körzőnyílás nagyobb, mint a két középpont távolságának fele.',ex:'AB = 6 cm → a nyílás több mint 3 cm'},
+  {c:'KAN',n:'Kancsal Küklopsz',img:'kancsal-kuklopsz',err:['Eltérő körzőnyílás'],tp:'nv',k:['asztal'],rule:'A két kört ugyanakkora körzőnyílással rajzold, különben a vonal el lesz tolva.',ex:'r₁ = r₂ (olvasd le a sugarat!)'},
+  {c:'SZP',n:'Szakaszfogoly Pók',img:'szakaszfogoly-pok',err:['Talppont a szakaszon kívül'],tp:'nv',k:['asztal','gyors'],rule:'Tompaszögű háromszögben a hegyesszögű csúcsokból induló magasság talppontja az oldal meghosszabbításán van: húzd meg az oldalegyenest! A magasságpont ilyenkor kívül esik.',ex:'tompaszögű háromszög → a magasságpont kívül'},
   {c:'NEG',n:'Páncéltörő Kobold',img:'panceltoro-kobold',err:['Előjelhiba behelyettesítéskor'],tp:'betus',k:[''],l3:1,rule:'Negatív számot mindig zárójelben helyettesíts be.',ex:'a = −3: 5 − 2·(−3) = 11'}];
 const BEST_WIN=5,TROPHY=['','🥉','🥈','🥇'],TROPHY_N=['','bronz','ezüst','arany'];
 const bestImg=m=>`Szornyek/${m.img}.webp`;
@@ -1862,6 +1885,117 @@ function huntPick(l){if(!S.hunt)return null;const open=islandTopics();
   const m=pick(ms);let tp=m.tp==='*'?pick(m.k.includes('fel')&&open.includes('zk')?['betus','zk']:['betus']):m.tp;
   const dir=tp==='zk'?(m.k.includes('ki')?'ki':'fel'):'mix';return {tp,dir,m}}
 
+/* ================= v1.11: TERVEZŐK SZIGETE – Körzőtorony (Szerkesztőasztal) és gyors feladatok =================
+   A feladatokat és a rajzlapot a geo.js adja (GEO). Itt csak a játékmotorba kötés van:
+   Gyakorlás: Szerkesztőasztal, azonnali ellenőrzés minden egyenes után · Aréna, Küszöbőr: gyors feladatok · Próba: Beadom gombbal (lásd nvExam*). */
+const NV_OK=['Pontos szerkesztés!','A Mérnök elégedett!','Körzőhegyre pontos!','Szép, tiszta vonal!'];
+const NV_STORY=[
+  'A Körzőtoronyban csak két szerszám van: körző és vonalzó. Itt kész ábrán gyakorlod az alapszerkesztéseket. Ha elakadsz, a Segítség megmutatja a következő lépéshez szükséges pontokat – akkor fél jutalom jár.',
+  'A Mérnök háromszögeket vésett a torony padlójára. Szerkeszd meg a kért nevezetes vonalat – hegyesszögű és tompaszögű háromszögben is. Itt már nincs Segítség.',
+  'Mesterfok: semmit nem kapsz készen. Az adatokból te veszed fel az ábrát (pont, félegyenes, körzővel felmért hossz), utána jöhet a szerkesztés.'];
+let NVB=null;   // az éppen látható rajzlap
+function nvBox(){let b=$('geoBox');if(!b){b=document.createElement('div');b.id='geoBox';$('expr').parentNode.insertBefore(b,$('expr'))}return b}
+function nvShow(on){['expr','pens','subst','form','kp','kpToggle'].forEach(id=>{const e=$(id);if(e)e.classList.toggle('nvhide',!!on)});const b=$('geoBox');if(b)b.style.display=on?'':'none';if(!on)NVB=null}
+const nvExam=()=>S.battle&&S.battle.exam&&S.mode==='trial'&&!S.battle.over;
+function nvRenderTask(t){
+  nvShow(true);const box=nvBox(),exam=nvExam(),pr=S.mode==='practice';
+  $('qlabel').textContent=t.kind==='asztal'?`📐 Szerkesztőasztal · ${'★'.repeat(t.level)}`:'⚡ Gyors feladat';
+  t.logText=t.kind==='asztal'?t.g.plain:t.quick.plain;$('expr').textContent=t.logText;
+  const key=t.uid+'|'+(t.done?1:0)+'|'+(exam?1:0);
+  if(t.kind==='asztal'){
+    if(box.dataset.key!==key||!NVB||!box.querySelector('.gsvg')){
+      box.dataset.key=key;box.innerHTML=`<div class="nvq">${t.g.text}</div><div id="geoBoard"></div><div class="gacts" id="geoActs"></div>`;
+      NVB=GEO.Board($('geoBoard'),t,{exam,help:pr&&t.level===1,
+        onSolve:info=>nvSolved(t,info),
+        onWrong:(err,msg)=>{t.lastErr=err;if(pr&&err){t.bit=t.bit||{};if(!t.bit[err]){t.bit[err]=1;bestOnAnswer(t,{status:'wrong',err},false)}}},
+        onHelp:()=>{if(!t.hint)t.hint=1},onChange:()=>{if(exam)nvExamMark()}})}
+    $('geoActs').innerHTML=exam?'':pr?(t.done?`<button class="btn" type="button" data-nv="next">Következő →</button>`:`<button class="btn ghost" type="button" data-nv="giveup">Feladom – mutasd a megoldást</button>`):'';
+    return}
+  box.dataset.key=key;box.innerHTML=GEO.quickHTML(t,{exam})+(exam?'':'');
+  const n=$('gqNum');if(n&&!t.done){n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nvQuickAnswer(t,n.value)}});if(exam)n.addEventListener('input',()=>{t.input=n.value;nvExamMark()})}
+}
+function nvSolved(t,info){if(t.done)return;
+  t.done=true;t.okLine=t.g.objs.length-1;const m=t.g.min,st=info.steps;let stars=st<=m?3:st<=m+2?2:1;if(t.hint)stars=Math.min(stars,2);
+  if(stars===1)t.half=true;t.stars=stars;
+  nvFinish(t,{status:'correct'},`${st} lépés`);
+  if(t.fb)t.fb.html+=`<div style="margin-top:6px"><b style="color:#b07d1a;font-size:1.2rem">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</b> ${st} lépésből${st<=m?' – ennél rövidebben nem megy!':` (${m} lépésből is megoldható)`}${stars===1?' · túl sok lépés: fél jutalom':''}<br><span class="tiny">💡 ${t.g.why}</span></div>`;
+  renderTask()}
+function nvGiveUp(t){if(t.done)return;t.done=true;const pts=GEO.rebuildPts(t.g);t.g.showSol=GEO.solutionLine(t.g,pts);
+  nvFinish(t,{status:'wrong',err:t.lastErr||'Nem sikerült megszerkeszteni',explain:t.g.showSol?'':'Előbb az adatokból kell felvenni az ábrát (pont, félegyenes, körzővel felmért hossz).'},`feladta (${t.g.objs.length} lépés)`)}
+function nvQuickAnswer(t,raw){if(t.done)return;const exam=nvExam();t.input=String(raw);
+  if(exam){nvExamMark();renderTask();return}
+  const r=GEO.judgeQuick(t,raw);if(r.status==='invalid'){t.fb={cls:'info',html:r.msg};renderTask();return}
+  t.done=true;nvFinish(t,r,String(raw))}
+function nvFinish(t,r,ans){
+  const entry={ans:esc(ans),ok:r.status==='correct',err:r.status==='partial'?'Részben jó':r.err,hint:t.hint};
+  logEvent(t,r,ans,'');
+  if(S.mode==='practice')practiceResult(t,r,entry);else battleResult(t,r,entry);
+  sfx(r.status==='correct'?'ok':r.status==='partial'?'part':'bad');
+  bestOnAnswer(t,r,false);S.log.push(entry);render();
+  if(S.battle&&S.battle.over){const v=document.querySelector('.victory');if(v)setTimeout(()=>v.scrollIntoView({behavior:'smooth',block:'center'}),50)}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nv],[data-gq]');if(!b)return;const t=cur();if(!t||t.topic!=='nv')return;
+  if(b.dataset.nv==='next'){S.ptask=gen(S.level);render();window.scrollTo({top:$('taskArea').offsetTop-80,behavior:'smooth'});return}
+  if(b.dataset.nv==='giveup'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Biztos? Kattints újra';return}nvGiveUp(t);return}
+  if(b.dataset.gq==='num'){nvQuickAnswer(t,($('gqNum')||{}).value||'');return}
+  if(b.dataset.gq!=null&&t.quick&&t.quick.opts)nvQuickAnswer(t,t.quick.opts[+b.dataset.gq])});
+function nvPracticeHTML(){const th=T(),d=S.ndir||'mix';
+  return `${evCardHTML()}<div class="topics">${Object.entries(GEO.DIRS).map(([k,n])=>`<button type="button" class="tchip ${d===k?'on':''}" data-act="topic-nv-${k}">${n}</button>`).join('')}</div>
+   <div class="lvl story-l">Körzőtorony · ${S.level}. fokozat · ${th.tiers[S.level-1]}</div><p class="introbox">${NV_STORY[S.level-1]}</p>
+   <div class="track">${[1,2,3].map(l=>`<button type="button" class="step ${l===S.level?'cur':l<=S.max?'done':''}" data-act="tier-${l}">${l}. ${th.tiers[l-1]}<span class="rw">${reward(l)} ${th.cur} · ${Math.round(XPB[l]*decay(l))} XP</span></button>`).join('')}</div><p class="tiny" style="margin:2px 0 0">Bármelyik fokozaton kezdhetsz – kattints rá!</p>
+   <div class="meters"><span>Sorozat <span class="dots">${Array.from({length:upNeed()},(_,i)=>`<span class="dot ${i<S.streak?'g':''}"></span>`).join('')}</span></span>
+    <span>Feladások <span class="dots">${Array.from({length:DOWN},(_,i)=>`<span class="dot ${i<S.miss?'r':''}"></span>`).join('')}</span></span>
+    <span>${S.level<S.max?`<b>Visszakapaszkodás:</b> itt most csak töredék jutalom jár`:''}</span></div>`}
+function nvRulesHTML(){return `<details class="rulesbox" ${window.innerWidth>700?'open':''}><summary>Szabályok</summary><ul class="rules">
+   <li><b>Csak körző és egyenes.</b> Egyenest csak megszerkesztett pontokon át húzhatsz, a metszéspontok maguktól keletkeznek. Szemmértékre semmi sem készül.</li>
+   <li>A körző sugarát nyitás közben leolvashatod (tizedcentire kerekedik). A <b>Nyílás megtartása</b> a legutóbbi nyílással rajzol: elég a középpontra koppintani.</li>
+   <li>Minden egyenesnél azonnal megnézem, jó-e. Rossz egyenesért nem veszítesz semmit: a <b>Vissza</b> gombbal javíthatsz.</li>
+   <li><b>Csillag a lépésekért:</b> a legrövidebb megoldás ★★★, legfeljebb 2 lépéssel több ★★, ennél több ★ – az csak fél jutalom, és nem számít a sorozatba.</li>
+   <li>Az 1. fokozaton kérhetsz <b>Segítséget</b>: villognak a következő lépéshez szükséges pontok. Ilyenkor fél jutalom jár, és legfeljebb ★★.</li>
+   <li>Ha elakadsz: <b>Feladom</b> – megmutatom a helyes vonalat. 3 jó megoldás egymás után → feljebb lépsz, 3 feladás egymás után → lejjebb.</li>
+   <li>Az <b>Arénában</b> és a <b>Küszöbőröknél</b> gyors feladatok jönnek: melyik vonal ez, hova esik a metszéspont, mi a következő lépés, szögszámítás.</li>
+   <li>A <b>Próbán</b> nincs menet közbeni visszajelzés: végigcsinálod, aztán a <b>Beadom</b> gombbal adod be – mint a dolgozatnál.</li></ul></details>
+   ${trialTopics().includes('nv')?`<p style="margin:10px 0 0"><button class="btn ghost" data-act="trial-here">🗝️ Próba ebből a témából: ${TOPICS.nv}</button></p>`:''}`}
+
+/* ---------- PRÓBA a Tervezők szigetén: feladatsor + Beadom (nincs menet közbeni visszajelzés) ----------
+   4-es: 1 Szerkesztőasztal (★★) + 5 gyors feladat. Kell: a szerkesztés jó (legfeljebb a legrövidebb + 4 lépés), és legfeljebb 1 rossz gyors válasz.
+   5-ös: 1 Szerkesztőasztal adatokból (★★★) + 1 Szerkesztőasztal háromszögben (★★) + 6 gyors feladat (legfeljebb a fele választós).
+         Kell: mindkét szerkesztés jó, legfeljebb a legrövidebb + 2 lépésből, és legfeljebb 1 rossz gyors válasz. Egy rossz szerkesztés kizárja az 5-öst. */
+const NV_EXAM={t4:{items:[['a',2],['q',1,'melyik'],['q',2,'hova'],['q',2,'next'],['q',3,'szog'],['q',3,'szog']],extra:4,qmiss:1},
+               t5:{items:[['a',3],['a',2,'tri'],['q',1,'melyik'],['q',2,'hova'],['q',2,'next'],['q',3,'szog'],['q',3,'szog'],['q',3,'szog']],extra:2,qmiss:1}};
+function nvExamStart(b){const def=NV_EXAM[b.key];
+  const seen=new Set();b.exam=true;b.items=def.items.map(([k,l,w])=>{let t;for(let i=0;i<20;i++){t=k==='a'?GEO.genAsztal(l,w||'mix'):GEO.genQuick(l,w);
+      const key=k==='a'?t.sub+(t.g.tri?t.g.tri.k:''):t.quick.plain.slice(0,14);if(!seen.has(key)){seen.add(key);break}}t.examLvl=l;return t});b.cur=0;   /* ne legyen két egyforma típusú feladat */ b.task=b.items[0];b.started=Date.now()}
+function nvExamMark(){const b=S.battle;if(!b||!b.exam)return;const el=$('examNav');if(el)el.innerHTML=nvExamNav()}
+const nvAnswered=t=>t.kind==='asztal'?t.g.objs.some(o=>o.t==='l'):t.input!=null&&String(t.input).trim()!=='';
+function nvExamNav(){const b=S.battle;return b.items.map((t,i)=>`<button type="button" class="tchip ${i===b.cur?'on':''}" data-exam="go:${i}">${i+1}${t.kind==='asztal'?' 📐':''}${nvAnswered(t)?' ✔':''}</button>`).join('')}
+function nvExamHTML(b){const th=T(),n=b.items.length,left=b.items.filter(t=>!nvAnswered(t)).length;
+  return `<div class="lvl story-l">Próba (${TOPICS.nv}): ${b.name} <span class="grade">${b.grade===5?'5 (jeles)':'4 (jó)'}</span></div>
+   <p class="introbox">${n} feladat. Menet közben nem jelzem, mi jó – nézd át, aztán add be a <b>Beadom</b> gombbal. ${b.grade===5?'Az 5-öshöz mindkét szerkesztésnek jónak kell lennie (legfeljebb 2 lépéssel a legrövidebb fölött), és legfeljebb 1 gyors feladat lehet rossz.':'A 4-eshez a szerkesztésnek jónak kell lennie, és legfeljebb 1 gyors feladat lehet rossz.'}</p>
+   <div class="topics" id="examNav">${nvExamNav()}</div>
+   <p style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="btn ghost" data-exam="prev" ${b.cur?'':'disabled'}>← Előző</button><button class="btn ghost" data-exam="next" ${b.cur<n-1?'':'disabled'}>Következő →</button>
+    <button class="btn" data-exam="submit">Beadom${left?` (${left} megoldatlan)`:''}</button> <button class="btn ghost" data-act="giveup">Feladom</button></p>`}
+function nvExamSubmit(){const b=S.battle;if(!b||!b.exam||b.over)return;const def=NV_EXAM[b.key];
+  let aOK=true,qMiss=0,xp=0;b.entries=b.entries||[];b.errs={};
+  b.items.forEach((t,i)=>{let r,ans;
+    if(t.kind==='asztal'){const ev=GEO.evaluate(t),lim=t.g.min+def.extra;const ok=ev.ok&&ev.steps<=lim;if(!ok)aOK=false;
+      r=ok?{status:'correct'}:{status:'wrong',err:ev.ok?'Túl sok lépés':(ev.err||'Hibás szerkesztés')};ans=`${ev.steps} lépés${ev.ok?'':' – nincs jó egyenes'}`;
+      if(ev.ok)t.okLine=ev.line;t.g.showSol=ev.ok?null:GEO.solutionLine(t.g,GEO.rebuildPts(t.g))}
+    else{r=GEO.judgeQuick(t,t.input==null?'':t.input);if(r.status==='invalid')r={status:'wrong',err:'Nincs válasz'};if(r.status!=='correct')qMiss++;ans=String(t.input==null?'':t.input)}
+    t.done=true;t.examRes=r;t.logText=(t.kind==='asztal'?t.g.plain:t.quick.plain);
+    const lv=t.kind==='asztal'?3:t.level;   // a tanári napló sebzés-ellenőrzéséhez
+    const ev={level:lv,task:t.logText,answer:ans,status:r.status,err:r.status==='correct'?'':(r.err||'')};
+    if(r.status==='correct')xp+=XPB[t.level];else{const k=r.err||'Hiba';b.errs[k]=(b.errs[k]||0)+1}
+    logEvent({...t,level:lv},r,ans,'')});
+  const win=aOK&&qMiss<=def.qmiss;b.nAns=b.items.length;b.nOk=b.items.filter(t=>t.examRes.status==='correct').length;b.examWin=win;b.examA=aOK;b.examQ=qMiss;
+  addXP(xp);b.php=win?b.pmax:0;b.ehp=win?0:b.emax;b.task=null;b.cur=0;b.review=true;endBattle(win);render();window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-exam]');if(!el)return;const b=S.battle;if(!b||!b.exam)return;const a=el.dataset.exam;
+  if(a==='submit'){if(b.over)return;if(!el.dataset.sure){el.dataset.sure='1';el.textContent='Biztosan beadod? Kattints újra';return}nvExamSubmit();return}
+  if(a==='prev')b.cur=Math.max(0,b.cur-1);else if(a==='next')b.cur=Math.min(b.items.length-1,b.cur+1);else if(a.startsWith('go:'))b.cur=+a.slice(3);
+  b.task=b.items[b.cur];render()});
+function nvExamReviewHTML(b){return `<div class="lvl story-l" style="margin-top:14px">A feladatok javítva</div>${b.items.map((t,i)=>{const r=t.examRes||{};
+  return `<div class="shopitem" style="display:block"><b>${i+1}. ${r.status==='correct'?'✅':'❌'} ${esc(t.logText||'')}</b>${t.kind==='gyors'?`<div class="tiny">Válaszod: ${esc(String(t.input==null||t.input===''?'(nincs)':t.input))} · ${esc(t.quick.sol)}</div>`:`<div class="tiny">${r.status==='correct'?'Jó szerkesztés.':esc(r.err||'')}${r.err==='Túl sok lépés'?' (a vonal jó, de túl sok lépésből)':''}</div>`}</div>`}).join('')}`}
+
 /* ================= LOGIKA ================= */
 function onCheck(e){
   e.preventDefault();const t=cur();if(!t||t.done)return;
@@ -1882,12 +2016,12 @@ function onCheck(e){
   if(S.mode==='practice')$('nextBtn').focus();
 }
 function practiceResult(t,r,entry){
-  const th=T();entry.where=t.topic==='zk'?`${t.kind==='fel'?'Bontás':'Kiemelés'} ${t.level}`:`Gyak. ${t.level}`;
+  const th=T();entry.where=t.topic==='nv'?`Szerk. ${t.level}`:t.topic==='zk'?`${t.kind==='fel'?'Bontás':'Kiemelés'} ${t.level}`:`Gyak. ${t.level}`;
   if(r.status==='correct'){
     const f=decay(t.level)*HINT_F[t.hint]*(t.half?.5:1);
     const g=Math.round(BASE[t.level]*f*goldMul()),x=Math.round(XPB[t.level]*f*xpMul(t.level));
     S.gold+=g;S.miss=0;entry.gain=`+${g}`;const healed=healHP(HEAL_OK*(S.cls==='gyogyito'?2:1));
-    t.fb={cls:'ok',html:`<b class="big">${pick(th.ok)}</b> +${g} ${th.cur}, +${x} XP${t.hint?` (${t.hint===1?'fél':'negyed'} jutalom a segítség miatt)`:''}${t.half?' (fél jutalom: elsőre félúton akadtál)':''}${t.rest?` · 💪 dupla XP – pihent bónusz${S.rest?` (még ${S.rest})`:' (ez volt az utolsó)'}`:''}${r.note?`<br><span class="tiny">💡 ${r.note}</span>`:''}${healed?` · <b>+${healed} HP</b>${S.hp>=hpMax()?' (teljesen felgyógyultál)':''}`:''}${petFeed()}`};
+    t.fb={cls:'ok',html:`<b class="big">${pick(t.topic==='nv'?NV_OK:th.ok)}</b> +${g} ${th.cur}, +${x} XP${t.hint?` (${t.hint===1?'fél':'negyed'} jutalom a segítség miatt)`:''}${t.half?' (fél jutalom: elsőre félúton akadtál)':''}${t.rest?` · 💪 dupla XP – pihent bónusz${S.rest?` (még ${S.rest})`:' (ez volt az utolsó)'}`:''}${r.note?`<br><span class="tiny">💡 ${r.note}</span>`:''}${healed?` · <b>+${healed} HP</b>${S.hp>=hpMax()?' (teljesen felgyógyultál)':''}`:''}${petFeed()}`};
     if(!t.hint&&!t.half)S.streak++;
     if(S.streak>=upNeed()){S.streak=0;
       if(S.level<3){S.level++;if(S.level>S.max){S.max=S.level;banner(th.up(th.tiers[S.level-1]))}else banner(th.back(th.tiers[S.level-1]))}
@@ -1919,7 +2053,7 @@ function battleResult(t,r,entry){
     if(!isTrial){const ph=petFx('heal');if(ph&&b.php<b.pmax){const h=Math.min(ph,b.pmax-b.php);b.php+=h;petH=h;healMsg+=`<br>🔥 ${esc(petActive().name)} gyógyít: +${h} életerő.`}
       const gh=Math.max(0,Math.min(gearFx('heal'),BONUS_CAP.heal-petFx('heal')));if(gh&&b.php<b.pmax){const h=Math.min(gh,b.pmax-b.php);b.php+=h;healMsg+=`<br>🌿 A felszerelésed gyógyít: +${h} életerő.`}}
     if(!isTrial)petReact('ok',{crit,petH,streak:b.cstreak});
-    t.fb={cls:'ok',html:`${crit?'<b class="big crit">⚡ KRITIKUS TALÁLAT – dupla sebzés!</b><br>':''}<b class="big">${pick(th.ok)}</b> ${th.attacks[t.level-1]}: −${dmg} életerő az ellenfélnek · +${x} XP${b.kind==='arena'&&t.level===1&&b.ehp<=armorLine(b)?`<br><b>${th.armor}</b>`:''}${healMsg}${r.note?`<br><span class="tiny">💡 ${r.note}</span>`:''}`};
+    t.fb={cls:'ok',html:`${crit?'<b class="big crit">⚡ KRITIKUS TALÁLAT – dupla sebzés!</b><br>':''}<b class="big">${pick(t.topic==='nv'?NV_OK:th.ok)}</b> ${th.attacks[t.level-1]}: −${dmg} életerő az ellenfélnek · +${x} XP${b.kind==='arena'&&t.level===1&&b.ehp<=armorLine(b)?`<br><b>${th.armor}</b>`:''}${healMsg}${r.note?`<br><span class="tiny">💡 ${r.note}</span>`:''}`};
   }else if(r.status==='partial'){
     const dmg=Math.round((isTrial?ATK[t.level]:ATK[t.level]*(1+arenaBonus())*(S.cls==='magus'&&t.level===3?1.3:1))/2);
     b.cstreak=0;const hit=Math.round(b.hit/2);b.ehp-=dmg;b.php-=hit;if(!isTrial)petReact('part');S.anim={who:'e',txt:`−${dmg}`};entry.gain=`−${dmg} / −${hit}`;
@@ -1946,7 +2080,7 @@ function gateCardHTML(){
 }
 function victorySummary(b){
   const th=T(),isTrial=b.kind==='trial';
-  const stat=`${b.nAns||0} válaszból ${b.nOk||0} jó${b.nPart?`, ${b.nPart} részben jó`:''} · megmaradt életerőd: ${Math.max(0,b.php)} / ${b.pmax}`;
+  const stat=b.exam?`${b.nAns||0} feladatból ${b.nOk||0} jó`:`${b.nAns||0} válaszból ${b.nOk||0} jó${b.nPart?`, ${b.nPart} részben jó`:''} · megmaradt életerőd: ${Math.max(0,b.php)} / ${b.pmax}`;
   const main=isTrial
     ?(b.trialId?`Megszerezted a(z) <b>${b.grade===5?'5-öst (jeles)':'4-est (jó)'}</b>!${b.prev===4&&b.grade===5?' Ez a korábbi 4-esed helyére kerül.':''} A tanárod már látja.`
                :`Élesben ezért <b>${b.grade===5?'5-ös (jeles)':'4-es (jó)'}</b> járna – vendég módban ez csak próba, jegyet nem ad.`)
@@ -1960,6 +2094,8 @@ function defeatSummary(b){
   const errs=Object.entries(b.errs||{}).sort((a,c)=>c[1]-a[1]);
   const tiers=Object.entries(b.errTiers||{}).sort((a,c)=>c[1]-a[1]);
   const rec=tiers.length?Math.max(1,+tiers[0][0]-(+tiers[0][0]===1?0:0)):S.level;
+  if(b.exam&&b.examA===undefined)return `<div class="fb show info" style="margin-top:12px"><b class="big">Feladtad a próbát.</b><br>A próbát ${triesWhen(b.key)} még ${triesLeft(b.topic,b.key)}× megpróbálhatod.</div>`;
+  if(b.exam)return `<div class="fb show info" style="margin-top:12px"><b class="big">Ez most nem sikerült.</b><br>${b.nAns||0} feladatból ${b.nOk||0} jó. ${b.examA?'A szerkesztés'+(b.grade===5?'ek':'')+' rendben voltak, de':`${b.grade===5?'Az egyik szerkesztés':'A szerkesztés'} nem sikerült${b.grade===5?' (vagy túl sok lépésből)':''}, és ez kizárja a jegyet.`} ${b.examQ>NV_EXAM[b.key].qmiss?`A gyors feladatokból ${b.examQ} lett rossz (legfeljebb ${NV_EXAM[b.key].qmiss} lehet).`:''}<br>A próbát ${triesWhen(b.key)} még ${triesLeft(b.topic,b.key)}× megpróbálhatod. Lent látod, mi volt a hiba.</div>`;
   return `<div class="fb show info" style="margin-top:12px"><b class="big">Mi ment rosszul?</b><br>
     ${errs.length?errs.map(([k,n])=>`${k}: <b>${n}×</b>`).join(' · '):'Ebben a harcban nem volt rossz válaszod – csak kifogytál az életerőből.'}<br>
     ${b.kind==='gate'?(b.mercy?`Legközelebb ${b.name} gyengébb lesz (−10% életerő). `:'')+`Az XP-d megvan, nem veszett el semmi. `:''}${b.kind!=='trial'?`Javaslat: gyakorolj a <b>${rec}. fokozaton</b>. Minden jó válasz +${HEAL_OK} HP – kb. ${Math.ceil(hpMax()/HEAL_OK)} jó válasz, és újra harcképes vagy.
@@ -1995,7 +2131,8 @@ function startBattle(kind,i,trialId){
     if(ACC&&!trialId){startTrialOnline(i,tp,e.key);return}
     if(gradeBest(tp)>=e.grade)return;
     S.tries[tKey(tp,e.key)]--;
-    S.petAnim=null;S.battle={kind,idx:3+i,topic:tp,trialId:trialId||null,entries:[],key:e.key,grade:e.grade,req:e.req,prev:gradeBest(tp),name:th.trials[i].n,col:th.trials[i].c,emax:e.hp,ehp:e.hp,hit:e.hit,pmax:TRIAL_HP,php:TRIAL_HP,task:null,over:false};}
+    S.petAnim=null;S.battle={kind,idx:3+i,topic:tp,trialId:trialId||null,entries:[],key:e.key,grade:e.grade,req:e.req,prev:gradeBest(tp),name:th.trials[i].n,col:th.trials[i].c,emax:e.hp,ehp:e.hp,hit:e.hit,pmax:TRIAL_HP,php:TRIAL_HP,task:null,over:false};
+    if(tp==='nv')nvExamStart(S.battle);}   // v1.11: a Tervezők szigetén feladatsor + Beadom
   if(kind!=='trial')petReact('start');
   $('banner').className='banner';render();
 }
@@ -2005,7 +2142,7 @@ function attack(l){
   const hp=b.kind!=='trial'?huntPick(l):null;
   const fo=!hp&&b.kind==='arena'&&b.focus?FOCUS[b.focus]:null;   // v1.10: Célzott edzés (Ádám ötlete)
   const fg=!hp&&!fo&&b.kind==='arena'?forgeTask(l):null;
-  b.task=b.kind==='trial'?gen(l,b.topic||'betus','mix'):hp?gen(l,hp.tp,hp.dir):fo?gen(l,fo.tp,fo.dir):fg?fg:gen(l,pick(islandTopics()),'mix');if(hp)b.task.hunt=hp.m.c;if(fo)b.task.focus=true;render();focusAns();
+  const tps=islandTopics();b.task=b.kind==='trial'?genB(l,b.topic||'betus','mix'):hp?genB(l,hp.tp,hp.dir):fo?genB(l,fo.tp,fo.dir):fg&&tps.includes('betus')?fg:genB(l,pick(tps),'mix');if(hp)b.task.hunt=hp.m.c;if(fo)b.task.focus=true;render();focusAns();
 }
 const HINT_F=[1,.5,.25];
 function onHint(){
@@ -3478,9 +3615,8 @@ document.addEventListener('keydown',e=>{
 
 /* ================= SZIGETEK: tankönyvi fejezet = sziget, lecke = helyszín, összefoglalás = sziget-boss ================= */
 // status: 'open' (játszható), 'soon' (hamarosan – a tanár nyitja), 'past' (korábban tanult, nincs a térképen)
-const ISLANDS=[
- {id:1,ch:'I.',title:'Gondolkodjunk!',name:'Rejtvények szigete',lessons:['Számold össze!','Rendezd sorba!','Hány eset van?','Gráfok','Igazold! Cáfold!','Matematikai játékok'],boss:'Összefoglalás'},
- {id:2,ch:'II.',title:'Racionális számok, betűs kifejezések',name:'Alkimisták szigete',img:'fantasy_sziget2',boss:'Összefoglalás',
+const ISLANDS=[   // v1.10.1: a játék sorrendjében (Laci, dec. 7. és 15.); az id a tankönyvi fejezet száma marad
+ {id:2,key:'alkimistak',ch:'II.',title:'Racionális számok, betűs kifejezések',name:'Alkimisták szigete',img:'fantasy_sziget2',boss:'Összefoglalás',
   lessons:[
    {n:1,t:'Az egész számok tulajdonságai',st:'past'},
    {n:2,t:'Törtek, tizedes törtek',st:'past'},
@@ -3491,57 +3627,94 @@ const ISLANDS=[
    {n:3,t:'Kiemelés',st:'open',spot:'crystal',play:'zk',dir:'ki'},
    {n:4,t:'Kikötő – A Kereskedők hajója',st:'story',spot:'port'},   // v1.10: a szöveges feladatok az 5. szigetre (Kereskedők szigete) kerültek; itt képregény + A Kapitány próbája
   ]},
- {id:3,ch:'III.',title:'Geometriai transzformációk',name:'Tükörszigetek',lessons:['Geometriai fogalmak','Háromszögek nevezetes vonalai','Háromszögek és négyszögek','Geometriai transzformációk','Középpontos tükrözés','A középpontos tükrözés alkalmazása','Szögpárok','Középpontos és tengelyes szimmetria','Paralelogramma és deltoid','Középpontosan szimmetrikus alakzatok','Szabályos sokszögek','A kör','Szerkesztések'],boss:'Összefoglalás'},
- {id:4,ch:'IV.',title:'Hatványozás, oszthatóság',name:'Kristályhegy',lessons:['Nagy számok és a hatványalak','Hatványok alkalmazása','Mit tanultunk az oszthatóságról?','Egy kis logika','A prímszámok, prímtényezős felbontás','Oszthatósági szabályok','Osztók, többszörösök','Legnagyobb közös osztó','Legkisebb közös többszörös','Matematikai játékok'],boss:'Összefoglalás'},
- {id:5,ch:'V.',title:'Százalékszámítás, egyenletek',name:'Kereskedők szigete',lessons:['Az arányosságról még egyszer','Mit tanultunk a százalékszámításról?','A 100% kiszámítása','Hány százalék?','A százalékszámítás gyakorlása','Összetett százalékszámítási feladatok','Szöveges feladatok','Próbálgatás és lebontogatás','A mérlegelv','Egyenletek megoldása mérlegelvvel','Szöveges feladatok megoldása egyenlettel'],boss:'Összefoglalás'},
- {id:6,ch:'VI.',title:'Geometria',name:'Építők szigete',lessons:['Egybevágó háromszögek, szerkesztések','A háromszög oldalai és szögei','Sokszögek szögei és átlói','A terület és a térfogat mértékegységei','A paralelogramma területe','A háromszög területe','A trapéz területe','A deltoid területe','A hasáb felszíne és térfogata','Testek térben és síkban','Szabadulószoba'],boss:'Összefoglalás'},
- {id:7,ch:'VII.',title:'Hozzárendelések, statisztika',name:'Jóslatok szigete',lessons:['Két halmaz közötti hozzárendelések','A hozzárendelések megadási módjai','Olvassunk a grafikonról!','Átlag, módusz, medián','Gyakoriság, relatív gyakoriság','Valószínűség','Tippelj, kísérletezz, ellenőrizz!'],boss:'Összefoglalás'},
+ {id:3,key:'tervezok',ch:'III.',title:'Geometriai transzformációk',name:'Tervezők szigete',boss:'Próba',   // v1.11: a 2. sziget a játékban (Geometria I.)
+  lessons:[
+   {n:1,t:'Geometriai fogalmak',st:'lib',spot:'alap'},                                   // csak elmélet: a Könyvtárban, pecsétekért
+   {n:2,t:'A háromszög nevezetes vonalai',st:'soon',spot:'torony',play:'nv'},             // Körzőtorony – Szerkesztőasztal
+   {n:3,t:'Háromszögek és négyszögek',st:'soon',spot:'kert'},
+   {n:4,t:'Középpontos tükrözés',st:'soon',spot:'hid'},
+   {n:5,t:'Középpontos és tengelyes szimmetria',st:'soon',spot:'szoros'},
+   {n:6,t:'Sokszögek és a kör',st:'soon',spot:'rozsa'},
+   {n:7,t:'Szerkesztések',st:'soon',spot:'muhely'}]},
+ {id:4,key:'oriasok',ch:'IV.',title:'Hatványozás, oszthatóság',name:'Óriások szigete',lessons:['Nagy számok és a hatványalak','Hatványok alkalmazása','Mit tanultunk az oszthatóságról?','Egy kis logika','A prímszámok, prímtényezős felbontás','Oszthatósági szabályok','Osztók, többszörösök','Legnagyobb közös osztó','Legkisebb közös többszörös','Matematikai játékok'],boss:'Összefoglalás'},
+ {id:6,key:'epitomesterek',ch:'VI.',title:'Geometria',name:'Építőmesterek szigete',lessons:['Egybevágó háromszögek, szerkesztések','A háromszög oldalai és szögei','Sokszögek szögei és átlói','A terület és a térfogat mértékegységei','A paralelogramma területe','A háromszög területe','A trapéz területe','A deltoid területe','A hasáb felszíne és térfogata','Testek térben és síkban','Szabadulószoba'],boss:'Összefoglalás'},
+ {id:5,key:'kereskedok',ch:'V.',title:'Százalékszámítás, egyenletek',name:'Kereskedők szigete',lessons:['Az arányosságról még egyszer','Mit tanultunk a százalékszámításról?','A 100% kiszámítása','Hány százalék?','A százalékszámítás gyakorlása','Összetett százalékszámítási feladatok','Szöveges feladatok','Próbálgatás és lebontogatás','A mérlegelv','Egyenletek megoldása mérlegelvvel','Szöveges feladatok megoldása egyenlettel'],boss:'Összefoglalás'},
+ {id:1,key:'rejtvenyek',ch:'I.',title:'Gondolkodjunk!',name:'Rejtvények szigete',lessons:['Számold össze!','Rendezd sorba!','Hány eset van?','Gráfok','Igazold! Cáfold!','Matematikai játékok'],boss:'Összefoglalás'},
+ {id:7,key:'josiatok',ch:'VII.',title:'Hozzárendelések, statisztika',name:'Jóslatok szigete',lessons:['Két halmaz közötti hozzárendelések','A hozzárendelések megadási módjai','Olvassunk a grafikonról!','Átlag, módusz, medián','Gyakoriság, relatív gyakoriság','Valószínűség','Tippelj, kísérletezz, ellenőrizz!'],boss:'Összefoglalás'},
 ];
-const CUR_ISLAND=2;
+let CUR_ISLAND=2;
+/* v1.10.1: SZIGETVÁLTÁS – a tanár nyitja meg a szigeteket (config.islands: {3:'open'}); a II. sziget mindig nyitva.
+   Szigetváltáskor hajóút (hajout.js): az első érkezés egy új szigetre nyitány, a többi visszatérés (mindig lemegy, kihagyható). */
+let ISL_CFG={};
+const islById=id=>ISLANDS.find(i=>i.id===id);
+const islOpen=id=>id===2||ISL_CFG[id]==='open';
+const islSeen=id=>id===2||(S.islSeen||[]).includes(id);
+function islFix(){if(!islOpen(CUR_ISLAND))CUR_ISLAND=2;S.island=CUR_ISLAND}
+function islTrip(id,cb){
+  const from=islById(CUR_ISLAND),to=islById(id);if(!to||!islOpen(id)||id===CUR_ISLAND)return;
+  const mode=islSeen(id)?'visszateres':'nyitany';
+  if(!(S.islSeen||[]).includes(id))S.islSeen=[...(S.islSeen||[]),id];
+  const arrive=()=>{CUR_ISLAND=id;S.island=id;S.iLast=null;save();if(S.mode==='map')render();cb&&cb()};
+  if(S.theme!=='fantasy'||typeof Hajout==='undefined'){arrive();return}
+  const g=S.gender||'f';let hero=S.cls&&HERO_IMG[`${S.cls}_${S.theme}_${g}`];if(hero&&santaOn())hero=`Karakterek/sapka-${S.cls}-${g}.webp`;
+  Hajout.play({from:from.key,to:to.key,mode,open:ISLANDS.filter(i=>islOpen(i.id)).map(i=>i.key),heroSrc:hero||null,kicker:to.ch,title:to.name,sub:to.title,onDone:arrive})
+    .catch(()=>arrive());
+}
+function islAutoTrip(){   // új, még nem látott sziget: a térképre lépve magától lemegy a nyitány
+  if(S.mode!=='map'||document.querySelector('.hajout'))return;
+  const n=ISLANDS.find(i=>i.id!==2&&islOpen(i.id)&&!islSeen(i.id));if(n)setTimeout(()=>{if(S.mode==='map'&&!document.querySelector('.hajout'))islTrip(n.id)},400);
+}
+const SPOT_NAMES={3:{alap:'Alapkövek tere',torony:'Körzőtorony',kert:'Formák kertje',hid:'Fordított híd',szoros:'Tükörszoros',rozsa:'Rózsaablak',muhely:'Mesterműhely'}};
 /* a II. sziget képe: helyszínek és az utak gráfja (képpontok a 2576×1438-as alapon) */
 const IW=2576,IH=1438,IP=(x,y)=>[x/IW*100,y/IH*100];
-const ISPOT={
- home:{p:IP(600,1065),lbl:IP(470,905),ic:'🏠'},
- lab:{p:IP(700,800),lbl:IP(975,640)},
- town:{p:IP(1180,655),lbl:IP(1230,260)},
- port:{p:IP(1450,915),lbl:IP(1640,1170)},
- forest:{p:IP(1700,650),lbl:IP(2080,520)},
- crystal:{p:IP(1830,470),lbl:IP(1700,110)},
- castle:{p:IP(2170,375),lbl:IP(2260,60)},
-};
-const IROAD={j1:IP(860,1060),j2:IP(890,690),j3:IP(1500,700)};
-const IEDGES=[['home','j1'],['j1','lab'],['lab','j2'],['j2','town'],['town','j3'],['j3','port'],['j3','forest'],['forest','crystal'],['crystal','castle']];
-const iPt=k=>ISPOT[k]?ISPOT[k].p:IROAD[k];
+const IMAPS={
+ 2:{spots:{
+   home:{p:IP(600,1065),lbl:IP(470,905),ic:'🏠'},
+   lab:{p:IP(700,800),lbl:IP(975,640)},
+   town:{p:IP(1180,655),lbl:IP(1230,260)},
+   port:{p:IP(1450,915),lbl:IP(1640,1170)},
+   forest:{p:IP(1700,650),lbl:IP(2080,520)},
+   crystal:{p:IP(1830,470),lbl:IP(1700,110)},
+   castle:{p:IP(2170,375),lbl:IP(2260,60)}},
+  road:{j1:IP(860,1060),j2:IP(890,690),j3:IP(1500,700)},
+  edges:[['home','j1'],['j1','lab'],['lab','j2'],['j2','town'],['town','j3'],['j3','port'],['j3','forest'],['forest','crystal'],['crystal','castle']],
+  img:()=>typeof BG_IMG!=='undefined'?BG_IMG.fantasy_sziget2:null,home:'Alkimisták völgye',start:'town'},
+ 3:{get spots(){return GEO.island3().spots},get road(){return GEO.island3().road},get edges(){return GEO.island3().edges},img:()=>GEO.island3().img,home:'Vissza a faluba',start:'torony'}};
+const IM=()=>IMAPS[CUR_ISLAND]||IMAPS[2];
+const iPt=k=>IM().spots[k]?IM().spots[k].p:IM().road[k];
 function iPath(a,b){ // szélességi keresés az úthálózaton
-  const adj={};IEDGES.forEach(([x,y])=>{(adj[x]=adj[x]||[]).push(y);(adj[y]=adj[y]||[]).push(x)});
+  const adj={};IM().edges.forEach(([x,y])=>{(adj[x]=adj[x]||[]).push(y);(adj[y]=adj[y]||[]).push(x)});
   const prev={[a]:null},q=[a];while(q.length){const c=q.shift();if(c===b)break;(adj[c]||[]).forEach(n=>{if(!(n in prev)){prev[n]=c;q.push(n)}})}
   const out=[];let c=b;while(c!=null&&c!==a){out.unshift(c);c=prev[c]}return out.map(iPt);
 }
-const islandOK=()=>S.theme==='fantasy'&&typeof BG_IMG!=='undefined'&&!!BG_IMG.fantasy_sziget2;
+const islandOK=()=>S.theme==='fantasy'&&!!IM().img();
 let iPos=null,iBusy=false;
-function iLessonAt(spot){const isl=ISLANDS.find(i=>i.id===CUR_ISLAND);return isl.lessons.find(l=>l.spot===spot)}
+function iLessonAt(spot,id=CUR_ISLAND){const isl=ISLANDS.find(i=>i.id===id);return Array.isArray(isl.lessons)?isl.lessons.find(l=>typeof l==='object'&&l.spot===spot):null}
 function islandHTML(){
-  const isl=ISLANDS.find(i=>i.id===CUR_ISLAND);
-  const chips=ISLANDS.map(i=>`<button class="ichip ${i.id===CUR_ISLAND?'on':''} ${i.id===CUR_ISLAND?'':'lk'}" data-isl="${i.id}" title="${i.ch} ${i.title}"><b>${i.ch}</b> ${i.name}${i.id===CUR_ISLAND?'':' 🔒'}</button>`).join('');
-  const spots=Object.entries(ISPOT).map(([k,s])=>{
-    let title,sub,st,cls='';
-    if(k==='home'){title='Alkimisták völgye';sub='a falu: bolt, aréna, varázslócéh, könyvtár';st='home'}
-    else if(k==='castle'){title=`👑 ${isl.boss}`;sub='a sziget Főgonosza · jegyes próba';st='boss'}
-    else{const l=iLessonAt(k);if(!l)return '';if(l.st==='story'){title='⚓ Kikötő';sub=typeof CAP!=='undefined'&&CAP&&CAP.open&&!(CAP.me&&CAP.me.finished_at)?'A Kapitány próbája nyitva!':'A Kereskedők hajója · történet';st=(typeof CAP!=='undefined'&&CAP&&CAP.open&&!(CAP.me&&CAP.me.finished_at))||!localStorage.getItem('mk-kikoto-seen')?'open':'story'}else{title=`${l.n}. ${l.t}`;sub=l.st==='open'?'▶ nyitva':'🔒 hamarosan';st=l.st}}
+  const isl=ISLANDS.find(i=>i.id===CUR_ISLAND),M=IM(),names=SPOT_NAMES[CUR_ISLAND]||{};
+  const chips=ISLANDS.map(i=>{const op=islOpen(i.id),on=i.id===CUR_ISLAND,nw=op&&!islSeen(i.id);return `<button class="ichip ${on?'on':''} ${op?'':'lk'} ${nw?'inew':''}" data-isl="${i.id}" title="${i.ch} ${i.title}"><b>${i.ch}</b> ${i.name}${op?(nw?' ✨':''):' 🔒'}</button>`}).join('');
+  const spots=Object.entries(M.spots).map(([k,s])=>{
+    let title,sub,st;
+    if(k==='home'){title=M.home;sub='a falu: bolt, aréna, varázslócéh, könyvtár';st='home'}
+    else if(k==='castle'){title=CUR_ISLAND===2?`👑 ${isl.boss}`:'👑 Próbaterem';sub=CUR_ISLAND===2?'a sziget Főgonosza · jegyes próba':'jegyes próba · Beadom gombbal';st=trialTopicsFor(CUR_ISLAND).length?'boss':'soon'}
+    else{const l=iLessonAt(k);if(!l)return '';
+      if(l.st==='story'){title='⚓ Kikötő';sub=typeof CAP!=='undefined'&&CAP&&CAP.open&&!(CAP.me&&CAP.me.finished_at)?'A Kapitány próbája nyitva!':'A Kereskedők hajója · történet';st=(typeof CAP!=='undefined'&&CAP&&CAP.open&&!(CAP.me&&CAP.me.finished_at))||!localStorage.getItem('mk-kikoto-seen')?'open':'story'}
+      else if(l.st==='lib'){title=`📚 ${names[k]||l.t}`;sub=`${l.n}. ${l.t} · a Könyvtárban, pecsétekért`;st='story'}
+      else{title=names[k]?`${names[k]}`:`${l.n}. ${l.t}`;sub=(names[k]?`${l.n}. ${l.t} · `:'')+(l.st==='open'?'▶ nyitva':'🔒 hamarosan');st=l.st}}
     return `<button class="ispot st-${st}" data-ispot="${k}" style="left:${s.p[0]}%;top:${s.p[1]}%" aria-label="${title}"></button>
      ${st==='soon'?`<div class="ifog" style="left:${s.p[0]}%;top:${s.p[1]}%"></div>`:''}
      <div class="ilbl st-${st}" style="left:${s.lbl[0]}%;top:${s.lbl[1]}%"><b>${title}</b><small>${sub}</small></div>`}).join('');
-  return `<div class="ihead"><div><div class="ititle">${isl.ch} ${isl.name}</div><div class="isub">${isl.title} · kattints egy nyitott helyszínre, és a hősöd odasétál</div></div></div>
+  return `<div class="ihead"><div><div class="ititle">${isl.ch} ${isl.name}</div><div class="isub">${isl.title} · kattints egy nyitott helyszínre, és a hősöd odasétál${CUR_ISLAND===3?' · <i>ideiglenes térkép</i>':''}</div></div></div>
    <div class="ichips">${chips}</div>
-   <div class="fwrap" id="iwrap"><div class="falu isle" id="isle"><img class="fmap" src="${BG_IMG.fantasy_sziget2}" alt="${isl.name}" draggable="false">
+   <div class="fwrap" id="iwrap"><div class="falu isle" id="isle"><img class="fmap" src="${M.img()}" alt="${isl.name}" draggable="false">
     ${spots}
     <div class="fwalker iwalker" id="ihero" title="A hősöd"><div class="finner" id="iheroIn">${avatarSVG(S.theme,{...EQ(),cls:S.cls})}</div></div>
    </div></div>`;
 }
 function iPlace(p){const h=$('ihero');if(!h)return;h.style.left=p[0]+'%';h.style.top=p[1]+'%';h.style.zIndex=Math.round(p[1]*10)}
 function islandAfter(){
-  if(S.mode!=='map')return;iBusy=false;
-  const k=ISPOT[S.iLast]?S.iLast:'town';iPos=[...ISPOT[k].p];iPlace(iPos);
+  if(S.mode!=='map')return;iBusy=false;islAutoTrip();
+  const M=IM(),k=M.spots[S.iLast]?S.iLast:M.start;iPos=[...M.spots[k].p];iPlace(iPos);
   const w=$('iwrap');if(w&&w.scrollWidth>w.clientWidth){const t=iPos[0]/100*w.scrollWidth-w.clientWidth/2;w.scrollLeft=Math.max(0,t)}
 }
 function iToast(t){const f=$('isle');if(!f)return;const e=document.createElement('div');e.className='ftoast';e.textContent=t;f.appendChild(e);setTimeout(()=>e.remove(),1800)}
@@ -3561,26 +3734,34 @@ function iWalk(pts,done){
 function iEnter(k){
   S.iLast=k;S.battle=null;$('banner').className='banner';
   if(k==='home'){S.mode='falu';S.fLast=null;render();window.scrollTo({top:0,behavior:'smooth'});return}
-  if(k==='castle'){S.mode='trial';render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(k==='castle'){const tts=trialTopicsFor(CUR_ISLAND);if(tts.length&&!tts.includes(S.trialTopic))S.trialTopic=tts[0];S.mode='trial';render();window.scrollTo({top:0,behavior:'smooth'});return}
   const l=iLessonAt(k);
   if(l&&l.st==='story'&&typeof comicOpen==='function'){comicOpen(0);return}
+  if(l&&l.st==='lib'){S.mode='lib';LIBV.view='shelf';render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(l&&l.play){setTopic(l.play,l.dir);S.mode='practice';render();focusAns();if(!S.cls&&typeof classChooser==='function')classChooser()}
 }
 function iGo(k){
   if(iBusy)return;
-  const l=iLessonAt(k);
-  if(l&&l.st!=='open'&&l.st!=='story'){iToast(`🔒 ${l.n}. ${l.t} – hamarosan, a tanárod nyitja meg`);return}
-  const from=ISPOT[S.iLast]?S.iLast:'town';
+  const l=iLessonAt(k),names=SPOT_NAMES[CUR_ISLAND]||{};
+  if(l&&l.st!=='open'&&l.st!=='story'&&l.st!=='lib'){iToast(`🔒 ${names[k]?names[k]+' – ':''}${l.n}. ${l.t} – hamarosan, a tanárod nyitja meg`);return}
+  if(k==='castle'&&!trialTopicsFor(CUR_ISLAND).length){iToast('🔒 A Próbaterem akkor nyílik, ha a tanár jegyes próbát nyit ezen a szigeten.');return}
+  const M=IM(),from=M.spots[S.iLast]?S.iLast:M.start;
   if(from===k){iEnter(k);return}
-  const name=k==='home'?'Alkimisták völgye':k==='castle'?'a vár':l.st==='story'?'a Kikötő':`${l.n}. lecke`;
+  const name=k==='home'?'a falu':k==='castle'?(CUR_ISLAND===2?'a vár':'a Próbaterem'):l.st==='story'?'a Kikötő':names[k]||`${l.n}. lecke`;
   iToast(`${name} felé…`);S.iLast=from;iWalk(iPath(from,k),()=>iEnter(k));
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-ispot],[data-isl],#ihero');if(!t)return;
   if(t.id==='ihero'){if(!iBusy&&typeof heroPanel==='function')heroPanel();return}
-  if(t.dataset.isl){const i=ISLANDS.find(x=>x.id===+t.dataset.isl);if(i.id!==CUR_ISLAND)iToast(`🔒 ${i.ch} ${i.name} (${i.title}) – később nyílik`);return}
+  if(t.dataset.isl){const i=ISLANDS.find(x=>x.id===+t.dataset.isl);if(i.id===CUR_ISLAND||iBusy)return;
+    if(islOpen(i.id)){islTrip(i.id);return}
+    if(CUR_ISLAND===2)iToast(`🔒 ${i.ch} ${i.name} (${i.title}) – később nyílik`);else if(typeof banner==='function')banner(`🔒 ${i.ch} ${i.name} – később nyílik`);return}
   iGo(t.dataset.ispot);
 });
+/* a jegyes altémák egy adott szigeten (a tanár nyitja: config.trial_topics) */
+function trialTopicsFor(id){const isl=ISLANDS.find(i=>i.id===id);const plays=id===2?['betus','zk']:Array.isArray(isl.lessons)?isl.lessons.filter(l=>typeof l==='object'&&l.play&&l.st==='open').map(l=>l.play):[];
+  const open=plays.filter(tp=>tp==='betus'||tp==='zk'?ISLANDS.find(i=>i.id===2).lessons.some(l=>typeof l==='object'&&l.play===tp&&l.st==='open'):true);
+  return TRIAL_TOPICS?open.filter(t=>TRIAL_TOPICS.includes(t)):open}
 
 
 /* ================= BELÉPÉS, SZINKRON, ESEMÉNYNAPLÓ ================= */
@@ -3596,6 +3777,7 @@ const libTitle=n=>(LIBCFG.titles&&LIBCFG.titles[n-1])||LIB_DEFAULT_TITLES[n]||`$
 const libCode=c=>c.n?c.n+'.':c.id;
 const libStrip=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
 function libIsland(){return libReady()?LIB_CONCEPTS.filter(c=>c.island===CUR_ISLAND):[]}
+const libIslName=(suf)=>{const n=(ISLANDS.find(i=>i.id===CUR_ISLAND)||{}).name||'';const w=n.replace(/szigete$/,suf);return (/^[AEIOUÁÉÍÓÖŐÚÜŰ]/.test(w)?'az ':'a ')+w};
 function libSeals(){return libIsland().filter(c=>libSt(c.id).seal).length}
 function libScene(){
   return `<div class="scene libscene"><svg class="scenesvg" viewBox="0 165 1600 600"><image href="Képek/konyvtar.webp" x="0" y="0" width="1600" height="893" preserveAspectRatio="xMidYMid slice"/>
@@ -3603,8 +3785,8 @@ function libScene(){
 }
 function libSay(){
   const open=libIsland().filter(c=>libIsOpen(c.id)),n=libSeals(),all=libIsland().length;
-  if(!open.length)return 'A polcok még üresek, de hamarosan megnyitom őket. A májusi szóbelire itt készülsz majd fel.';
-  if(n===all)return `Minden pecsétet megszereztél az Alkimisták szigetén. Szép munka! Most már jelentkezhetsz órán, hogy el is mondd a fogalmakat.`;
+  if(!open.length)return CUR_ISLAND===3?'A Tervezők szigetének polcai még üresek. Ide kerülnek a geometriai fogalmak (pont, egyenes, félegyenes, konvex, konkáv…): itt tanulod meg őket, és pecsétet kapsz értük. Hamarosan megnyitom őket!':'A polcok még üresek, de hamarosan megnyitom őket. A júniusi szóbelire itt készülsz majd fel.';
+  if(n===all)return `Minden pecsétet megszereztél ${libIslName('szigetén')}. Szép munka! Most már jelentkezhetsz órán, hogy el is mondd a fogalmakat.`;
   if(n)return `Már ${n} pecséted van. Válassz egy fogalmat, tanuld meg a lapját, és ha készen állsz, kikérdezlek!`;
   return 'Üdv a Könyvtárban! Válassz egy nyitott fogalmat. Előbb tanuld meg a lapját és a kártyáit, aztán gyere, kikérdezlek. Ha 6 kérdésből legalább 5-re jól válaszolsz, megkapod a pecsétemet.';
 }
@@ -3617,7 +3799,7 @@ function libShelfHTML(){
       <span class="lst">${!op?'🔒 hamarosan az órán':typeof STAMPS!=='undefined'&&STAMPS[c.id]?`🏛 órai pecsét is · ${new Date(STAMPS[c.id]).toLocaleDateString('hu-HU')}`:st.seal?`🏅 pecsét · ${esc(st.seal)}`:st.tries?`${st.tries}. próbálkozás után · legjobb ${st.best}/${LIB_Q_N}`:'nyitva'}</span></button>`};
   return `${libScene()}<div class="lvl story-l" style="margin-top:10px">Bölcsességek Könyvtára <span class="apchip">🏅 ${libSeals()} / ${isl.length}</span></div>
    <div class="libsay"><b>A Könyvtáros:</b> ${libSay()}</div>
-   <h4 class="libh">Az Alkimisták szigetének fogalmai</h4><div class="libgrid">${isl.map(tile).join('')}</div>
+   <h4 class="libh">${(s=>s[0].toUpperCase()+s.slice(1))(libIslName('szigetének'))} fogalmai</h4><div class="libgrid">${isl.map(tile).join('')}</div>
    <details class="libexam"><summary>A szóbeli vizsga 45 fogalma</summary>
     <p class="tiny">A vizsgán ebből hármat húzol. A 45. a JOKER: azt te választod. A fogalmak akkor nyílnak meg, amikor órán sorra kerülnek.</p>
     <div class="libnums">${others.map(n=>{const c=LIB_CONCEPTS.find(x=>x.n===n),op=c&&libIsOpen(c.id),st=c?libSt(c.id):{};
@@ -4004,7 +4186,7 @@ function logEvent(t,r,raw,raw2){
   const b=S.battle,mode=S.mode==='practice'?'practice':(b?b.kind:S.mode);
   const ev={ts:new Date().toISOString(),topic:t.topic||'betus',mode,level:t.level,kind:t.kind||'',status:r.status,
     err:r.status==='correct'?'':(r.err||''),hint:t.hint||0,half:!!t.half,
-    task:($('expr').textContent+($('subst').textContent?'; '+$('subst').textContent:'')).replace(/\s+/g,' ').trim(),
+    task:t.logText||($('expr').textContent+($('subst').textContent?'; '+$('subst').textContent:'')).replace(/\s+/g,' ').trim(),
     answer:isTwo(t)?raw+' → '+raw2:raw};
   if(b&&b.entries)b.entries.push({level:ev.level,task:ev.task,answer:ev.answer,status:ev.status,err:ev.err});
   if(mode==='practice'||mode==='arena'||mode==='gate'){   // v1.10: pihent bónusz – legalább 5 nap szünet után 20 jó válaszig dupla XP
@@ -4020,6 +4202,7 @@ function applyConfig(cfg){
   if(!cfg)return;
   LIBCFG={concepts:cfg.concepts||{},titles:Array.isArray(cfg.concept_titles)?cfg.concept_titles:[]};   // v1.6 Könyvtár
   TRIAL_TOPICS=Array.isArray(cfg.trial_topics)?cfg.trial_topics.slice():null;   // v1.7: jegyes altémák
+  ISL_CFG=cfg.islands&&typeof cfg.islands==='object'?cfg.islands:{};CUR_ISLAND=S.island||CUR_ISLAND;islFix();   // v1.10.1: szigetek
   if(cfg.lessons)ISLANDS.forEach(i=>Array.isArray(i.lessons)&&i.lessons.forEach(l=>{if(typeof l==='object'&&l.play&&cfg.lessons[l.play])l.st=cfg.lessons[l.play]}));
   if(Array.isArray(cfg.privs)&&cfg.privs.length){S.privs=cfg.privs.map(p=>({...p}));
     for(const d of PRIVILEGES)if(/^k\d+$/.test(d.id)&&!S.privs.some(p=>p.id===d.id))S.privs.push({...d})}   // v1.3: az új alapkiváltságok a mentett listához is
@@ -4154,6 +4337,7 @@ function start(){
   started=true;load();gearMigrate();
   if(ACC){try{applyConfig(JSON.parse(localStorage.getItem('mk-config-'+ACC.id)||'null'))}catch(e){}netLoad();
     NET.startAt=localAt;try{const b=localStorage.getItem(baseKey());NET.baseAt=b?+b:null}catch(e){}}
+  if(!ACC){ISL_CFG={3:'open'};ISLANDS.find(i=>i.id===3).lessons.forEach(l=>{if(l.play)l.st='open'})}   // v1.11: vendégként a Tervezők szigete is kipróbálható (hajóúttal)
   dayLoad();regenAP();applyDayBonus();regenHP();S.ptask=gen(S.level);render();focusAns();
   if(ACC){
     sync({pull:true,localAt}).then(()=>{regenHP();render();pollsFetch();forgeFetch()});setInterval(forgeFetch,600000);setInterval(pollsFetch,180000);
@@ -4205,10 +4389,21 @@ boot();
 </script>
 <script>
 /* ================= VERZIÓ, SÚGÓ, VISSZAJELZÉS (v1.0) ================= */
-const APP_VERSION='1.10';
+const APP_VERSION='1.11';
 /* Új kiadásnál: APP_VERSION + a sw.js VERSION-je + egy új bejegyzés a lista ELEJÉRE.
    by: a diák beceneve, ha az ő ötlete volt (a Súgóban és az Újdonságok ablakban megjelenik). */
 const CHANGELOG=[
+  {v:'1.11',date:'2027. január',title:'Megnyílt a Tervezők szigete',items:[
+    {t:'📐 Új sziget a térképen: a Tervezők szigete (geometria). Itt semmi sem készül szemmértékre – csak körzővel és vonalzóval. A sziget füle a térkép tetején világít: koppints rá, és a hajó átvisz. Az Alkimisták szigetére bármikor visszahajózhatsz.'},
+    {t:'🗼 Körzőtorony – Szerkesztőasztal: igazi szerkesztés a telefonodon. Körző (a sugarat leolvashatod), egyenes, és a metszéspontok maguktól megjelennek. Felezőmerőleges, szögfelező, merőleges, a háromszög nevezetes vonalai. A csillag attól függ, hány lépésből oldod meg.'},
+    {t:'⭐ Mesterfokon (★★★) semmit nem kapsz készen: te veszed fel az ábrát az adatokból (például egy 6 cm-es szakaszt vagy egy 60°-os szöget), aztán szerkesztesz.'},
+    {t:'⚡ Az Arénában és a Küszöbőröknél gyors geometriai feladatok jönnek: melyik vonal ez, hova esik a metszéspont, mi a következő lépés, szögszámítás.'},
+    {t:'🗝️ Próba a Tervezők szigetén: feladatsor Beadom gombbal, menet közbeni visszajelzés nélkül – mint a dolgozat. Az 5-öshöz két jó szerkesztés kell, és az egyik adatokból indul.'},
+    {t:'📖 Négy új szörny a Bestiáriumban: Vonalcserélő Kaméleon, Kurtakörzős Törpe, Kancsal Küklopsz és Szakaszfogoly Pók.'},
+    {t:'📚 Az Alapkövek terén a geometriai fogalmak a Könyvtárba kerülnek – pecsétekért, mint az Alkimisták szigetén.'}]},
+  {v:'1.10.1',date:'2026. december 16.',title:'Hajóút a szigetek között',items:[
+    {t:'🗺️ A szigetek új nevet kaptak, és abban a sorrendben állnak, ahogy bejárjuk őket: Alkimisták → Tervezők → Óriások → Építőmesterek → Kereskedők szigete.'},
+    {t:'⛵ Ha megnyílik egy új sziget, a Kapitány hajója visz át oda. A korábbi szigetekre később vissza is hajózhatsz, például hogy a szakaszvizsga előtt újra gyakorolj. A hajóút bármikor kihagyható.'}]},
   {v:'1.10',date:'2026. december 10.',title:'A Kikötő és A Kapitány próbája',items:[
     {t:'⚓ Megnyílt a Kikötő: idegen hajó horgonyoz a mólón, a zászlaján arany mérleg. Nézd meg a képregényt! A szöveges feladatok a Kereskedők szigetén várnak – ott a mondatok „nyitottak”.'},
     {t:'⚓ A Kapitány próbája: 8 szöveges feladat összevonással, zárójelbontással, kiemeléssel és behelyettesítéssel. A Mester nyitja meg az órán, 25 perced lesz rá, és csak egyszer csinálhatod meg. Aki legalább a pontok felét megszerzi, megkapja A Kapitány pecsétjét.'},
@@ -4489,5 +4684,6 @@ window.addEventListener('online',()=>fbFlush());
 setTimeout(()=>{fbFlush();whatsNew()},1500);
 </script>
 <script src="kapitany.js"></script>
+<script src="hajout.js"></script>
 </body>
 </html>
