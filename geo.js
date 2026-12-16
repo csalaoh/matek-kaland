@@ -240,7 +240,7 @@ const CSS=`
 .gb .gtools .sp{flex:1}
 .gb .gboard{background:#fff;border:1.5px solid #9fb3bd;border-radius:14px;overflow:hidden}
 .gb svg.gsvg{display:block;width:100%;max-width:560px;margin:0 auto;aspect-ratio:400/460;touch-action:none;user-select:none;-webkit-user-select:none}
-.gb .gstat{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:.92rem;color:#14303d}
+.gb .gstat{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 6px;min-height:1.4em;font-size:.92rem;color:#14303d}
 .gb .gmsg.bad{color:#b3361f}.gb .gmsg.ok{color:#1f7a4d}.gb .gsteps{opacity:.7}
 .gq .gfig{background:#fff;border:1.5px solid #9fb3bd;border-radius:14px;max-width:420px;margin:6px auto}
 .gq .gfig svg{display:block;width:100%}
@@ -255,12 +255,12 @@ function injectCSS(){if(document.getElementById('geoCSS'))return;const s=documen
 function Board(el,t,opts){
   injectCSS();const g=t.g;opts=opts||{};
   const tools=[['circ','Körző'],['line','Egyenes'],...(g.free?[['pt','Pont'],['ray','Félegyenes']]:[])];
-  let mode=g.mode||'circ',lock=false,lastR=null,comp=null,lineP=null,rayP=null,preview=null,pts=rebuildPts(g),fresh=[],goodLine=-1,hintOn=!!opts.help&&!!g.helpOn;
+  let mode=g.mode||(g.free&&!g.objs.length?'pt':'circ'),lock=false,lastR=null,comp=null,lineP=null,rayP=null,preview=null,pts=rebuildPts(g),fresh=[],goodLine=-1,hintOn=!!opts.help&&!!g.helpOn;
   el.innerHTML=`<div class="gb"><div class="gtools">${tools.map(([k,n])=>`<button type="button" data-gt="${k}" aria-pressed="${k===mode}">${n}</button>`).join('')}
     <button type="button" class="lock" data-gt="lock" aria-pressed="false">Nyílás megtartása</button><span class="sp"></span>
     <button type="button" data-gt="undo">Vissza</button>${opts.help?`<button type="button" data-gt="help" aria-pressed="${hintOn}">Segítség</button>`:''}</div>
-    <div class="gboard"><svg class="gsvg" viewBox="0 0 ${W} ${H}"></svg></div>
-    <div class="gstat"><span class="gmsg"></span><span class="gsteps"></span></div></div>`;
+    <div class="gstat"><span class="gmsg"></span><span class="gsteps"></span></div>
+    <div class="gboard"><svg class="gsvg" viewBox="0 0 ${W} ${H}"></svg></div></div>`;
   const svg=el.querySelector('svg'),msgEl=el.querySelector('.gmsg'),stepsEl=el.querySelector('.gsteps');
   const say=(m,c)=>{msgEl.textContent=m||'';msgEl.className='gmsg'+(c?' '+c:'')};
   const svgPt=e=>{const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
@@ -321,7 +321,7 @@ function Board(el,t,opts){
   svg.addEventListener('pointerdown',e=>{
     if(t.done)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(_){}const p=svgPt(e);
     if(mode!=='circ')return;
-    if(!comp){const s=snap(p);if(!s){say('A körző hegyét egy meglévő pontba szúrd!','bad');return}
+    if(!comp){const s=snap(p);if(!s){say(pts.length?'A körző hegyét egy meglévő pontba szúrd!':'A lap még üres: előbb tegyél le egy pontot a Pont eszközzel.','bad');return}
       if(lock&&lastR){comp={c:s};addCircle(s,lastR);return}
       comp={c:s,fresh:true,down:p};preview=null;draw();say('Húzd ki a nyílást, vagy koppints oda, ameddig érjen.')}
     else comp.fresh=false});
@@ -331,9 +331,9 @@ function Board(el,t,opts){
     if(mode==='circ'){if(!comp)return;if(comp.fresh&&dist(comp.down,p)<tol()){draw();return}
       const s=snap(p);addCircle(comp.c,s&&s!==comp.c?dist(comp.c,s):quant(dist(comp.c,p)));return}
     if(mode==='pt'){if(snap(p)){say('Itt már van pont.','bad');return}const q=snapObj(p)||p;addObj({t:'pt',p:{x:q.x,y:q.y}});say('Új pont.');return}
-    if(mode==='ray'){if(!rayP){const s=snap(p);if(!s){say('A félegyenes egy meglévő pontból indul.','bad');return}rayP=s;draw();say('Most koppints arra, amerre a félegyenes menjen.');return}
+    if(mode==='ray'){if(!rayP){const s=snap(p);if(!s){say(pts.length?'A félegyenes egy meglévő pontból indul: koppints egy pontra!':'A lap még üres: előbb tegyél le egy pontot a Pont eszközzel, abból indul a félegyenes.','bad');return}rayP=s;draw();say('Most koppints arra, amerre a félegyenes menjen.');return}
       const s=snap(p),q=s&&s!==rayP?s:p;if(dist(q,rayP)<8)return;addObj({t:'r',p:{x:rayP.x,y:rayP.y},q:{x:q.x,y:q.y}});rayP=null;draw();if(!opts.exam&&!hintOn)say('Félegyenes kész.');return}
-    const s=snap(p);if(!s){say('Egyenest csak megszerkesztett pontokon át húzhatsz.','bad');return}
+    const s=snap(p);if(!s){say(pts.length?'Egyenest csak megszerkesztett pontokon át húzhatsz.':'A lap még üres: előbb tegyél le pontokat a Pont eszközzel.','bad');return}
     if(!lineP){lineP=s;draw();say('Most a második pont.');return}
     if(s===lineP)return;addLine(lineP,s)});
   el.querySelector('.gtools').addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(!b)return;const k=b.dataset.gt;
@@ -341,7 +341,7 @@ function Board(el,t,opts){
     if(k==='help'){hintOn=!hintOn;g.helpOn=hintOn;b.setAttribute('aria-pressed',hintOn);if(hintOn&&opts.onHelp)opts.onHelp();draw();if(!hintOn)say('');return}
     if(k==='undo'){if(t.done)return;if(comp||lineP||rayP){comp=null;lineP=null;rayP=null;preview=null;draw();return}if(!g.objs.length)return;g.objs.pop();goodLine=-1;rebuild();say('Visszavontam az utolsó lépést.');return}
     setMode(k)});
-  setMode(mode);if(t.done&&t.okLine!=null){goodLine=t.okLine;draw();if(!opts.exam)say('Kész – megvan a vonal!','ok')}else if(t.done&&g.showSol)say('A helyes vonal zöld szaggatott vonallal látszik.')
+  setMode(mode);if(g.free&&!g.objs.length&&!t.done&&!hintOn)say('Üres a lap: az ábrát az adatokból te veszed fel. Kezdd egy ponttal, abból indíthatod a félegyenest.');if(t.done&&t.okLine!=null){goodLine=t.okLine;draw();if(!opts.exam)say('Kész – megvan a vonal!','ok')}else if(t.done&&g.showSol)say('A helyes vonal zöld szaggatott vonallal látszik.')
   return{draw,pts:()=>pts,say,setGood:i=>{goodLine=i;draw()}};
 }
 /* Próbán: a beadott szerkesztés értékelése (az utolsó jó egyenes számít) */
@@ -373,7 +373,7 @@ function drawNotable(P,t){
 const KNAME={fm:'oldalfelező merőleges',sf:'szögfelező',m:'magasságvonal'};
 function qMelyik(){const P=randTri({});const L=triLines(P),t=pk(L.filter(x=>!(x.k==='m'&&x.out)||Math.random()<.5));
   const opts=['oldalfelező merőleges','szögfelező','magasságvonal'];
-  return{q:'Melyik nevezetes vonal ez a szaggatott egyenes? (A jelölések segítenek.)',fig:figTri(P,drawNotable(P,t)),opts,ans:KNAME[t.k],errOf:()=> 'Rossz nevezetes vonal',
+  return{key:'m'+uid(),q:'Melyik nevezetes vonal ez a szaggatott egyenes? (A jelölések segítenek.)',fig:figTri(P,drawNotable(P,t)),opts,ans:KNAME[t.k],errOf:()=> 'Rossz nevezetes vonal',
     plain:`Melyik vonal? (${KNAME[t.k]})`,sol:`Ez ${t.name}.`}}
 function qHova(){
   const kind=pk(['m','m','fm','sf']),shape=pk(['hegyes','derek','tompa']);
@@ -391,18 +391,47 @@ const NEXT=[
   {s:'Merőleges bocsátása a P pontból az e egyenesre. Mi az első lépés?',a:'Kör P körül, hogy kétszer messe az e egyenest',w:['Kör az e egyenes egy tetszőleges pontja körül','Egyenes P-n át, szemmértékre merőlegesen','Kör P körül, ami nem éri el az e-t']},
   {s:'Magasságvonal tompaszögű háromszögben: a csúcs körüli kör csak egyszer metszi a szemközti oldalt.',a:'Meghosszabbítom az oldalt (oldalegyenes), és azon keresem a második metszéspontot',w:['Kisebb kört rajzolok','Ennek a magasságnak nincs talppontja','A szemközti csúcsból szerkesztek inkább']},
   {s:'Szakaszfelező merőleges. Az A pont körül 2 cm-es kört rajzoltál, de az AB szakasz 6 cm hosszú.',a:'Nagyobb nyílás kell: több mint 3 cm',w:['Jó így, jöhet a B körüli kör 2 cm-rel','B körül 4 cm-es kör kell','Az egyenes A-n és a felezőponton megy át']},
+  {s:'Merőleges állítása az e egyenes P pontjában. A P körüli kör az e-ből kimetszette a Q és az R pontot.',a:'Q és R körül egyforma, a PQ-nál nagyobb nyílással egy-egy kör',w:['Egyenes Q-n és R-en át','Kör P körül nagyobb nyílással','Egyenes P-n át, szemmértékre merőlegesen']},
+  {s:'Merőleges bocsátása a P pontból az e egyenesre. A P körüli kör az e-ből kimetszette a Q és az R pontot.',a:'Q és R körül egyforma nyílással egy-egy kör (a QR szakasz felezőmerőlegese kell)',w:['Egyenes P-n és Q-n át','Kör P körül kisebb nyílással','Egyenes Q-n és R-en át']},
+  {s:'60°-os szög szerkesztése. Az A csúcs körüli kör a félegyenesből kimetszette a B pontot.',a:'B körül ugyanakkora nyílással egy kör – a két kör metszéspontja adja a másik szárat',w:['B körül fele akkora nyílással egy kör','Egyenes A-n át, szemmértékre 60°-ban','A körül még egy, kétszer akkora kör']},
+  {s:'Szögfelező szerkesztése. A P és a Q körüli két egyforma kör az R pontban metszi egymást.',a:'Félegyenes a szög csúcsából R-en át',w:['Egyenes P-n és R-en át','Egyenes P-n és Q-n át','Még egy kör R körül']},
+  {s:'Hegyesszögű háromszögben a C csúcsból induló magasságot szerkeszted. Mi az első lépés?',a:'Kör C körül, hogy kétszer messe az AB oldalt',w:['Kör az AB oldal felezőpontja körül','Egyenes C-n és az AB felezőpontján át','Egyenes C-n és A-n át']},
+  {s:'A C csúcsból induló súlyvonalat szerkeszted. Mi kell hozzá először?',a:'Az AB oldal felezőpontja (az AB felezőmerőlegesével)',w:['A C-nél lévő szög felezője','A C-ből induló magasság talppontja','Az AC oldal felezőpontja']},
+  {s:'Az AB szakasz felezőmerőlegese már megvan. Hol van az AB szakasz felezőpontja?',a:'Ahol a felezőmerőleges metszi az AB szakaszt',w:['A két kör egyik metszéspontjában','Az A körüli kör középpontjában','Ahol a két kör metszi az AB-t']},
+  {s:'Háromszöget szerkesztesz három oldalból: a c = AB oldal már megvan. Hogyan kapod meg a C csúcsot?',a:'A körül b, B körül a sugarú kör – a metszéspontjuk a C',w:['A körül a, B körül b sugarú kör','A körül b sugarú kör, a C bárhol lehet rajta','B körül c sugarú kör']},
   {s:'A háromszög három oldalfelező merőlegesét akarod megszerkeszteni, kettő már megvan.',a:'A harmadik is átmegy a két egyenes metszéspontján – ez a köré írt kör középpontja',w:['A harmadik párhuzamos lesz a másodikkal','A harmadikhoz új háromszög kell','A harmadik mindig az egyik csúcson megy át']}];
-function qNext(){const n=pk(NEXT);return{q:`${n.s}<br><b>Mi a következő lépés?</b>`,opts:[n.a,...n.w],ans:n.a,errOf:()=>'',plain:'Mi a következő lépés?',sol:`A következő lépés: ${n.a}.`}}
+function qNext(){const i=Math.floor(Math.random()*NEXT.length),n=NEXT[i];return{key:'n'+i,q:`${n.s}<br><b>Mi a következő lépés?</b>`,opts:[n.a,...n.w],ans:n.a,errOf:()=>'',plain:'Mi a következő lépés?',sol:`A következő lépés: ${n.a}.`}}
+/* v1.11l: méretarányos ábra a szögszámításhoz (telefonon nem tud rajzolni a diák) */
+function triAng(a,b){const ra=rad(a),rb=rad(b),t=Math.sin(rb)/Math.sin(ra+rb);let A={x:0,y:0},B={x:1,y:0},C={x:t*Math.cos(ra),y:-t*Math.sin(ra)};
+  const xs=[A.x,B.x,C.x],ys=[A.y,B.y,C.y],mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
+  const k=Math.min(290/(mxx-mnx),300/(mxy-mny)),ox=200-k*(mnx+mxx)/2,oy=250-k*(mny+mxy)/2;
+  const f=(p,n)=>({x:ox+k*p.x,y:oy+k*p.y,n});return[f(A,'A'),f(B,'B'),f(C,'C')]}
+const footOf=(P,X,Y)=>{const d=sub(Y,X),t=dot(sub(P,X),d)/dot(d,d);return add(X,mul(d,t))};
+function segD(p,q,c){return `<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}" stroke="${c||'#2f6fb0'}" stroke-width="2.5" stroke-dasharray="9 6"/>`}
+function angMark(V,P,Q,txt,r,col){const u1=unit(sub(P,V)),u2=unit(sub(Q,V)),b=unit(add(u1,u2));r=r||30;
+  const a=add(V,mul(u1,r)),c=add(V,mul(u2,r));
+  return `<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)} A${r} ${r} 0 0 ${cr(u1,u2)>0?1:0} ${c.x.toFixed(1)} ${c.y.toFixed(1)}" fill="none" stroke="${col||'#b07d1a'}" stroke-width="2.5"/>`+
+    `<text x="${(V.x+b.x*(r+20)).toFixed(1)}" y="${(V.y+b.y*(r+20)+6).toFixed(1)}" text-anchor="middle" font-weight="700" font-size="${txt==='?'?22:15}" paint-order="stroke" stroke="#fff" stroke-width="4" fill="${col||'#b07d1a'}">${txt}</text>`}
+function ptLbl(p,n,dx,dy){return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#2f6fb0"/><text x="${(p.x+dx).toFixed(1)}" y="${(p.y+dy).toFixed(1)}" text-anchor="middle" font-weight="700" font-size="17" fill="#2f6fb0">${n}</text>`}
+function figSzog(kind,a,b){const P=triAng(a,b),[A,B,C]=P,red='#c0392b';let h=angMark(A,B,C,a+'°',34)+angMark(B,C,A,b+'°',34);
+  if(kind==='sfAB'){const ua=unit(add(unit(sub(B,A)),unit(sub(C,A)))),ub=unit(add(unit(sub(A,B)),unit(sub(C,B))));
+    const t=cr(sub(B,A),ub)/cr(ua,ub),I=add(A,mul(ua,t));h+=segD(A,I)+segD(B,I)+ptLbl(I,'I',0,-12)+angMark(I,A,B,'?',22,red)}
+  if(kind==='mAB'){const Ta=footOf(A,B,C),Tb=footOf(B,A,C),d1=sub(Ta,A),d2=sub(Tb,B),t=cr(sub(B,A),d2)/cr(d1,d2),M=add(A,mul(d1,t));
+    h+=segD(A,Ta)+segD(B,Tb)+markRight(Ta,unit(sub(C,Ta)),unit(sub(A,Ta)))+markRight(Tb,unit(sub(C,Tb)),unit(sub(B,Tb)))+ptLbl(M,'M',0,-12)+angMark(M,A,B,'?',22,red)}
+  if(kind==='mOld'){const T=footOf(A,B,C);h+=segD(A,T)+markRight(T,unit(sub(C,T)),unit(sub(A,T)))+ptLbl(T,'T',10,18)+angMark(A,B,T,'?',58,red)}
+  return figTri(P,h)}
 function qSzog(){const kind=pk(['sfAB','mAB','mOld']);
   if(kind==='sfAB'){let a,b;do{a=2*ri(15,45);b=2*ri(15,45)}while(a+b>150);const x=180-a/2-b/2;
-    return{num:true,q:`Egy ABC háromszögben <b>α = ${a}°</b> és <b>β = ${b}°</b>. Az A-nál és a B-nél lévő szögfelező az I pontban metszi egymást. Mekkora az <b>AIB szög</b>?`,ans:x,plain:`AIB szög (α=${a}°, β=${b}°)`,sol:`AIB = 180° − α/2 − β/2 = 180° − ${a/2}° − ${b/2}° = ${x}°.`}}
+    return{num:true,fig:figSzog('sfAB',a,b),q:`Egy ABC háromszögben <b>α = ${a}°</b> és <b>β = ${b}°</b>. Az A-nál és a B-nél lévő szögfelező az I pontban metszi egymást. Mekkora az <b>AIB szög</b>?`,ans:x,plain:`AIB szög (α=${a}°, β=${b}°)`,sol:`AIB = 180° − α/2 − β/2 = 180° − ${a/2}° − ${b/2}° = ${x}°.`}}
   if(kind==='mAB'){let a,b,c;do{a=ri(45,80);b=ri(45,80);c=180-a-b}while(c<40||c>85);const x=180-c;
-    return{num:true,q:`Egy hegyesszögű ABC háromszögben <b>α = ${a}°</b> és <b>β = ${b}°</b>. Az A-ból és a B-ből induló magasságvonal az M pontban metszi egymást. Mekkora az <b>AMB szög</b>?`,ans:x,plain:`AMB szög (α=${a}°, β=${b}°)`,sol:`γ = ${c}°, és AMB = 180° − γ = ${x}° (a CA₁MB₁ négyszögben két derékszög van).`}}
+    return{num:true,fig:figSzog('mAB',a,b),q:`Egy hegyesszögű ABC háromszögben <b>α = ${a}°</b> és <b>β = ${b}°</b>. Az A-ból és a B-ből induló magasságvonal az M pontban metszi egymást. Mekkora az <b>AMB szög</b>?`,ans:x,plain:`AMB szög (α=${a}°, β=${b}°)`,sol:`γ = ${c}°, és AMB = 180° − γ = ${x}° (a CA₁MB₁ négyszögben két derékszög van).`}}
   let a,b;do{a=ri(40,80);b=ri(40,80)}while(180-a-b<35||180-a-b>85);const x=90-b;
-  return{num:true,q:`Egy hegyesszögű ABC háromszögben <b>α = ${a}°</b> és <b>β = ${b}°</b>. Mekkora szöget zár be az A csúcsból induló magasságvonal az <b>AB oldallal</b>?`,ans:x,plain:`magasság és AB szöge (β=${b}°)`,sol:`A magasság talppontjánál derékszög van, így a szög 90° − β = 90° − ${b}° = ${x}°.`}}
+  return{num:true,fig:figSzog('mOld',a,b),q:`Egy hegyesszögű ABC háromszögben <b>α = ${a}°</b> és <b>β = ${b}°</b>. Mekkora szöget zár be az A csúcsból induló magasságvonal (AT) az <b>AB oldallal</b>?`,ans:x,plain:`magasság és AB szöge (β=${b}°)`,sol:`A magasság talppontjánál derékszög van, így a szög 90° − β = 90° − ${b}° = ${x}°.`}}
+let QRECENT=[];   // v1.11l: az utóbbi gyors feladatok – ugyanaz ne jöjjön újra hamar
 function genQuick(level,which){
   const f=which||(level===1?'melyik':level===2?pk(['hova','next']):'szog');
-  const q=f==='melyik'?qMelyik():f==='hova'?qHova():f==='next'?qNext():qSzog();
+  let q;for(let k=0;k<25;k++){q=f==='melyik'?qMelyik():f==='hova'?qHova():f==='next'?qNext():qSzog();if(!QRECENT.includes(q.key||q.plain))break}
+  QRECENT.push(q.key||q.plain);QRECENT=QRECENT.slice(-8);
   if(q.opts)q.opts=q.opts.slice().sort(()=>Math.random()-.5);
   return{topic:'nv',kind:'gyors',qf:f,level,quick:q,uid:uid(),done:false,hint:0,fb:null,input:''};
 }
@@ -422,19 +451,19 @@ function judgeQuick(t,raw){const q=t.quick;
    A TERVEZŐK SZIGETE – ideiglenes, kódból rajzolt térkép (2576×1438, mint az Alkimista-sziget képe).
    A Gemini-kép elkészülte után elég a `img`-et a fájlra cserélni, a helyszínek koordinátái maradhatnak.
    ===================================================================== */
-const IW3=2576,IH3=1438,P3=(x,y)=>[x/IW3*100,y/IH3*100],MX=x=>IW3-x;
-const ISL3_SPOTS={
-  home:{p:P3(1288,1255),lbl:P3(1040,1340),ic:'⚓'},
-  alap:{p:P3(900,1060),lbl:P3(640,1175)},
-  torony:{p:P3(700,720),lbl:P3(470,590)},
-  kert:{p:P3(860,390),lbl:P3(700,205)},
-  hid:{p:P3(1288,800),lbl:P3(1288,935)},
-  szoros:{p:P3(1288,330),lbl:P3(1288,115)},
-  rozsa:{p:P3(1716,390),lbl:P3(1876,205)},
-  muhely:{p:P3(1876,720),lbl:P3(2106,590)},
-  castle:{p:P3(1676,1060),lbl:P3(1936,1175)}};
-const ISL3_ROAD={j0:P3(1288,1150)};
-const ISL3_EDGES=[['home','j0'],['j0','alap'],['j0','castle'],['alap','torony'],['torony','kert'],['torony','hid'],['hid','muhely'],['kert','szoros'],['szoros','rozsa'],['rozsa','muhely'],['muhely','castle']];
+const IW3=2576,IH3=1449,P3=(x,y)=>[x/IW3*100,y/IH3*100],MX=x=>IW3-x;
+const ISL3_SPOTS={   // v1.11k: Laci Gemini-térképéhez igazítva (Képek/tervezok-sziget.webp, 2576×1449)
+  home:{p:P3(1040,1250),lbl:P3(1288,1335),ic:'⚓'},
+  alap:{p:P3(585,1035),lbl:P3(585,1300)},
+  torony:{p:P3(480,600),lbl:P3(480,860)},
+  kert:{p:P3(830,400),lbl:P3(830,175)},
+  hid:{p:P3(1288,775),lbl:P3(1288,965)},
+  szoros:{p:P3(1288,385),lbl:P3(1288,95)},
+  rozsa:{p:P3(1850,390),lbl:P3(2250,250)},
+  muhely:{p:P3(2060,680),lbl:P3(2330,560)},
+  castle:{p:P3(1985,1035),lbl:P3(1985,1300)}};
+const ISL3_ROAD={j1:P3(1085,765),j2:P3(1500,765),j3:P3(640,760)};
+const ISL3_EDGES=[['home','alap'],['alap','j3'],['j3','torony'],['torony','kert'],['kert','szoros'],['j3','j1'],['j1','hid'],['hid','j2'],['j2','muhely'],['szoros','rozsa'],['rozsa','muhely'],['muhely','castle']];
 function island3SVG(){
   let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   const ink='#5b4a32',stone='#efe7d2',grass='#cfe0b0',sea='#3f86b8';
@@ -475,7 +504,8 @@ function island3SVG(){
   return h+'</svg>';
 }
 let ISL3_IMG=null;
-const island3=()=>{if(!ISL3_IMG)ISL3_IMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(island3SVG());return{W:IW3,H:IH3,spots:ISL3_SPOTS,road:ISL3_ROAD,edges:ISL3_EDGES,img:ISL3_IMG}};
+const island3=()=>{if(!ISL3_IMG)ISL3_IMG='Képek/tervezok-sziget.webp';   // v1.11k: Gemini-térkép (a kódból rajzolt island3SVG tartalék marad)
+  return{W:IW3,H:IH3,spots:ISL3_SPOTS,road:ISL3_ROAD,edges:ISL3_EDGES,img:ISL3_IMG}};
 
 window.GEO={island3,W,H,U,DIRS,genAsztal,genQuick,Board,evaluate,quickHTML,judgeQuick,rebuildPts,lineVerdict,solutionLine,triLines,hintFor,cm,
   _test:{inter,cc,same,findTri,rebuildPts,lineVerdict,hintFor,quant,dist,sub,unit,cr,mul,add,onObj,triLines}};

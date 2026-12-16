@@ -124,6 +124,9 @@ details.tlog summary{cursor:pointer;color:var(--acc2);font-weight:700}
 <script src="esemenyek.js"></script>
 <script src="konyvtar.js"></script>
 <script>
+const BREAKS_T=[['2026-12-19','2027-01-04'],['2027-03-25','2027-04-05']];   // v1.11l: a kuponok ideje a szünetekben áll (ugyanaz, mint az index.html-ben és az SQL-ben)
+const cExpT=start=>{let e=start+21*864e5;for(const [a,b] of BREAKS_T){const s=new Date(a+'T00:00:00').getTime(),u=new Date(b+'T00:00:00').getTime();if(start<u&&e>s)e+=u-Math.max(s,start)}return e};
+
 const SB={url:'https://mqckkudxqxyskvxwtunr.supabase.co',key:'sb_publishable_sQockj8mHy7ncdp1F4H70w_Wf6RrxKe'};   // ← ugyanaz a Supabase Project URL és publishable key, mint az index.html-ben
 const APP_URL=new URL('./',location.href).href;
 const TOPICS={betus:'Betűs kifejezések',zk:'Zárójelbontás és kiemelés',nv:'A háromszög nevezetes vonalai',lib:'Könyvtár'};
@@ -438,8 +441,8 @@ function manageHTML(){
   if(!V.privDraft)for(const d of DEFAULT_PRIVS)if(/^k\d+$/.test(d.id)&&!privs.some(p=>p.id===d.id))privs.push({...d});   // v1.3: új alapkiváltságok
   V.privDraft=privs;
   return `<h2>Kezelés – ${esc(c.name)}</h2>
-   ${st&&st.coupons.length?`<h3>Beváltásra váró kuponok (${st.coupons.filter(k=>!['k8','k9'].includes(k.priv_id)).length})</h3><p class="small muted">A diák az órán a „Most használom” gombbal kéri, ilyenkor itt felugrik egy ablak. A kuponok 3 hét után lejárnak és eltűnnek innen. A 3D-s társ és a hősmatrica a Főgonosz fülön, a Nyomtatási sorban van.</p><table><thead><tr><th>Diák</th><th>Kiváltság</th><th>Kód</th><th>Mikor</th><th></th></tr></thead><tbody>
-    ${st.coupons.filter(k=>!['k8','k9'].includes(k.priv_id)).map(k=>`<tr><td>${esc(k.nick)}</td><td>${k.extra?'✨ ':''}${esc(k.name)}${k.is_test?' <span class="pill y">dolgozat</span>':''}${k.use_req_at?' <span class="pill y">most kéri</span>':''}</td><td><code><b>${esc(k.code)}</b></code></td><td class="small">${fmtDT(k.created_at)} · lejár ${new Date(Date.parse(k.created_at)+21*864e5).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})}</td>
+   ${st&&st.coupons.length?`<h3>Beváltásra váró kuponok (${st.coupons.filter(k=>!['k8','k9'].includes(k.priv_id)).length})</h3><p class="small muted">A diák az órán a „Most használom” gombbal kéri, ilyenkor itt felugrik egy ablak. A kuponok 3 hét után lejárnak és eltűnnek innen (a tanítási szünetek nem számítanak bele). Egy diáknál egyszerre legfeljebb 3 kupon lehet; a fölöttieket a diák visszaválthatja AP-ra vagy az Osztálykasszába. A 3D-s társ és a hősmatrica a Főgonosz fülön, a Nyomtatási sorban van.</p><table><thead><tr><th>Diák</th><th>Kiváltság</th><th>Kód</th><th>Mikor</th><th></th></tr></thead><tbody>
+    ${st.coupons.filter(k=>!['k8','k9'].includes(k.priv_id)).map(k=>`<tr><td>${esc(k.nick)}</td><td>${k.extra?'✨ ':''}${esc(k.name)}${k.is_test?' <span class="pill y">dolgozat</span>':''}${k.use_req_at?' <span class="pill y">most kéri</span>':''}</td><td><code><b>${esc(k.code)}</b></code></td><td class="small">${fmtDT(k.created_at)} · lejár ${new Date(cExpT(Date.parse(k.created_at))).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})}</td>
      <td><button class="btn sm" data-redeem="${k.student_id}|${esc(k.cid)}">Beváltva</button></td></tr>`).join('')}</tbody></table>`:''}
    <div class="grid2" style="margin-top:14px">
     <div><h3>Új diákok</h3><p class="small muted">Soronként egy becenév. A rendszer mindegyiknek 4 jegyű PIN-t ad. A PIN-t csak most látod, utána legfeljebb újat tudsz generálni.</p>
@@ -910,7 +913,7 @@ function libraryHTML(){
    <p class="small muted">A diák a fogalom lapját és kártyáit tanulja, aztán A Könyvtáros kikérdezi: 6 kérdésből legalább 5 jó kell a pecséthez (+${LIB_SEAL_XP} XP, +${LIB_SEAL_GOLD} arany, fogalmanként egyszer). A fogalom csak akkor jelenik meg nyitottként, ha itt megnyitod.</p>
    <div class="grid2"><div>
     <h3>Fogalmak nyitása</h3>
-    <table>${isl.map(x=>{const on=cfg[x.id]==='open';return `<tr><td><b>${code(x)}</b> ${esc(x.title)}</td><td class="small">${sealN(x)} pecsét</td>
+    <table>${isl.map((x,i)=>{const on=cfg[x.id]==='open';const nI=!i||isl[i-1].island!==x.island;const iN=((typeof ISLANDS_T!=='undefined'?ISLANDS_T:[]).find(y=>y.id===x.island)||{}).name||(x.island+'. sziget');return `${nI?`<tr><th colspan="3" style="text-align:left;padding-top:10px">${esc(iN)}${x.island===3?' <span class="small muted">(a diák csak akkor látja, ha a sziget is nyitva van neki)</span>':''}</th></tr>`:''}<tr><td><b>${code(x)}</b> ${esc(x.title)}</td><td class="small">${sealN(x)} pecsét</td>
       <td style="white-space:nowrap"><button class="chip ${on?'on':''}" data-concept="${x.id}:open">Nyitva</button> <button class="chip ${on?'':'on'}" data-concept="${x.id}:closed">Zárva</button></td></tr>`}).join('')}</table>
     <p><button class="btn sm ghost" data-concept="*:open">Mind nyitva</button> <button class="btn sm ghost" data-concept="*:closed">Mind zárva</button></p>
    </div><div>

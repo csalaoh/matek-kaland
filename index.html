@@ -611,6 +611,9 @@ button.step{font-family:inherit;cursor:pointer;background:transparent}
 .liblap{line-height:1.5}.liblap ul,.liblap ol{margin:4px 0 10px;padding-left:22px}
 .libdef{background:#fff4f2;border-left:5px solid #c0392b;border-radius:8px;padding:10px 12px;margin:0 0 10px;font-weight:700;color:#7a1f15}
 .libdef.own{background:#fbf3df;border-left-color:#c8962e;color:var(--ink)}
+.libfig{margin:4px 0 12px;color:var(--ink);overflow-x:auto}.libfig figure{background:#fbf3df;border-radius:10px;padding:4px}
+.libgrp{margin:12px 0 6px;font:800 .9rem Nunito,sans-serif;color:#7a3e1d}
+.libq .gfig,.libopt .gfig{display:block;margin:6px auto;color:var(--ink)}
 .libdef .ldl{display:block;font:700 .72rem Nunito,sans-serif;letter-spacing:.04em;text-transform:uppercase;opacity:.75;margin-bottom:3px}
 .libflash{display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;width:100%;min-height:170px;padding:18px;border-radius:16px;border:2px solid #c8962e;background:linear-gradient(#fffaf0,#f3e3bf);color:var(--ink);font:inherit;cursor:pointer;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.15)}
 .libflash .lfq{font:700 1.15rem Georgia,serif}.libflash .lfa{font-size:1.05rem;color:#2f5d1f;font-weight:800;border-top:1px dashed #c8962e;padding-top:10px}
@@ -1333,7 +1336,7 @@ const fxMul=k=>activeEvents().reduce((m,e)=>m*((e.fx||{})[k]||1),1);
 const fxSum=k=>activeEvents().reduce((m,e)=>m+((e.fx||{})[k]||0),0);
 const goldMul=()=>fxMul('gold');
 const REST_GAP=5,REST_N=20,restMul=()=>typeof cur==='function'&&cur()&&cur().rest?2:1;
-const xpMul=l=>fxMul('xp')*(l===3?fxMul('brave'):1)*(typeof cur==='function'&&cur()&&cur().hunt?1.2:1)*(typeof cur==='function'&&cur()&&cur().focus?.75:1)*(typeof restMul==='function'?restMul():1);
+const xpMul=l=>fxMul('xp')*(l===3?fxMul('brave'):1)*(typeof cur==='function'&&cur()&&cur().hunt?1.2:1)*(typeof cur==='function'&&cur()&&cur().vand?1.5:1)*(typeof cur==='function'&&cur()&&cur().focus?.75:1)*(typeof restMul==='function'?restMul():1);
 /* v1.7 Erőkorlát: a tárgyakból és a társból egy bónusztípus összesen legfeljebb +20% (gyógyítás: +6 életerő/jó válasz). A szintből jövő sebzés nem számít bele. */
 const BONUS_CAP={dmg:.20,crit:.20,gold:.20,hp:.20,heal:6};
 const bonusRaw=k=>gearFx(k)+petFx(k);
@@ -1412,7 +1415,7 @@ function regenAP(){ // tanítási naponként (H–P) +apDay(), legfeljebb apMax(
   if(S.apDate>=today)return;
   const d=new Date(S.apDate+'T12:00:00');let gain=0;
   while(isoDay(d)<today){d.setDate(d.getDate()+1);const wd=d.getDay();if(wd>=1&&wd<=5)gain+=apDay()}
-  S.ap=Math.min(apMax(),S.ap+gain);S.apDate=today;
+  S.ap=Math.max(S.ap,Math.min(apMax(),S.ap+gain));S.apDate=today;
 }
 function couponCode(){const a='ABCDEFGHJKLMNPRSTUVXYZ23456789';return Array.from({length:4},()=>a[Math.floor(Math.random()*a.length)]).join('')}
 
@@ -1493,11 +1496,11 @@ const triesWhen=k=>trialDef(k).per==='week'?'ezen a héten':'ma';
 const topicCode=n=>TOPICS[n]?n:(Object.keys(TOPICS).find(k=>TOPICS[k]===n)||n);
 const gradeBest=tp=>Math.max(0,...(S.grades||[]).filter(g=>(g.tp||topicCode(g.topic))===tp).map(g=>+g.grade||0));
 const trialTopics=()=>trialTopicsFor(CUR_ISLAND);   // v1.11: az aktuális sziget jegyes altémái
-function snapshot(){S.prog[S.topic]={level:S.level,max:S.max,streak:S.streak,miss:S.miss};return {_at:Date.now(),theme:S.theme,topic:S.topic,dir:S.dir,ndir:S.ndir,prog:S.prog,trialTopic:S.trialTopic,level:S.level,max:S.max,streak:S.streak,miss:S.miss,gold:S.gold,xp:S.xp,clvl:S.clvl,owned:S.owned,potions:S.potions,tries:S.tries,triesDay:today(),triesWeek:weekKey(),grades:S.grades,coupons:S.coupons,ap:S.ap,apDate:S.apDate,evApDay:S.evApDay,evGifts:S.evGifts,wandDay:S.wandDay,hp:S.hp,hpDay:S.hpDay,cls:S.cls,gender:S.gender,eq:S.eq,beaten:S.beaten,fLast:S.fLast,iLast:S.iLast,gateFails:S.gateFails,gateNote:S.gateNote,pets:S.pets,petOn:S.petOn,petAcc:S.petAcc,lib:S.lib,fbGot:S.fbGot,gear:S.gear,msgGot:S.msgGot,petRename:S.petRename,curveFrom:S.curveFrom,letters:S.letters,santa:S.santa,best:S.best,hunt:S.hunt,lvChest:S.lvChest,forgeSeen:S.forgeSeen,forgeDay:S.forgeDay,bossWon:S.bossWon,capDone:S.capDone,lastAct:S.lastAct,rest:S.rest,xmas:S.xmas,island:S.island,islSeen:S.islSeen}}
+function snapshot(){S.prog[S.topic]={level:S.level,max:S.max,streak:S.streak,miss:S.miss};return {_at:Date.now(),theme:S.theme,topic:S.topic,dir:S.dir,ndir:S.ndir,prog:S.prog,trialTopic:S.trialTopic,level:S.level,max:S.max,streak:S.streak,miss:S.miss,gold:S.gold,xp:S.xp,clvl:S.clvl,owned:S.owned,potions:S.potions,tries:S.tries,triesDay:today(),triesWeek:weekKey(),grades:S.grades,coupons:S.coupons,ap:S.ap,apDate:S.apDate,evApDay:S.evApDay,evGifts:S.evGifts,wandDay:S.wandDay,hp:S.hp,hpDay:S.hpDay,cls:S.cls,gender:S.gender,eq:S.eq,beaten:S.beaten,fLast:S.fLast,iLast:S.iLast,gateFails:S.gateFails,gateNote:S.gateNote,pets:S.pets,petOn:S.petOn,petAcc:S.petAcc,lib:S.lib,fbGot:S.fbGot,gear:S.gear,msgGot:S.msgGot,petRename:S.petRename,curveFrom:S.curveFrom,letters:S.letters,santa:S.santa,best:S.best,hunt:S.hunt,lvChest:S.lvChest,forgeSeen:S.forgeSeen,forgeDay:S.forgeDay,bossWon:S.bossWon,capDone:S.capDone,lastAct:S.lastAct,rest:S.rest,xmas:S.xmas,island:S.island,islSeen:S.islSeen,vand:S.vand}}
 function save(){if(NET.hold)return;try{localStorage.setItem(saveKey(),JSON.stringify(snapshot()))}catch(e){}if(ACC)NET.dirty=true}
 function load(){try{applyState(JSON.parse(localStorage.getItem(saveKey())||'null'))}catch(e){}}
 function applyState(d){if(!d)return;
-  for(const k of ['theme','topic','dir','ndir','prog','trialTopic','level','max','streak','miss','gold','xp','clvl','owned','potions','grades','coupons','ap','apDate','evApDay','evGifts','wandDay','hp','hpDay','cls','gender','eq','beaten','fLast','iLast','gateFails','gateNote','pets','petOn','petAcc','lib','fbGot','gear','msgGot','petRename','curveFrom','letters','santa','best','hunt','lvChest','forgeSeen','forgeDay','bossWon','capDone','lastAct','rest','xmas','island','islSeen'])if(d[k]!==undefined)S[k]=d[k];
+  for(const k of ['theme','topic','dir','ndir','prog','trialTopic','level','max','streak','miss','gold','xp','clvl','owned','potions','grades','coupons','ap','apDate','evApDay','evGifts','wandDay','hp','hpDay','cls','gender','eq','beaten','fLast','iLast','gateFails','gateNote','pets','petOn','petAcc','lib','fbGot','gear','msgGot','petRename','curveFrom','letters','santa','best','hunt','lvChest','forgeSeen','forgeDay','bossWon','capDone','lastAct','rest','xmas','island','islSeen','vand'])if(d[k]!==undefined)S[k]=d[k];
   if(S.island){CUR_ISLAND=+S.island||2;islFix()}
   if(d.curveFrom===undefined)S.curveFrom=+d.clvl||1;   // v1.8 előtti mentés: a mostani szintig a régi XP-igény
   petMigrate();gearMigrate();
@@ -1582,11 +1585,12 @@ function renderMode(){
     v.innerHTML=`<div class="scene" id="privAnchor">${privSceneSVG(S.theme)}</div>
      ${fundCardHTML()}<div class="lvl story-l" style="margin-top:10px">${th.privTitle} <span class="apchip">${S.ap} / ${apMax()} AP</span></div>
      <p class="introbox">${S.cls?`A közös kiváltságok mellett a(z) <b>${clsName()}</b> saját kiváltságait látod.`:'Válassz karakterosztályt, és megnyílnak az osztályod saját kiváltságai is.'} Dolgozatonként legfeljebb <b>egy</b> dolgozat-kiváltság használható, a játék próbáján egy sem. Valódi kiváltságok az órán. A <b>karakterszinted</b> nyitja meg őket, felhasználni <b>AP</b>-ért lehet – az AP tanítási naponként töltődik. Vásárlás után kupont kapsz: az órán nyomd meg rajta a <b>Most használom</b> gombot, és a Mester jóváhagyja.</p>
-     ${S.privs.filter(p=>p.on&&(!p.cls||p.cls===S.cls)).map(p=>{const locked=S.clvl<p.lvl,used=usedInPeriod(p),limitHit=p.limit!=='none'&&used>=1,testBlock=p.test&&pendingTest();
+     ${couponOpen()>=COUPON_MAX?`<p class="introbox"><b>Tele a zsebed:</b> ${couponOpen()} kuponod van, egyszerre legfeljebb ${COUPON_MAX} lehet. Használd fel vagy váltsd vissza valamelyiket lent, a Kuponjaim között, és vehetsz újat.</p>`:''}
+     ${S.privs.filter(p=>p.on&&(!p.cls||p.cls===S.cls)).map(p=>{const locked=S.clvl<p.lvl,used=usedInPeriod(p),limitHit=p.limit!=='none'&&used>=1,testBlock=p.test&&pendingTest(),full=!PHYS_PRIVS.includes(p.id)&&couponOpen()>=COUPON_MAX;
        return `<div class="shopitem priv ${locked?'locked':''}">${privIcon(S.theme,locked)}
          <div class="grow"><h4>${esc(p.name)}${p.cls?`<span class="badge">${clsName(p.cls)}</span>`:''}${p.test?'<span class="badge">dolgozat</span>':''}</h4><div class="tiny">${esc(p.desc)}</div>
          <div class="tiny">${locked?`🔒 <b>${p.lvl}. szinttől</b> nyílik`:`${p.lvl}. szinttől`}${p.limit!=='none'?` · ${LIMIT_TXT[p.limit]}${limitHit?' – <b>már felhasználtad</b>':''}`:''}${testBlock?' · <b>van még be nem váltott dolgozat-kuponod</b>':''}</div></div>
-         <button class="btn apbtn" data-act="priv-${p.id}" ${locked||S.ap<privCost(p)||limitHit||testBlock?'disabled':''}>${privCost(p)<p.ap?`<s style="opacity:.6">${p.ap}</s> `:''}${privCost(p)} AP</button></div>`}).join('')||'<p class="tiny">A tanár még nem adott meg kiváltságot.</p>'}
+         <button class="btn apbtn" data-act="priv-${p.id}" ${locked||S.ap<privCost(p)||limitHit||testBlock||full?'disabled':''}>${privCost(p)<p.ap?`<s style="opacity:.6">${p.ap}</s> `:''}${privCost(p)} AP</button></div>`}).join('')||'<p class="tiny">A tanár még nem adott meg kiváltságot.</p>'}
      <div class="lvl story-l" style="margin-top:22px">Kuponjaim</div>
      ${couponsHTML()}
      ${TEACHER_DEMO?teacherPrivEditor():''}`;
@@ -1665,7 +1669,7 @@ function renderTask(){
   if(t.topic==='nv'){nvRenderTask(t);if(t.fb){fb.className='fb show '+t.fb.cls;fb.innerHTML=t.fb.html}else fb.className='fb';return}
   nvShow(false);
   const zk=t.topic==='zk';
-  $('qlabel').textContent=(zk?(t.kind==='ki'?'Emeld ki a közös tényezőt!':t.combine?'Bontsd fel a zárójelet, aztán vond össze!':'Bontsd fel a zárójelet!'):t.level===3?th.q3:th.q1)+(t.forged?` ⚒️ ${t.forged.by} kovácsolta`:'');
+  $('qlabel').textContent=(t.vand?'🌊 Vándorszörny · ':'')+(zk?(t.kind==='ki'?'Emeld ki a közös tényezőt!':t.combine?'Bontsd fel a zárójelet, aztán vond össze!':'Bontsd fel a zárójelet!'):t.level===3?th.q3:th.q1)+(t.forged?` ⚒️ ${t.forged.by} kovácsolta`:'');
   const pen=!zk&&S.mode==='practice';   // a Kiemelő csak gyakorlásnál segít, harcban (Aréna, Próba, szintőr) nem
   $('expr').innerHTML=zk&&t.kind==='fel'?partsHTML(t.parts):pen?markExprHTML(t):exprHTML(t.terms);
   $('pens').innerHTML=pen?pensHTML(t):'';
@@ -1849,17 +1853,32 @@ function bestOnAnswer(t,r,halfway){if(!t||(S.battle&&S.battle.kind==='trial'))re
         bestPop(m,`Legyőzted: ${m.n}!`,`${TROPHY[tr]} ${nt?`Új ${TROPHY_N[tr]} trófea!`:`${TROPHY_N[tr]} fokozaton`} · +${x} XP, +${g} ${T().cur}<br><span class="tiny">Vigyázz: ha újra elköveted a hibát, feltámad.</span>`,'win')}}
     else b.streak=0}}
 const bestAlive=()=>BEST.filter(m=>S.best&&S.best[m.c]&&S.best[m.c].alive);
+const bestIsl=m=>m.tp==='nv'?3:2;   // v1.11l: melyik sziget szörnye
+const bestAliveHere=()=>bestAlive().filter(m=>bestIsl(m)===CUR_ISLAND);
+const islName=id=>(ISLANDS.find(i=>i.id===id)||{}).name||'';
+/* v1.11l: VÁNDORSZÖRNY (Laci döntése, dec. 16.) – a másik sziget élő szörnye néha „átúszik” a vegyes Arénába:
+   kb. minden 8. feladat, naponta legfeljebb 3, +50% XP; beleszámít a legyőzésbe, és harap is. */
+const VAND_P=1/8,VAND_DAY=3;
+function vandPick(l){const d=today();if(!S.vand||S.vand.d!==d)S.vand={d,n:0};if(S.vand.n>=VAND_DAY||Math.random()>=VAND_P)return null;
+  const ms=bestAlive().filter(m=>bestIsl(m)!==CUR_ISLAND&&(!m.l3||l===3));if(!ms.length)return null;
+  const m=pick(ms),tp=m.tp==='*'?pick(m.k.includes('fel')?['betus','zk']:['betus']):m.tp,dir=tp==='zk'?(m.k.includes('ki')?'ki':'fel'):'mix';
+  S.vand.n++;return {tp,dir,m}}
 const bestShown=()=>BEST.filter(m=>m.tp!=='nv'||islOpen(3)||(S.best&&S.best[m.c]));   // v1.11: rejtve, amíg a sziget zárva
-function bestiaryOpen(){const th=T();S.best=S.best||{};
-  const cards=bestShown().map(m=>{const b=S.best[m.c];const met=b&&b.bites;
+function bestiaryOpen(tab){const th=T();S.best=S.best||{};
+  const isls=[...new Set(bestShown().map(bestIsl))].sort((a,b)=>(b===CUR_ISLAND)-(a===CUR_ISLAND)||ISLANDS.findIndex(i=>i.id===a)-ISLANDS.findIndex(i=>i.id===b));
+  tab=isls.includes(+tab)?+tab:isls[0];const here=tab===CUR_ISLAND;
+  const tabs=isls.length>1?`<p class="btabs">${isls.map(id=>{const al=bestAlive().filter(m=>bestIsl(m)===id).length;return `<button class="btn sm ${id===tab?'':'ghost'}" data-btab="${id}">${islName(id)}${al?` · ${al} él`:''}</button>`}).join(' ')}</p>`:'';
+  const shown=bestShown().filter(m=>bestIsl(m)===tab);
+  const cards=shown.map(m=>{const b=S.best[m.c];const met=b&&b.bites;
     return `<div class="bcard ${met?(b.alive?'alive':'beaten'):'unmet'}"><div class="bimg"><img src="${bestImg(m)}" alt=""></div>
       <h4>${met?m.n:'???'}</h4>${met?`<div class="tiny brule">${m.rule}<br><code>${m.ex}</code></div>
-      <div class="bst">${b.alive?`<span class="pill r">él · ${b.streak}/${BEST_WIN}</span>`:`<span class="pill g">legyőzve</span>`}${b.trophy?` <span title="legjobb trófea">${TROPHY[b.trophy]}</span>`:''}</div>
+      <div class="bst">${b.alive?`<span class="pill r">él · ${b.streak}/${BEST_WIN}</span>${here?'':' <span class="tiny">– a szigetén vár rád, de néha átúszik az Arénádba 🌊</span>'}`:`<span class="pill g">legyőzve</span>`}${b.trophy?` <span title="legjobb trófea">${TROPHY[b.trophy]}</span>`:''}</div>
       <div class="tiny" style="opacity:.75">Harapások: ${b.bites}${b.wins?` · győzelmek: ${b.wins}`:''}</div>`:'<div class="tiny" style="opacity:.7">Még nem találkoztatok. Remélhetőleg nem is fogtok.</div>'}</div>`}).join('');
-  const met=BEST.filter(m=>S.best[m.c]&&S.best[m.c].bites).length,alive=bestAlive().length;
+  const met=shown.filter(m=>S.best[m.c]&&S.best[m.c].bites).length,alive=shown.filter(m=>S.best[m.c]&&S.best[m.c].alive).length;
   hlpOpen(`<h2>📖 Bestiárium</h2><p class="tiny">Minden tipikus hibának saját szörnye van. Ha elköveted a hibát, megharap. <b>Legyőzöd</b>, ha ${BEST_WIN}-ször egymás után, segítség nélkül jól oldasz meg ilyen feladatot – a trófea a fokozattól függ (🥉 1. · 🥈 2. · 🥇 3.). A Próbán a Bestiárium nem számít, és semmit nem veszítesz miatta.</p>
-    <p><b>${met}/${bestShown().length}</b> szörnnyel találkoztál, <b>${alive}</b> él még.${alive?' Az Arénában bekapcsolhatod a 🏹 <b>Vadászat</b> módot: a saját szörnyeid feladatai jönnek, +20% XP-ért.':''}</p>
+    ${tabs}<p><b>${islName(tab)}:</b> <b>${met}/${shown.length}</b> szörnnyel találkoztál, <b>${alive}</b> él még.${alive?(here?' Az Arénában bekapcsolhatod a 🏹 <b>Vadászat</b> módot: az itteni szörnyeid feladatai jönnek, +20% XP-ért.':' Rájuk a saját szigetükön vadászhatsz (hajózz vissza), de a vegyes Arénában néha átúsznak hozzád is: az ilyen feladat +50% XP-t ér.'):''}</p>
     <div class="bgrid">${cards}</div><p><button class="btn" data-hlp="close">Bezárás</button></p>`)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-btab]');if(t)bestiaryOpen(t.dataset.btab)});   // v1.11l: Bestiárium-fejezetek
 /* v1.8: SZINTLÁDA – minden szintlépés után a diák választ: arany / AP / gyógyitalok */
 function chestOpts(){const l=S.clvl;return [{k:'gold',ic:'💰',t:`${40+10*l} arany`},{k:'ap',ic:'🔮',t:`+${S.ap>=apMax()?'0 (tele vagy!)':Math.min(5,apMax()-S.ap)} AP`},{k:'pot',ic:'🧪',t:'2 gyógyital'}]}
 function chestCheck(){if(!(S.lvChest>0)||S.battle||$('chestov')||$('hpov')||$('hlpov')||$('loginov'))return;
@@ -1879,11 +1898,11 @@ function focusBarHTML(){const open=islandTopics(),opts=Object.entries(FOCUS).fil
   if(S.focus&&!FOCUS[S.focus])S.focus=null;
   return `<p class="huntbar focusbar"><span class="tiny"><b>🎯 Célzott edzés:</b></span> <button class="btn sm ${S.focus?'ghost':''}" data-act="focus:">Vegyes</button>${opts.map(([k,f])=>` <button class="btn sm ${S.focus===k?'':'ghost'}" data-act="focus:${k}">${f.n}</button>`).join('')}
     <span class="tiny">${S.hunt?'Vadászat közben a szörnyeid feladatai jönnek.':S.focus?'Csak ilyen feladatok jönnek: −25% XP és arany, zsákmány nincs. A Próba és a dolgozat vegyes – a vegyes Aréna erre készít.':'Vegyes: minden nyitott leckéből – teljes jutalom.'}</span></p>`}
-function huntBarHTML(){const n=bestAlive().length,met=BEST.some(m=>S.best&&S.best[m.c]&&S.best[m.c].bites);
+function huntBarHTML(){const n=bestAliveHere().length,met=BEST.some(m=>S.best&&S.best[m.c]&&S.best[m.c].bites);
   return `<p class="huntbar"><button class="btn ${S.hunt&&n?'':'ghost'}" data-act="hunt" ${n?'':'disabled'}>🏹 Vadászat: ${S.hunt&&n?'BE':'KI'}</button> <span class="tiny">${n?`${n} élő szörnyed van – vadászaton az ő feladataik jönnek, +20% XP.`:met?'Minden szörnyedet legyőzted! 🎉 Ha valamelyik feltámad, itt vadászhatsz rá.':'Még egy szörny sem harapott meg. Ha egy hibád szörnnyé válik, itt vadászhatsz rá (+20% XP).'}</span> <button class="btn ghost sm" data-act="bestiary">📖 Bestiárium</button></p>`}
 /* Vadászat: az Arénában a saját élő szörnyeid feladattípusa jön (+20% XP) */
 function huntPick(l){if(!S.hunt)return null;const open=islandTopics();
-  const ms=bestAlive().filter(m=>(m.tp==='*'||open.includes(m.tp))&&(!m.l3||l===3));if(!ms.length)return null;
+  const ms=bestAliveHere().filter(m=>(m.tp==='*'||open.includes(m.tp))&&(!m.l3||l===3));   // v1.11l: csak az aktuális sziget szörnyeiif(!ms.length)return null;
   const m=pick(ms);let tp=m.tp==='*'?pick(m.k.includes('fel')&&open.includes('zk')?['betus','zk']:['betus']):m.tp;
   const dir=tp==='zk'?(m.k.includes('ki')?'ki':'fel'):'mix';return {tp,dir,m}}
 
@@ -1901,7 +1920,7 @@ function nvShow(on){['expr','pens','subst','form','kp','kpToggle'].forEach(id=>{
 const nvExam=()=>S.battle&&S.battle.exam&&S.mode==='trial'&&!S.battle.over;
 function nvRenderTask(t){
   nvShow(true);const box=nvBox(),exam=nvExam(),pr=S.mode==='practice';
-  $('qlabel').textContent=t.kind==='asztal'?`📐 Szerkesztőasztal · ${'★'.repeat(t.level)}`:'⚡ Gyors feladat';
+  $('qlabel').textContent=(t.vand?'🌊 Vándorszörny · ':'')+(t.kind==='asztal'?`📐 Szerkesztőasztal · ${'★'.repeat(t.level)}`:'⚡ Gyors feladat');
   t.logText=t.kind==='asztal'?t.g.plain:t.quick.plain;$('expr').textContent=t.logText;
   const key=t.uid+'|'+(t.done?1:0)+'|'+(exam?1:0);
   if(t.kind==='asztal'){
@@ -2143,8 +2162,11 @@ function attack(l){
   if((b.kind==='trial'||b.kind==='gate')&&l<(b.req||2))return;
   const hp=b.kind!=='trial'?huntPick(l):null;
   const fo=!hp&&b.kind==='arena'&&b.focus?FOCUS[b.focus]:null;   // v1.10: Célzott edzés (Ádám ötlete)
-  const fg=!hp&&!fo&&b.kind==='arena'?forgeTask(l):null;
-  const tps=islandTopics();b.task=b.kind==='trial'?genB(l,b.topic||'betus','mix'):hp?genB(l,hp.tp,hp.dir):fo?genB(l,fo.tp,fo.dir):fg&&tps.includes('betus')?fg:genB(l,pick(tps),'mix');if(hp)b.task.hunt=hp.m.c;if(fo)b.task.focus=true;render();focusAns();
+  const vd=!hp&&!fo&&b.kind==='arena'?vandPick(l):null;   // v1.11l: Vándorszörny
+  const fg=!hp&&!fo&&!vd&&b.kind==='arena'?forgeTask(l):null;
+  const tps=islandTopics();b.task=b.kind==='trial'?genB(l,b.topic||'betus','mix'):hp?genB(l,hp.tp,hp.dir):fo?genB(l,fo.tp,fo.dir):vd?genB(l,vd.tp,vd.dir):fg&&tps.includes('betus')?fg:genB(l,pick(tps),'mix');if(hp)b.task.hunt=hp.m.c;if(fo)b.task.focus=true;
+  if(vd){b.task.vand=vd.m.c;{const az=w=>/^[AEIOUÁÉÍÓÖŐÚÜŰ]/.test(w)?'az':'a',isn=islName(bestIsl(vd.m)).replace(/ szigete$/,'');banner(`🌊 Átúszott ${az(vd.m.n)} ${vd.m.n} ${az(isn)} ${isn} szigetéről! Ez a feladat +50% XP-t ér.`)}}
+  render();focusAns();
 }
 const HINT_F=[1,.5,.25];
 function onHint(){
@@ -2227,11 +2249,13 @@ document.addEventListener('click',e=>{
   else if(a.startsWith('ttopic-')){S.trialTopic=a.slice(7);render()}
   else if(a==='trial-here'){S.trialTopic=S.topic;S.battle=null;S.mode='trial';render();window.scrollTo({top:0,behavior:'smooth'})}
   else if(a==='priv-add'){const id='p'+Date.now();S.privs.push({id,name:'Új kiváltság',desc:'Leírás…',lvl:2,ap:10,limit:'none',cls:'',test:false,on:true});render();const d=document.querySelector('details.teacher');if(d)d.open=true}
-  else if(a.startsWith('priv-')){const p=S.privs.find(x=>x.id===a.slice(5));if(!p||S.clvl<p.lvl||S.ap<privCost(p)||(p.limit!=='none'&&usedInPeriod(p)>=1)||(p.test&&pendingTest())||(p.cls&&p.cls!==S.cls))return;
-    S.ap-=privCost(p);const now=new Date();S.coupons.push({id:'c'+now.getTime(),pid:p.id,name:p.name,code:couponCode(),date:now.toLocaleDateString('hu-HU'),week:weekKey(now),month:monthKey(now),test:!!p.test,done:null});
+  else if(a.startsWith('priv-')){const p=S.privs.find(x=>x.id===a.slice(5));if(p&&!PHYS_PRIVS.includes(p.id)&&couponOpen()>=COUPON_MAX){banner(`Egyszerre legfeljebb ${COUPON_MAX} kuponod lehet. Használd fel vagy váltsd vissza valamelyiket a Kuponjaim között.`);return}if(!p||S.clvl<p.lvl||S.ap<privCost(p)||(p.limit!=='none'&&usedInPeriod(p)>=1)||(p.test&&pendingTest())||(p.cls&&p.cls!==S.cls))return;
+    S.ap-=privCost(p);const now=new Date();S.coupons.push({id:'c'+now.getTime(),pid:p.id,name:p.name,code:couponCode(),date:now.toLocaleDateString('hu-HU'),week:weekKey(now),month:monthKey(now),test:!!p.test,done:null,ap:privCost(p)});
     sfx('coin');const bt=()=>{let t=$('buyToast');if(!t){t=document.createElement('div');t.id='buyToast';document.body.appendChild(t)}t.innerHTML=`<b>🔮 Megkaptad: ${esc(p.name)}</b><span>−${privCost(p)} AP · maradt: ${S.ap} AP</span><small>A kuponod lent van, a Kuponjaim között – az órán nyomd meg rajta a Most használom gombot.</small>`;t.className='show';clearTimeout(buyToast.t);buyToast.t=setTimeout(()=>t.className='',5200)};bt();
     banner(`Kiváltság: ${p.name} (−${privCost(p)} AP, maradt ${S.ap} AP). A kuponod ${T().guildIn} van, a Kuponjaim között.`);render()}
   else if(a.startsWith('cextra-')){couponExtra(a.slice(7))}
+  else if(a.startsWith('cret-ap-')){couponReturn(a.slice(8),'ap')}
+  else if(a.startsWith('cret-fund-')){couponReturn(a.slice(10),'fund')}
   else if(a.startsWith('cuse-cancel-')){couponUse(a.slice(12),true)}
   else if(a.startsWith('cuse-')){couponUse(a.slice(5))}
   else if(a.startsWith('fund-')){fundGive(parseInt(a.slice(5))||0)}
@@ -2659,7 +2683,8 @@ const BG_IMG={
 'fantasy_torony':'Képek/varazslotorony.webp',
 };
 (function(){
-  const pick=(t,k)=>BG_IMG[t+'_'+k];
+  const BG3={arena:'Képek/arena-tervezok.webp',bolt:'Képek/bolt-tervezok.webp',torony:'Képek/ceh-tervezok.webp'};   // v1.11i: a Tervezők szigetének belső terei
+  const pick=(t,k)=>t==='fantasy'&&CUR_ISLAND===3&&BG3[k]||BG_IMG[t+'_'+k];
   const img=(src,vb,par)=>`<image href="${src}" x="0" y="0" width="1600" height="893" preserveAspectRatio="${par||'xMidYMid slice'}"/>`;
   const _st=stageBgSVG,_ar=arenaBgSVG,_sh=shopSceneSVG,_pr=privSceneSVG;
   stageBgSVG=t=>{const s=pick(t,'kezdo');return s?`<svg class="bg" viewBox="0 0 1600 893" preserveAspectRatio="xMidYMax slice">${img(s)}</svg>`:_st(t)};
@@ -3776,7 +3801,8 @@ function trialTopicsFor(id){const isl=ISLANDS.find(i=>i.id===id);const plays=id=
 let LIBCFG={concepts:{},titles:[]};
 const LIBV={view:'shelf',id:null,tab:'lap',qs:null,i:0,sel:[],res:[],fb:null,deck:null,flip:false,known:0};
 const libReady=()=>typeof LIB_CONCEPTS!=='undefined';
-const libIsOpen=id=>!ACC||LIBCFG.concepts[id]==='open';          // vendég/bemutató módban minden kész lap nyitva
+const libIsOpen=id=>{const c=typeof LIB_BY_ID!=='undefined'&&LIB_BY_ID[id];if(c&&c.island&&!islOpen(c.island))return false;   // v1.11: rejtett sziget fogalma senkinek sem nyílik
+  return !ACC||LIBCFG.concepts[id]==='open'};          // vendég/bemutató módban minden kész lap nyitva
 const libSt=id=>(S.lib||{})[id]||{};
 const libTitle=n=>(LIBCFG.titles&&LIBCFG.titles[n-1])||LIB_DEFAULT_TITLES[n]||`${n}. fogalom`;
 const libCode=c=>c.n?c.n+'.':c.id;
@@ -3785,8 +3811,9 @@ function libIsland(){return libReady()?LIB_CONCEPTS.filter(c=>c.island===CUR_ISL
 const libIslName=(suf)=>{const n=(ISLANDS.find(i=>i.id===CUR_ISLAND)||{}).name||'';const w=n.replace(/szigete$/,suf);return (/^[AEIOUÁÉÍÓÖŐÚÜŰ]/.test(w)?'az ':'a ')+w};
 function libSeals(){return libIsland().filter(c=>libSt(c.id).seal).length}
 function libScene(){
+  if(CUR_ISLAND===3)return `<div class="scene libscene"><svg class="scenesvg" viewBox="0 250 1600 600"><image href="Képek/konyvtar-tervezok.webp" x="0" y="0" width="1600" height="893" preserveAspectRatio="xMidYMid slice"/></svg></div>`;   // v1.11i: a Könyvtáros a képen van
   return `<div class="scene libscene"><svg class="scenesvg" viewBox="0 165 1600 600"><image href="Képek/konyvtar.webp" x="0" y="0" width="1600" height="893" preserveAspectRatio="xMidYMid slice"/>
-    <image href="Karakterek/konyvtaros.webp" x="1170" y="255" width="290" height="500"/></svg></div>`;
+    <image href="Karakterek/konyvtaros.webp" x="1230" y="290" width="330" height="569"/></svg></div>`;
 }
 function libSay(){
   const open=libIsland().filter(c=>libIsOpen(c.id)),n=libSeals(),all=libIsland().length;
@@ -3804,7 +3831,7 @@ function libShelfHTML(){
       <span class="lst">${!op?'🔒 hamarosan az órán':typeof STAMPS!=='undefined'&&STAMPS[c.id]?`🏛 órai pecsét is · ${new Date(STAMPS[c.id]).toLocaleDateString('hu-HU')}`:st.seal?`🏅 pecsét · ${esc(st.seal)}`:st.tries?`${st.tries}. próbálkozás után · legjobb ${st.best}/${LIB_Q_N}`:'nyitva'}</span></button>`};
   return `${libScene()}<div class="lvl story-l" style="margin-top:10px">Bölcsességek Könyvtára <span class="apchip">🏅 ${libSeals()} / ${isl.length}</span></div>
    <div class="libsay"><b>A Könyvtáros:</b> ${libSay()}</div>
-   <h4 class="libh">${(s=>s[0].toUpperCase()+s.slice(1))(libIslName('szigetének'))} fogalmai</h4><div class="libgrid">${isl.map(tile).join('')}</div>
+   <h4 class="libh">${(s=>s[0].toUpperCase()+s.slice(1))(libIslName('szigetének'))} fogalmai</h4>${isl.some(c=>c.grp)?[...new Set(isl.map(c=>c.grp||''))].map(g=>`${g?`<div class="libgrp">${esc(g)}</div>`:''}<div class="libgrid">${isl.filter(c=>(c.grp||'')===g).map(tile).join('')}</div>`).join(''):`<div class="libgrid">${isl.map(tile).join('')}</div>`}
    <details class="libexam"><summary>A szóbeli vizsga 45 fogalma</summary>
     <p class="tiny">A vizsgán ebből hármat húzol. A 45. a JOKER: azt te választod. A fogalmak akkor nyílnak meg, amikor órán sorra kerülnek.</p>
     <div class="libnums">${others.map(n=>{const c=LIB_CONCEPTS.find(x=>x.n===n),op=c&&libIsOpen(c.id),st=c?libSt(c.id):{};
@@ -3816,6 +3843,7 @@ function libCardHTML(){
   let body='';
   if(LIBV.tab==='lap')body=`<div class="liblap">
      ${c.defs.map(d=>`<div class="libdef ${d.own?'own':''}"><span class="ldl">${d.own?'Meghatározás':'📕 Tankönyvi meghatározás'}</span>${esc(d.t)}</div>`).join('')}
+     ${c.fig?`<div class="libfig">${c.fig}</div>`:''}
      <p><b>Magyarázat.</b> ${c.expl}</p>
      <p><b>Példa:</b></p><ul>${c.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
      <p><b>Ellenpélda, tipikus hiba:</b></p><ul>${c.counter.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
@@ -3868,7 +3896,7 @@ function libQuizHTML(c){
   else if(q.type==='multi')ans=`<div class="libopts">${q.opts.map((o,i)=>{const on=LIBV.sel.includes(i);return `<button type="button" class="libopt multi ${on?'on':''} ${done?(q.ok.includes(i)?'right':(on?'wrong':'')):''}" data-lib="tog:${i}" ${done?'disabled':''}>${on?'☑':'☐'} ${o}</button>`}).join('')}</div>
      ${done?'':`<p><button class="btn" data-lib="multi-ok">Kész</button></p>`}`;
   else ans=`${Array.from({length:q.fields||1},(_,k)=>`${q.labels?`<label class="flabel">${q.labels[k]}</label>`:''}<input class="libin" id="libin${k}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(q.ph||'')}" ${done?'disabled':''} value="${esc((LIBV.raw||[])[k]||'')}">`).join('')}
-     <p class="tiny" style="margin:4px 0 0">Hatvány: x² vagy x^2. Szorzás: 3 · 4 vagy 3*4.</p>
+     ${q.num?'':'<p class="tiny" style="margin:4px 0 0">Hatvány: x² vagy x^2. Szorzás: 3 · 4 vagy 3*4.</p>'}
      ${done?'':`<p><button class="btn" data-lib="inp-ok">Ellenőrzés</button></p>`}`;
   const fb=LIBV.fb;
   return `<div class="libprog">${LIBV.qs.map((_,i)=>`<span class="dot ${i<LIBV.res.length?(LIBV.res[i]?'g':'r'):''} ${i===LIBV.i?'cur':''}"></span>`).join('')}<span class="tiny">${LIBV.i+1}. kérdés / ${LIBV.qs.length}${q.hunt?' · 🔎 hibavadászat':q.def?' · 📕 meghatározás':''}</span></div>
@@ -4022,6 +4050,9 @@ function bossApply(d){
 /* KUPONOK (v1.9): 3 hét után lejárnak (a nyomtatott jutalmak nem), 3 azonos sima kupon → 1 extra kupon,
    beváltás: a diák az órán megnyomja a „Most használom” gombot → a tanárnál felugrik, ő hagyja jóvá. */
 const COUPON_DAYS=21;
+const COUPON_MAX=3;   // v1.11l (Laci): egyszerre legfeljebb 3 nyitott kupon – több úgysem fér bele az órákba
+const BREAKS=[['2026-12-19','2027-01-04'],['2027-03-25','2027-04-05']];   // v1.11l: tanítási szünetek (2026/27-es tanév rendje) – ezalatt nem fogy a kuponok ideje
+const couponExp=start=>{let e=start+COUPON_DAYS*864e5;for(const [a,b] of BREAKS){const s=new Date(a+'T00:00:00').getTime(),t=new Date(b+'T00:00:00').getTime();if(start<t&&e>s)e+=t-Math.max(s,start)}return e};
 const PHYS_PRIVS=['k8','k9'];   // hősmatrica, 3D-s társ: nyomtatási sor, nem jár le
 const EXTRAS={
   p3:{id:'x-p3',name:'Lakoma',desc:'Egy órán te és két általad választott osztálytársad is ehettek (csendben, rendet hagyva).'},
@@ -4030,12 +4061,15 @@ const EXTRAS={
   k6:{id:'x-k6',name:'Hívj meg valakit',desc:'Az óra utolsó 5 percében te és a padtársad is csendben telefonozhattok.'}};
 const EXTRA_BY_ID=Object.fromEntries(Object.entries(EXTRAS).map(([k,x])=>[x.id,{...x,base:k}]));
 const cMs=c=>{const n=parseInt(String(c.id||'').slice(1));return isFinite(n)?n:Date.now()};
-const cExp=c=>PHYS_PRIVS.includes(c.pid)?null:cMs(c)+COUPON_DAYS*864e5;
+const cExp=c=>PHYS_PRIVS.includes(c.pid)?null:couponExp(cMs(c));
+const couponOpen=()=>S.coupons.filter(c=>cLive(c)&&!PHYS_PRIVS.includes(c.pid)).length;
+const couponVal=c=>{if(c.ap)return c.ap;const x=EXTRA_BY_ID[c.pid],p=S.privs.find(q=>q.id===(x?x.base:c.pid));return p?(x?3:1)*p.ap:0};
 const cExpired=c=>{const x=cExp(c);return !!x&&Date.now()>x};
 const cLive=c=>!c.done&&!c.conv&&!cExpired(c);
 const fmtD=ms=>new Date(ms).toLocaleDateString('hu-HU',{month:'long',day:'numeric'});
 const PRINT_TXT={sor:'🖨️ nyomtatásra vár',nyomtatas:'🖨️ épp nyomtatódik',kesz:'📦 elkészült – a Mestertől átveheted',atadva:'átadva'};
 function couponStatus(c){
+  if(c.ret)return c.ret==='fund'?'visszaváltva – az Osztálykasszába került':'visszaváltva AP-ra';
   if(c.conv)return 'átváltva extra kuponra';
   if(c.done)return `<b>beváltva</b> (${c.done})`;
   if(PHYS_PRIVS.includes(c.pid))return `<b>${PRINT_TXT[c.print||'sor']}</b>`;
@@ -4048,13 +4082,16 @@ function couponsHTML(){
   const ex=Object.entries(groups).filter(([,a])=>a.length>=3).map(([pid,a])=>{const x=EXTRAS[pid];
     return `<div class="shopitem extra"><div style="font-size:1.8rem">✨</div><div class="grow"><h4>Extra kupon: ${x.name}</h4><div class="tiny">${esc(x.desc)}</div><div class="tiny">3 db „${esc(a[0].name)}” kuponod van – becserélheted egy extra kuponra.</div></div>
       <button class="btn" data-act="cextra-${pid}">3 → ${x.name}</button></div>`}).join('');
+  const over=couponOpen()>COUPON_MAX,fundOk=!!(ACC&&FUND&&!FUND.reached_at&&!FUND.closed_at&&FUND.mine<FUND.cap);
+  const overBox=over?`<div class="introbox" style="border-color:#c8962e"><b>Túl sok kuponod van (${couponOpen()}).</b> Egyszerre legfeljebb ${COUPON_MAX} lehet nálad, mert ennyit tudsz felhasználni az órákon. Válaszd ki, melyiktől válsz meg: visszakapod az árát AP-ban${fundOk?', vagy beteheted az Osztálykasszába':''}. Amíg több van nálad, mint ${COUPON_MAX}, újat nem vehetsz.</div>`:'';
   const list=S.coupons.slice().sort((a,b)=>(cLive(b)-cLive(a))||(cMs(b)-cMs(a))).map(c=>{const live=cLive(c),phys=PHYS_PRIVS.includes(c.pid);
+    const ret=over&&live&&!phys&&!c.req&&couponVal(c)?`<div class="tiny" style="margin-top:4px"><button class="btn ghost sm" data-act="cret-ap-${c.id}">↩ Visszaváltom: +${couponVal(c)} AP</button>${fundOk?` <button class="btn ghost sm" data-act="cret-fund-${c.id}">💰 Kasszába (${couponVal(c)} AP)</button>`:''}</div>`:'';
     const btn=!live||phys?'':!ACC?`<button class="btn ghost" data-act="redeem-${c.id}" style="font-size:.8rem;padding:6px 10px">Tanár: beváltva</button>`
       :c.req?`<button class="btn ghost" data-act="cuse-cancel-${c.id}" style="font-size:.8rem;padding:6px 10px">Mégse</button>`
       :`<button class="btn" data-act="cuse-${c.id}" style="font-size:.85rem;padding:6px 12px">Most használom</button>`;
     return `<div class="shopitem coupon ${live?'':'used'} ${c.from?'xtra':''}"><div class="code">${c.code}</div>
-      <div class="grow"><h4>${c.from?'✨ ':''}${esc(c.name)}</h4><div class="tiny">${c.date} · ${couponStatus(c)}</div></div>${btn}</div>`}).join('');
-  return ex+list+`<p class="tiny">A kupont az órán használd fel: nyomd meg a <b>Most használom</b> gombot, és a Mester a gépén jóváhagyja. A kuponok ${COUPON_DAYS} nap után lejárnak (a nyomtatott jutalmak nem). 3 egyforma kuponból extra kupon lehet.</p>`}
+      <div class="grow"><h4>${c.from?'✨ ':''}${esc(c.name)}</h4><div class="tiny">${c.date} · ${couponStatus(c)}</div>${ret}</div>${btn}</div>`}).join('');
+  return overBox+ex+list+`<p class="tiny">A kupont az órán használd fel: nyomd meg a <b>Most használom</b> gombot, és a Mester a gépén jóváhagyja. A kuponok ${COUPON_DAYS} nap után lejárnak – a szünetek nem számítanak bele, a nyomtatott jutalmak pedig nem járnak le. Egyszerre legfeljebb ${COUPON_MAX} kuponod lehet. 3 egyforma kuponból extra kupon lehet.</p>`}
 async function couponUse(id,cancel){
   const c=S.coupons.find(x=>x.id===id);if(!c||!ACC)return;
   if(!navigator.onLine){banner('Ehhez internet kell.');return}
@@ -4062,6 +4099,19 @@ async function couponUse(id,cancel){
     const d=await rpc(cancel?'student_coupon_cancel':'student_coupon_use',{p_token:ACC.token,p_cid:id});applyServer(d);
     if(!cancel){banner('Elküldve a Mesternek – ha jóváhagyja, itt is beváltottra vált.');couponPoll()}render()}
   catch(e){banner(/not_synced/.test(e.message)?'A kupon még nem jutott el a szerverre – próbáld újra pár másodperc múlva.':/not_live/.test(e.message)?'Ez a kupon már nem használható fel.':'Nem sikerült elküldeni, próbáld újra.')}}
+async function couponReturn(id,mode){   // v1.11l: a korlát fölötti kupon visszaváltása (AP vagy Osztálykassza)
+  const c=S.coupons.find(x=>x.id===id);if(!c||!cLive(c)||c.req||PHYS_PRIVS.includes(c.pid)||couponOpen()<=COUPON_MAX)return;
+  const v=couponVal(c);if(!v)return;
+  if(!ACC){c.conv=true;c.ret='ap';S.ap+=v;banner(`↩ Visszaváltva: +${v} AP.`);if(typeof save==='function')save();render();return}
+  if(!navigator.onLine){banner('Ehhez internet kell.');return}
+  try{if(!c.sent)await sync({force:true});
+    const d=await rpc('student_coupon_return',{p_token:ACC.token,p_cid:id});c.conv=true;c.ret='ap';S.ap+=v;applyServer(d);
+    let msg=`↩ Visszaváltva: ${c.name} · +${v} AP`;
+    if(mode==='fund'&&FUND&&!FUND.reached_at&&!FUND.closed_at){try{const r=await rpc('student_fund_give',{p_token:ACC.token,p_fund:FUND.id,p_ap:v});S.ap-=r.given;FUND=r.fund;c.ret='fund';
+        try{localStorage.setItem('mk-fund',JSON.stringify(FUND))}catch(e){}msg=`💰 ${r.given} AP az Osztálykasszába került${r.given<v?`, a maradék ${v-r.given} AP nálad marad (elérted a befizetési határt)`:''}.`}
+      catch(e){msg+=` – a kasszába most nem sikerült betenni (${/cap/.test(e.message)?'elérted a befizetési határt':'próbáld a kasszánál'}), az AP nálad van.`}}
+    sfx('coin');banner(msg);if(typeof save==='function')save();render()}
+  catch(e){banner(/not_live/.test(e.message)?'Ez a kupon már nem váltható vissza.':/not_synced/.test(e.message)?'A kupon még nem jutott el a szerverre – próbáld újra pár másodperc múlva.':'Nem sikerült, próbáld újra.')}}
 function couponPoll(){clearTimeout(couponPoll.t);let n=0;const tick=async()=>{if(!S.coupons.some(c=>c.req&&!c.done)||++n>30)return;await sync({pull:true});if(S.mode==='guild')render();couponPoll.t=setTimeout(tick,10000)};couponPoll.t=setTimeout(tick,8000)}
 function couponExtra(pid){
   const x=EXTRAS[pid],src=S.coupons.filter(c=>c.pid===pid&&cLive(c)&&!c.req).sort((a,b)=>cMs(a)-cMs(b)).slice(0,3);if(!x||src.length<3)return;
@@ -4407,7 +4457,11 @@ const CHANGELOG=[
     {t:'⚡ Az Arénában és a Küszöbőröknél gyors geometriai feladatok jönnek: melyik vonal ez, hova esik a metszéspont, mi a következő lépés, szögszámítás.'},
     {t:'🗝️ Próba a Tervezők szigetén: feladatsor Beadom gombbal, menet közbeni visszajelzés nélkül – mint a dolgozat. Az 5-öshöz két jó szerkesztés kell, és az egyik adatokból indul.'},
     {t:'📖 Négy új szörny a Bestiáriumban: Vonalcserélő Kaméleon, Kurtakörzős Törpe, Kancsal Küklopsz és Szakaszfogoly Pók.'},
-    {t:'📚 Az Alapkövek terén a geometriai fogalmak a Könyvtárba kerülnek – pecsétekért, mint az Alkimisták szigetén.'}]},
+    {t:'📚 Az Alapkövek terén a geometriai fogalmak a Könyvtárba kerülnek – pecsétekért, mint az Alkimisták szigetén.'},
+    {t:'📖 A Bestiárium szigetenként lapozható. Az Alkimisták szigetének élő szörnyei a szigetükön várnak rád – de néha 🌊 átúsznak a vegyes Arénádba (naponta legfeljebb 3-szor): az ilyen feladat +50% XP-t ér, és beleszámít a legyőzésükbe.'}]},
+  {v:'1.10.4',date:'2026. december 17.',title:'Kuponok: rend a zsebben',items:[
+    {t:'🎟️ Egyszerre legfeljebb 3 kuponod lehet – nagyjából ennyit tudsz felhasználni az órákon. Ha most több van nálad, a fölöttieket a Kuponjaim között visszaválthatod: visszakapod az árukat AP-ban, vagy beteheted őket az Osztálykasszába (A Mester titkos órája).'},
+    {t:'❄️ A szünetekben nem fogy a kuponjaid ideje: a téli és a tavaszi szünet napjai nem számítanak bele a 3 hétbe.'}]},
   {v:'1.10.1',date:'2026. december 16.',title:'Hajóút a szigetek között',items:[
     {t:'🗺️ A szigetek új nevet kaptak, és abban a sorrendben állnak, ahogy bejárjuk őket: Alkimisták → Tervezők → Óriások → Építőmesterek → Kereskedők szigete.'},
     {t:'⛵ Ha megnyílik egy új sziget, a Kapitány hajója visz át oda. A korábbi szigetekre később vissza is hajózhatsz, például hogy a szakaszvizsga előtt újra gyakorolj. A hajóút bármikor kihagyható.'}]},
