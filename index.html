@@ -179,6 +179,12 @@ body.mode-falu aside{display:none}
 body.mode-falu main>section.card{padding:0;overflow:hidden;background:#3c5a2c}
 .fwrap{position:relative;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:16px}
 .falu{position:relative;isolation:isolate;width:100%;aspect-ratio:1376/768;user-select:none;-webkit-user-select:none}
+/* v1.10.5 Téli álom */
+.frz{max-width:560px;margin:18px auto;padding:22px 20px;text-align:center;border-radius:16px;background:linear-gradient(180deg,#f1f8fd,#dcebf6);border:2px solid #b7d3e8;color:#22384a}
+.frz h2{margin:6px 0 10px}.frz p{line-height:1.5}.frzic{font-size:3rem;line-height:1}
+.fsnow{position:absolute;inset:0;z-index:4;pointer-events:none;background-color:rgba(226,239,251,.18);background-image:radial-gradient(3px 3px at 20px 30px,#fff 50%,transparent 52%),radial-gradient(2px 2px at 80px 120px,#fff 50%,transparent 52%),radial-gradient(4px 4px at 150px 60px,rgba(255,255,255,.9) 50%,transparent 52%),radial-gradient(2px 2px at 200px 190px,#fff 50%,transparent 52%),radial-gradient(3px 3px at 110px 210px,#fff 50%,transparent 52%);background-size:240px 240px;animation:fsnow 16s linear infinite}
+@keyframes fsnow{to{background-position:60px 240px,30px 240px,-40px 240px,20px 240px,-20px 240px}}
+@media (prefers-reduced-motion:reduce){.fsnow{animation:none}}
 .falu>img.fmap{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .fbld{position:absolute;border:0;background:transparent;border-radius:30%;cursor:pointer;padding:0}
 .fbld:hover,.fbld:focus-visible{background:radial-gradient(closest-side,rgba(255,240,180,.35),transparent);outline:none}
@@ -1334,9 +1340,9 @@ function activeEvents(){
 }
 const fxMul=k=>activeEvents().reduce((m,e)=>m*((e.fx||{})[k]||1),1);
 const fxSum=k=>activeEvents().reduce((m,e)=>m+((e.fx||{})[k]||0),0);
-const goldMul=()=>fxMul('gold');
+const goldMul=()=>ARCH()?0:fxMul('gold');   // v1.10.5: lezárt szigeten nincs arany
 const REST_GAP=5,REST_N=20,restMul=()=>typeof cur==='function'&&cur()&&cur().rest?2:1;
-const xpMul=l=>fxMul('xp')*(l===3?fxMul('brave'):1)*(typeof cur==='function'&&cur()&&cur().hunt?1.2:1)*(typeof cur==='function'&&cur()&&cur().vand?1.5:1)*(typeof cur==='function'&&cur()&&cur().focus?.75:1)*(typeof restMul==='function'?restMul():1);
+const xpMul=l=>(ARCH()?0:1)*fxMul('xp')*(l===3?fxMul('brave'):1)*(typeof cur==='function'&&cur()&&cur().hunt?1.2:1)*(typeof cur==='function'&&cur()&&cur().vand?1.5:1)*(typeof cur==='function'&&cur()&&cur().focus?.75:1)*(typeof restMul==='function'?restMul():1);
 /* v1.7 Erőkorlát: a tárgyakból és a társból egy bónusztípus összesen legfeljebb +20% (gyógyítás: +6 életerő/jó válasz). A szintből jövő sebzés nem számít bele. */
 const BONUS_CAP={dmg:.20,crit:.20,gold:.20,hp:.20,heal:6};
 const bonusRaw=k=>gearFx(k)+petFx(k);
@@ -1347,6 +1353,7 @@ const shopPrice=k=>Math.round(PRICES[k]*fxMul('shop'));
 const privCost=p=>Math.max(1,Math.round(p.ap*fxMul('kupon')));
 function evDesc(e){return (e.d||'').replace('{e0}',T().arena[0].n)}
 function applyDayBonus(){
+  if(FROZEN())return;
   const today=isoDay();S.evGifts=S.evGifts||{};let msg=[];
   for(const e of activeEvents()){const fx=e.fx||{},k=today+':'+e.id;if((fx.ap||fx.arany)&&!S.evGifts[k]){S.evGifts[k]=1;
     if(fx.ap){S.ap=Math.min(apMax(),S.ap+fx.ap);msg.push(`+${fx.ap} AP`)}if(fx.arany){S.gold+=fx.arany;msg.push(`+${fx.arany} ${T().cur}`)}}}
@@ -1369,7 +1376,7 @@ function evCardHTML(){
   return `<div class="evcard evseal"><span class="evic evlock">🧰</span><div><b>Mai esemény: lepecsételt láda</b><br><span>${DAY.mathDay&&DAY.hour<15?'A mai esemény a matekórán nyílik ki.':'Mindjárt kinyílik…'}${two}</span>${who}${tk}</div></div>`;
 }
 async function dayFetch(){
-  if(!ACC||!navigator.onLine)return;
+  if(!ACC||!navigator.onLine||FROZEN())return;
   try{
     let d=await rpc('student_day',{p_token:ACC.token});
     if(!d.opened&&(!d.mathDay||d.hour>=15)){const e=mkPickEvent({ora:false,recent:d.recent||[]}),h=mkHoliday(d.day);
@@ -1389,7 +1396,7 @@ function dayReveal(){
 }
 /* a Mester elhagyott varázspálcája: aznap mindenkinél ugyanott van a faluban */
 function wandHTML(){
-  if(!fxSum('palca')||S.wandDay===isoDay())return '';
+  if(FROZEN()||!fxSum('palca')||S.wandDay===isoDay())return '';
   const r=mkDateRnd(isoDay()+'palca'),x=12+r()*76,y=38+r()*48;
   return `<button class="fwand" data-act="wand" style="left:${x}%;top:${y}%" aria-label="Varázspálca">🪄</button>`;
 }
@@ -1410,11 +1417,11 @@ function weekKey(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMo
 const monthKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1);
 const usedInPeriod=p=>p.limit==='none'?0:S.coupons.filter(c=>c.pid===p.id&&(p.limit==='week'?c.week===weekKey():c.month===monthKey())).length;
 const isoDay=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function regenAP(){ // tanítási naponként (H–P) +apDay(), legfeljebb apMax()
-  const today=isoDay();if(!S.apDate){S.apDate=today;return}
+function regenAP(){ // tanítási naponként (H–P) +apDay(), legfeljebb apMax(); v1.10.5: szünetben és Téli álom alatt nem
+  if(FROZEN())return;const today=isoDay();if(!S.apDate){S.apDate=today;return}
   if(S.apDate>=today)return;
   const d=new Date(S.apDate+'T12:00:00');let gain=0;
-  while(isoDay(d)<today){d.setDate(d.getDate()+1);const wd=d.getDay();if(wd>=1&&wd<=5)gain+=apDay()}
+  while(isoDay(d)<today){d.setDate(d.getDate()+1);const wd=d.getDay();if(wd>=1&&wd<=5&&!inBreak(isoDay(d)))gain+=apDay()}
   S.ap=Math.max(S.ap,Math.min(apMax(),S.ap+gain));S.apDate=today;
 }
 function couponCode(){const a='ABCDEFGHJKLMNPRSTUVXYZ23456789';return Array.from({length:4},()=>a[Math.floor(Math.random()*a.length)]).join('')}
@@ -1463,7 +1470,7 @@ function guardFor(l){const g=GUARDS[l]||{n:l>30?`${l-30}. Örök Őr`:`A(z) ${l}
   return {lvl:l,name:g.n,col:g.c,hp:base[0],hit:base[1],gold:base[2],req:GATE_REQ(l),img:`Szornyek/kuszobor-${l}.webp`}}
 const gateReady=()=>S.xp>=xpNeed();
 const gateMercy=l=>1-.1*Math.min(3,(S.gateFails||{})[l]||0);   // vereségenként −10% életerő, legfeljebb −30%
-function addXP(n){S.xp+=n;
+function addXP(n){if(FROZEN())return;S.xp+=n;
   if(gateReady()&&S.gateNote!==S.clvl){S.gateNote=S.clvl;const g=guardFor(S.clvl+1);banner(`Megvan az XP a ${g.lvl}. szinthez! Az Arénában vár rád a Küszöbőr: ${g.name}.`)}}
 const HEAL_OK=20,HEAL_PART=10;
 function regenHP(){const d=isoDay();if(S.hp==null||S.hpDay!==d){S.hp=hpMax();S.hpDay=d}S.hp=Math.min(S.hp,hpMax())}
@@ -1483,6 +1490,17 @@ const SB={url:'https://mqckkudxqxyskvxwtunr.supabase.co',key:'sb_publishable_sQo
 const SB_ON=()=>!!(SB.url&&SB.key);
 let ACC=null;try{ACC=JSON.parse(localStorage.getItem('mk-session')||'null')}catch(e){}
 const TESTER=()=>!!(ACC&&ACC.nick==='Tanuló');   // v1.11: Laci tesztfiókja – neki a még zárt Tervezők szigete is nyitva van
+/* v1.10.5 TÉLI ÁLOM (Laci, dec. 17.): a tanár befagyasztja a játékot (config.freeze.on) – senki nem szerezhet jegyet, XP-t, aranyat, AP-t.
+   Nyitva marad: a falu (nézelődés), a Könyvtár (olvasás, kártyák – kikérdezés nélkül), a Hősöm lap, a Bestiárium, a szavazás.
+   A Tanuló tesztfiókra nem vonatkozik. A szerver is őrzi (supabase/v1.10.5-teli-alom.sql), így a régi, gyorsítótárból futó app sem szerez semmit. */
+let FREEZE=null,CLOSED_WHY=null;
+const FROZEN=()=>!!(FREEZE&&FREEZE.on)&&!TESTER();
+const FROZEN_MODES=['practice','arena','trial','shop','guild','map'];
+/* Lezárt sziget (config.islands[id]==='archive', Laci, dec. 17.): ott már csak gyakorolni lehet – XP, arany, jegy nem jár, az Aréna és a Próba zárva */
+const ARCH=()=>ISL_CFG[CUR_ISLAND]==='archive';
+/* tanítási szünetek (ugyanaz, mint a kuponlejáratnál a szerveren): ezeken a napokon nem töltődik AP */
+const SCHOOL_BREAKS=[['2026-12-19','2027-01-03'],['2027-03-25','2027-04-04']];
+const inBreak=d=>SCHOOL_BREAKS.some(([a,b])=>d>=a&&d<=b);
 if(!SB_ON())ACC=null;
 const saveKey=()=>ACC?'matek7-kaland-u-'+ACC.id:'matek7-kaland-v1';
 /* v1.7.3 mentésvédelem: az össz-XP sosem csökken – ezzel döntjük el, melyik mentés a jó */
@@ -1511,6 +1529,8 @@ function applyState(d){if(!d)return;
 function render(){
   if(SND.unlocked)musicSync();
   if(S.mode==='falu'&&!faluOK())S.mode='map';
+  if(FROZEN()&&FROZEN_MODES.includes(S.mode)){CLOSED_WHY={why:'freeze',from:S.mode};S.battle=null;S.mode='closed'}   // v1.10.5: Téli álom
+  else if(ARCH()&&(S.mode==='arena'||S.mode==='trial')&&!(S.battle&&!S.battle.over)){CLOSED_WHY={why:'arch',from:S.mode};S.battle=null;S.mode='closed'}
   const th=T();document.body.className=S.theme+(S.mode==='falu'||(S.mode==='map'&&islandOK())?' mode-falu':'');
   const nvW=S.topic==='nv'||CUR_ISLAND===3&&S.topic!=='betus'&&S.topic!=='zk'||CUR_ISLAND===3&&!['practice'].includes(S.mode);$('worldName').textContent=nvW?'Tervezők szigete':th.world;$('worldSub').textContent=nvW?'2. sziget · Geometria':S.topic==='zk'?th.sub.replace(TOPICS.betus,TOPICS.zk):th.sub;
   $('emblem').innerHTML=th.emblem;$('goldIcon').innerHTML=th.icon;
@@ -1548,6 +1568,8 @@ function renderChar(){
 const SHOPFOOT=()=>{const th=T();return ACC?'':`<p class="rules" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn ghost" data-act="demo-gold" style="padding:4px 10px;font-size:.8rem">Tesztgomb: +200 ${th.cur}</button><button class="btn ghost" data-act="demo-xp" style="padding:4px 10px;font-size:.8rem">Tesztgomb: +200 XP</button><button class="btn ghost" data-act="demo-day" style="padding:4px 10px;font-size:.8rem">Tesztgomb: +1 tanítási nap (AP)</button></p>`};
 function renderMode(){
   const th=T(),v=$('modeView'),f=$('modeFoot');
+  if(S.mode==='closed'){if(!CLOSED_WHY||CLOSED_WHY.why==='freeze'&&!FROZEN()||CLOSED_WHY.why==='arch'&&!ARCH()){S.mode=CLOSED_WHY&&CLOSED_WHY.from||'falu';CLOSED_WHY=null;render();return}
+    v.innerHTML=closedHTML();if(f)f.innerHTML='';return}
   if(S.mode==='lib'){libRender();return}
   if(S.mode==='falu'){v.innerHTML=faluHTML();if(f)f.innerHTML='';requestAnimationFrame(faluAfter);return}
   if(S.mode==='map'&&islandOK()){v.innerHTML=islandHTML();if(f)f.innerHTML='';requestAnimationFrame(islandAfter);return}
@@ -1555,9 +1577,9 @@ function renderMode(){
   if(S.mode==='practice'&&S.topic==='nv'){v.innerHTML=nvPracticeHTML();f.innerHTML=nvRulesHTML();return}
   if(S.mode==='practice'){
     const zk=S.topic==='zk',chips=[['betus','','Összevonás'],...(zkOpen()?[['zk','fel','Zárójelbontás'],['zk','ki','Kiemelés'],['zk','mix','Oda-vissza']]:[])];
-    v.innerHTML=`${evCardHTML()}${chips.length>1?`<div class="topics">${chips.map(([tp,d,n])=>`<button type="button" class="tchip ${S.topic===tp&&(!d||S.dir===d)?'on':''}" data-act="topic-${tp}${d?'-'+d:''}">${n}</button>`).join('')}</div>`:''}
+    v.innerHTML=`${ARCH()?'<p class="introbox">🏝️ <b>Lezárt sziget:</b> az Alkimisták szigetén már csak gyakorolsz – XP, arany és jegy nem jár. Az új kalandok, a Küszöbőrök és a Próbák a Tervezők szigetén várnak.</p>':''}${evCardHTML()}${chips.length>1?`<div class="topics">${chips.map(([tp,d,n])=>`<button type="button" class="tchip ${S.topic===tp&&(!d||S.dir===d)?'on':''}" data-act="topic-${tp}${d?'-'+d:''}">${n}</button>`).join('')}</div>`:''}
      <div class="lvl story-l">${zk?TOPICS.zk+' · ':''}${S.level}. fokozat · ${th.tiers[S.level-1]}</div><p class="introbox">${(zk?th.zkStory:th.story)[S.level-1]}${zk?` <b>Most: ${S.dir==='fel'?'zárójelbontás':S.dir==='ki'?'kiemelés':'oda-vissza – hol bontani, hol kiemelni kell'}.</b>`:''}</p>
-     <div class="track">${[1,2,3].map(l=>`<button type="button" class="step ${l===S.level?'cur':l<=S.max?'done':''}" data-act="tier-${l}">${l}. ${th.tiers[l-1]}<span class="rw">${reward(l)} ${th.cur} · ${Math.round(XPB[l]*decay(l))} XP</span></button>`).join('')}</div><p class="tiny" style="margin:2px 0 0">Bármelyik fokozaton kezdhetsz – kattints rá!</p>
+     <div class="track">${[1,2,3].map(l=>`<button type="button" class="step ${l===S.level?'cur':l<=S.max?'done':''}" data-act="tier-${l}">${l}. ${th.tiers[l-1]}<span class="rw">${ARCH()?'csak gyakorlás':`${reward(l)} ${th.cur} · ${Math.round(XPB[l]*decay(l))} XP`}</span></button>`).join('')}</div><p class="tiny" style="margin:2px 0 0">Bármelyik fokozaton kezdhetsz – kattints rá!</p>
      <div class="meters"><span>Sorozat <span class="dots">${Array.from({length:upNeed()},(_,i)=>`<span class="dot ${i<S.streak?'g':''}"></span>`).join('')}</span></span>
       <span>Hibák <span class="dots">${Array.from({length:DOWN},(_,i)=>`<span class="dot ${i<S.miss?'r':''}"></span>`).join('')}</span></span>
       <span>${S.level<S.max?`<b>Visszakapaszkodás:</b> itt most csak töredék jutalom jár`:''}</span></div>`;
@@ -1789,7 +1811,8 @@ function forgeAnalyze(raw){const p=parseExpr(raw,'abcdefghijklmnopqrstuvwxyz'.sp
   const hard=terms.some(t=>t.c.n<0||t.c.d!==1)||m.size<keys.size;
   return {terms,m,level:hard?2:1}}
 async function forgeFetch(force){if(!ACC||!SB_ON())return;if(!force&&Date.now()-FORGE.at<600000)return;FORGE.at=Date.now();
-  let r;try{r=await rpc('forge_list',{p_token:ACC.token})}catch(e){return}if(!r||!r.pool)return;FORGE.pool=r.pool;FORGE.mine=r.mine||[];
+  let r;try{r=await rpc('forge_list',{p_token:ACC.token})}catch(e){return}if(!r||!r.pool)return;FORGE.pool=r.pool;FORGE.mine=r.mine||[];if(FROZEN())return;   // v1.10.5: a kovácsjutalom a szünet után jön meg
+  
   S.forgeSeen=S.forgeSeen||{};let add=0;FORGE.mine.forEach(x=>{const was=S.forgeSeen[x.id]||0;if(x.solved>was)add+=x.solved-was;S.forgeSeen[x.id]=x.solved});
   if(add){const d=isoDay();if(!S.forgeDay||S.forgeDay.d!==d)S.forgeDay={d,g:0};const g=Math.min(add*3,30-S.forgeDay.g);
     if(g>0){S.gold+=g;S.forgeDay.g+=g;banner(`⚒️ A kovácsod dolgozik: osztálytársaid ${add}× oldották meg a feladatodat. +${g} ${T().cur}!`)}}save()}
@@ -1849,8 +1872,8 @@ function bestOnAnswer(t,r,halfway){if(!t||(S.battle&&S.battle.kind==='trial'))re
     const b=S.best&&S.best[m.c];if(!b||!b.alive)continue;
     if(r.status==='correct'&&!t.hint&&!t.half){b.streak++;
       if(b.streak>=BEST_WIN){b.alive=false;b.streak=0;b.wins=(b.wins||0)+1;const tr=t.level;const nt=tr>(b.trophy||0);b.trophy=Math.max(b.trophy||0,tr);
-        const x=30*tr,g=20*tr;S.gold+=g;addXP(x);sfx('win');
-        bestPop(m,`Legyőzted: ${m.n}!`,`${TROPHY[tr]} ${nt?`Új ${TROPHY_N[tr]} trófea!`:`${TROPHY_N[tr]} fokozaton`} · +${x} XP, +${g} ${T().cur}<br><span class="tiny">Vigyázz: ha újra elköveted a hibát, feltámad.</span>`,'win')}}
+        const x=ARCH()?0:30*tr,g=ARCH()?0:20*tr;S.gold+=g;addXP(x);sfx('win');
+        bestPop(m,`Legyőzted: ${m.n}!`,`${TROPHY[tr]} ${nt?`Új ${TROPHY_N[tr]} trófea!`:`${TROPHY_N[tr]} fokozaton`}${x?` · +${x} XP, +${g} ${T().cur}`:' · (lezárt sziget – jutalom nélkül)'}<br><span class="tiny">Vigyázz: ha újra elköveted a hibát, feltámad.</span>`,'win')}}
     else b.streak=0}}
 const bestAlive=()=>BEST.filter(m=>S.best&&S.best[m.c]&&S.best[m.c].alive);
 const bestIsl=m=>m.tp==='nv'?3:2;   // v1.11l: melyik sziget szörnye
@@ -1881,7 +1904,7 @@ function bestiaryOpen(tab){const th=T();S.best=S.best||{};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-btab]');if(t)bestiaryOpen(t.dataset.btab)});   // v1.11l: Bestiárium-fejezetek
 /* v1.8: SZINTLÁDA – minden szintlépés után a diák választ: arany / AP / gyógyitalok */
 function chestOpts(){const l=S.clvl;return [{k:'gold',ic:'💰',t:`${40+10*l} arany`},{k:'ap',ic:'🔮',t:`+${S.ap>=apMax()?'0 (tele vagy!)':Math.min(5,apMax()-S.ap)} AP`},{k:'pot',ic:'🧪',t:'2 gyógyital'}]}
-function chestCheck(){if(!(S.lvChest>0)||S.battle||$('chestov')||$('hpov')||$('hlpov')||$('loginov'))return;
+function chestCheck(){if(FROZEN()||!(S.lvChest>0)||S.battle||$('chestov')||$('hpov')||$('hlpov')||$('loginov'))return;
   const o=document.createElement('div');o.id='chestov';o.className='overlay show';o.style.zIndex=99980;
   o.innerHTML=`<div class="ovcard" style="max-width:420px;text-align:center"><h2>🎁 Szintláda</h2><p>Gratulálok a <b>${S.clvl}. szinthez</b> – rangod: <b>${rankName(S.clvl)}</b>! Válassz egyet:</p>
     <div class="chestopts">${chestOpts().map(x=>`<button class="btn ghost" data-chest="${x.k}"><span style="font-size:1.8rem">${x.ic}</span><br>${x.t}</button>`).join('')}</div>${S.lvChest>1?`<p class="tiny">Még ${S.lvChest-1} láda vár.</p>`:''}</div>`;
@@ -1972,7 +1995,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nv],[data-
 function nvPracticeHTML(){const th=T(),d=S.ndir||'mix';
   return `${evCardHTML()}<div class="topics">${Object.entries(GEO.DIRS).map(([k,n])=>`<button type="button" class="tchip ${d===k?'on':''}" data-act="topic-nv-${k}">${n}</button>`).join('')}</div>
    <div class="lvl story-l">Körzőtorony · ${S.level}. fokozat · ${th.tiers[S.level-1]}</div><p class="introbox">${NV_STORY[S.level-1]}</p>
-   <div class="track">${[1,2,3].map(l=>`<button type="button" class="step ${l===S.level?'cur':l<=S.max?'done':''}" data-act="tier-${l}">${l}. ${th.tiers[l-1]}<span class="rw">${reward(l)} ${th.cur} · ${Math.round(XPB[l]*decay(l))} XP</span></button>`).join('')}</div><p class="tiny" style="margin:2px 0 0">Bármelyik fokozaton kezdhetsz – kattints rá!</p>
+   <div class="track">${[1,2,3].map(l=>`<button type="button" class="step ${l===S.level?'cur':l<=S.max?'done':''}" data-act="tier-${l}">${l}. ${th.tiers[l-1]}<span class="rw">${ARCH()?'csak gyakorlás':`${reward(l)} ${th.cur} · ${Math.round(XPB[l]*decay(l))} XP`}</span></button>`).join('')}</div><p class="tiny" style="margin:2px 0 0">Bármelyik fokozaton kezdhetsz – kattints rá!</p>
    <div class="meters"><span>Sorozat <span class="dots">${Array.from({length:upNeed()},(_,i)=>`<span class="dot ${i<S.streak?'g':''}"></span>`).join('')}</span></span>
     <span>Feladások <span class="dots">${Array.from({length:DOWN},(_,i)=>`<span class="dot ${i<S.miss?'r':''}"></span>`).join('')}</span></span>
     <span>${S.level<S.max?`<b>Visszakapaszkodás:</b> itt most csak töredék jutalom jár`:''}</span></div>`}
@@ -2051,7 +2074,7 @@ function practiceResult(t,r,entry){
     const f=decay(t.level)*HINT_F[t.hint]*(t.half?.5:1);
     const g=Math.round(BASE[t.level]*f*goldMul()),x=Math.round(XPB[t.level]*f*xpMul(t.level));
     S.gold+=g;S.miss=0;entry.gain=`+${g}`;const healed=healHP(HEAL_OK*(S.cls==='gyogyito'?2:1));
-    t.fb={cls:'ok',html:`<b class="big">${pick(t.topic==='nv'?NV_OK:th.ok)}</b> +${g} ${th.cur}, +${x} XP${t.hint?` (${t.hint===1?'fél':'negyed'} jutalom a segítség miatt)`:''}${t.half?' (fél jutalom: elsőre félúton akadtál)':''}${t.rest?` · 💪 dupla XP – pihent bónusz${S.rest?` (még ${S.rest})`:' (ez volt az utolsó)'}`:''}${r.note?`<br><span class="tiny">💡 ${r.note}</span>`:''}${healed?` · <b>+${healed} HP</b>${S.hp>=hpMax()?' (teljesen felgyógyultál)':''}`:''}${petFeed()}`};
+    t.fb={cls:'ok',html:`<b class="big">${pick(t.topic==='nv'?NV_OK:th.ok)}</b> ${ARCH()?'<span class="tiny">(lezárt sziget – jutalom nélkül)</span>':`+${g} ${th.cur}, +${x} XP`}${t.hint&&!ARCH()?` (${t.hint===1?'fél':'negyed'} jutalom a segítség miatt)`:''}${t.half?' (fél jutalom: elsőre félúton akadtál)':''}${t.rest?` · 💪 dupla XP – pihent bónusz${S.rest?` (még ${S.rest})`:' (ez volt az utolsó)'}`:''}${r.note?`<br><span class="tiny">💡 ${r.note}</span>`:''}${healed?` · <b>+${healed} HP</b>${S.hp>=hpMax()?' (teljesen felgyógyultál)':''}`:''}${petFeed()}`};
     if(!t.hint&&!t.half)S.streak++;
     if(S.streak>=upNeed()){S.streak=0;
       if(S.level<3){S.level++;if(S.level>S.max){S.max=S.level;banner(th.up(th.tiers[S.level-1]))}else banner(th.back(th.tiers[S.level-1]))}
@@ -2062,7 +2085,7 @@ function practiceResult(t,r,entry){
     const g=Math.round(BASE[t.level]*f*goldMul()),x=Math.round(XPB[t.level]*f*xpMul(t.level));
     S.gold+=g;addXP(x);S.streak=0;entry.gain=`+${g}`;
     const healed=healHP(HEAL_PART*(S.cls==='gyogyito'?2:1));
-    t.fb={cls:'info',html:`<b class="big">Részben jó – fél jutalom.</b> +${g} ${th.cur}, +${x} XP${healed?`, +${healed} HP`:''}${petFeed()}<br>${stepReport(r)}${myAnsHTML(t)}<div class="anssol">✅ ${solutionHTML(t)}</div>`};
+    t.fb={cls:'info',html:`<b class="big">Részben jó${ARCH()?'.':' – fél jutalom.'}</b> ${ARCH()?'':`+${g} ${th.cur}, +${x} XP`}${healed?`, +${healed} HP`:''}${petFeed()}<br>${stepReport(r)}${myAnsHTML(t)}<div class="anssol">✅ ${solutionHTML(t)}</div>`};
   }else{
     S.streak=0;S.miss++;entry.gain='';
     t.fb={cls:'bad',html:isTwo(t)?`${stepReport(r)}${myAnsHTML(t)}<div class="anssol">✅ ${solutionHTML(t)}</div>`:`<b>${r.err}.</b> ${r.explain}${myAnsHTML(t)}<div class="anssol">✅ ${solutionHTML(t)}</div>`};
@@ -2151,6 +2174,7 @@ function endBattle(win){
   }
 }
 function startBattle(kind,i,trialId){
+  if(FROZEN()||ARCH()){render();return}
   const th=T();
   if(kind==='gate'){if(exhausted()||!gateReady())return;const g=guardFor(S.clvl+1),hp=Math.round(g.hp*gateMercy(g.lvl)*fxMul('hp'));
     S.battle={kind,idx:g.lvl%3,lvl:g.lvl,req:g.req,img:g.img,name:g.name,col:g.col,emax:hp,ehp:hp,hit:g.hit,gold:Math.round(g.gold*goldMul()*(1+bonus('gold'))),xp:0,pmax:hpMax(),php:S.hp,blocks:gearSlot('off')==='h_pajzs'?SHIELD_BLOCKS:0,task:null,over:false};}
@@ -2243,6 +2267,7 @@ document.addEventListener('click',e=>{
   else if(a.startsWith('gender-')){S.gender=a.slice(7)==='l'?'l':'f';if(typeof save==='function')save();render();classChooser();return}
   else if(a==='letters'){closeHeroPanel();lettersOpen()}
   else if(a==='bestiary'){closeHeroPanel();bestiaryOpen()}
+  else if(a==='frz-lib'){S.mode='lib';LIBV.view='shelf';render();window.scrollTo({top:0,behavior:'smooth'})}
   else if(a==='forge'){closeHeroPanel();forgeFetch(true).finally(()=>forgeOpen())}
   else if(a.startsWith('focus:')){S.focus=a.slice(6)||null;render()}
   else if(a==='hunt'){S.hunt=!S.hunt;banner(S.hunt?'🏹 Vadászat mód bekapcsolva: a saját szörnyeid feladatai jönnek, +20% XP-ért.':'Vadászat mód kikapcsolva.');render()}
@@ -3509,14 +3534,29 @@ const FALU=[   // v1.6: új falutérkép (Képek/falu2.webp), koordináták a 25
  {k:'cehaz',m:'guild',ic:'📜',name:'Varázslócéh',fn:'Kiváltságok',key:'6',rect:[1573,683,2181,1310],lbl:FP(1872,711),door:FP(1694,1310),path:[FP(1479,899),FP(1535,1236)]},
  {k:'konyvtar',m:'lib',ic:'📚',name:'Bölcsességek Könyvtára',fn:'Könyvtár',key:'7',rect:[1039,917,1385,1438],lbl:FP(1142,1095),door:FP(1310,1400),path:[FP(1432,899),FP(1442,1310)]},
 ];
+/* v1.10.5 TÉLI ÁLOM és lezárt sziget: a zárt helyszín helyett ez a lap jelenik meg */
+const CLOSED_NAMES={practice:'A gyakorlás',arena:'Az Aréna',trial:'A Próba',shop:'A Bolt',guild:'A céh (kiváltságok, kuponok)',map:'A Városkapu (térkép)'};
+function frzCardHTML(){return `<div class="evcard evseal"><span class="evic">❄️</span><div><b>Téli álom</b><br><span>Az Alkimisták szigetének kalandja véget ért. A szünetben senki nem szerezhet jegyet, XP-t, aranyat vagy AP-t. Januárban új szigettel folytatjuk!</span></div></div>`}
+function closedHTML(){
+  const w=CLOSED_WHY||{why:'freeze'};
+  if(w.why==='arch')return `<div class="frz"><div class="frzic">🏝️</div><h2>Az Alkimisták szigete lezárult</h2>
+    <p>Itt már csak <b>gyakorolni</b> lehet – XP, arany és jegy nem jár. ${CLOSED_NAMES[w.from]||'Ez a hely'} az új szigeten vár rád, a Küszöbőrökkel együtt: a Térképen koppints a sziget fülére, és a hajó átvisz.</p>
+    <p><button class="btn" data-m="map">🧭 Térkép</button> <button class="btn ghost" data-m="practice">Gyakorlás itt</button></p></div>`;
+  return `<div class="frz"><div class="frzic">❄️</div><h2>Téli álom</h2>
+    <p><b>${CLOSED_NAMES[w.from]||'Ez a hely'} most zárva.</b> Az Alkimisták szigetének kalandja véget ért, a falu téli álmot alszik: a szünetben senki nem szerezhet jegyet, XP-t, aranyat vagy AP-t.</p>
+    <p>Januárban folytatjuk, egy új szigettel. Addig a <b>Könyvtárban</b> lapozgathatsz, a <b>Hősöm</b> lapon és a <b>Bestiáriumban</b> nézelődhetsz.</p>
+    <p class="tiny">A haladásod, a tárgyaid, a társaid és a kuponjaid megvannak – a kuponok ideje a szünetben nem fogy.</p>
+    <p><button class="btn" data-m="falu">Vissza a faluba</button> <button class="btn ghost" data-act="frz-lib">📚 Könyvtár</button></p></div>`;
+}
 let fPos=null,fBusy=false,fClsAsked=false;
 function faluBadge(k){
+  if(FROZEN()&&k!=='konyvtar')return '❄';
   if(k==='cehaz'){const n=S.coupons.filter(c=>cLive(c)&&!PHYS_PRIVS.includes(c.pid)).length;return n?String(n):''}
   if(k==='gyak'&&exhausted())return '❤';
   return '';
 }
 function faluHTML(){
-  return `<div class="fev">${bossCardHTML()}${evCardHTML()}${pollCardHTML()}</div><div class="fwrap" id="fwrap"><div class="falu" id="falu"><img class="fmap" src="${faluImg()}" alt="A falu" draggable="false">
+  return `<div class="fev">${FROZEN()?frzCardHTML():bossCardHTML()+evCardHTML()}${pollCardHTML()}</div><div class="fwrap" id="fwrap"><div class="falu" id="falu"><img class="fmap" src="${faluImg()}" alt="A falu" draggable="false">${FROZEN()?'<div class="fsnow"></div>':''}
    ${FALU.map(b=>{const [x0,y0,x1,y1]=b.rect,bd=faluBadge(b.k);return `<button class="fbld" data-fb="${b.k}" aria-label="${b.fn}: ${fName(b)}" style="left:${x0/FW*100}%;top:${y0/FH*100}%;width:${(x1-x0)/FW*100}%;height:${(y1-y0)/FH*100}%"></button>
    <div class="flbl ${bd?'badge':''}" data-bd="${bd}" id="fl-${b.k}" style="left:${b.lbl[0]}%;top:${b.lbl[1]}%"><i>${b.ic}</i><span>${b.fn}<small>${fName(b)}</small></span></div>`}).join('')}
    <div class="flib" style="left:${FP(1479,1389)[0]}%;top:${FP(1479,1389)[1]}%"><img src="Karakterek/konyvtaros.webp" alt=""></div>${wandHTML()}<div class="fwalker" id="fhero" title="A hősöd – kattints rá!"><span class="fme">${CL()?clsName():T().hero} · ${S.clvl}. szint · ${rankName(S.clvl)}${petPending()?' · 🐾 új társ!':''}</span><div class="finner" id="fheroIn">${avatarSVG(S.theme,{...EQ(),cls:S.cls})}</div></div>
@@ -3798,7 +3838,8 @@ document.addEventListener('click',e=>{
   iGo(t.dataset.ispot);
 });
 /* a jegyes altémák egy adott szigeten (a tanár nyitja: config.trial_topics) */
-function trialTopicsFor(id){const isl=ISLANDS.find(i=>i.id===id);const plays=id===2?['betus','zk']:Array.isArray(isl.lessons)?isl.lessons.filter(l=>typeof l==='object'&&l.play&&l.st==='open').map(l=>l.play):[];
+function trialTopicsFor(id){if(ISL_CFG[id]==='archive')return [];   // v1.10.5: lezárt szigeten nincs Próba
+  const isl=ISLANDS.find(i=>i.id===id);const plays=id===2?['betus','zk']:Array.isArray(isl.lessons)?isl.lessons.filter(l=>typeof l==='object'&&l.play&&l.st==='open').map(l=>l.play):[];
   const open=plays.filter(tp=>tp==='betus'||tp==='zk'?ISLANDS.find(i=>i.id===2).lessons.some(l=>typeof l==='object'&&l.play===tp&&l.st==='open'):true);
   return TRIAL_TOPICS?open.filter(t=>TRIAL_TOPICS.includes(t)):open}
 
@@ -3952,7 +3993,7 @@ document.addEventListener('click',e=>{
   else if(a==='flip')LIBV.flip=!LIBV.flip;
   else if(a==='rate')libRate(+arg);
   else if(a==='cards-again')LIBV.deck=null;
-  else if(a==='start')libStart();
+  else if(a==='start'){if(FROZEN()){banner('❄️ Téli álom: a Könyvtáros kikérdezése januárban folytatódik. A fogalomlapokat és a kártyákat addig is lapozhatod.');return}libStart()}
   else if(a==='pick'){if(LIBV.fb&&!LIBV.fb.invalid)return;LIBV.sel=[+arg];const q=LIBV.qs[LIBV.i];libAnswer(+arg,null,libStrip(q.opts[+arg]))}
   else if(a==='tog'){const i=+arg,s=LIBV.sel;LIBV.sel=s.includes(i)?s.filter(x=>x!==i):s.concat(i);LIBV.fb=null}
   else if(a==='multi-ok'){if(!LIBV.sel.length){LIBV.fb={invalid:true,msg:'Jelölj meg legalább egyet!'}}else{const q=LIBV.qs[LIBV.i];libAnswer(LIBV.sel,null,LIBV.sel.map(i=>libStrip(q.opts[i])).join(', '))}}
@@ -4162,7 +4203,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('[data-pollprop]
 /* ================= ÉRTESÍTÉS: megvalósult ötlet, kijavított hiba (v1.6) ================= */
 let fbNewsAt=0;
 async function fbNews(){
-  if(!ACC||!SB_ON()||Date.now()-fbNewsAt<120000)return;fbNewsAt=Date.now();
+  if(!ACC||!SB_ON()||FROZEN()||Date.now()-fbNewsAt<120000)return;   // v1.10.5: az ötletjutalom a szünet után érkezikfbNewsAt=Date.now();
   let list;try{list=await rpc('student_fb_news',{p_token:ACC.token})}catch(e){return}
   if(!Array.isArray(list)||!list.length)return;
   S.fbGot=S.fbGot||[];const fresh=list.filter(x=>!S.fbGot.includes(x.id)),ids=list.map(x=>x.id);
@@ -4253,7 +4294,7 @@ function logEvent(t,r,raw,raw2){
     task:t.logText||($('expr').textContent+($('subst').textContent?'; '+$('subst').textContent:'')).replace(/\s+/g,' ').trim(),
     answer:isTwo(t)?raw+' → '+raw2:raw};
   if(b&&b.entries)b.entries.push({level:ev.level,task:ev.task,answer:ev.answer,status:ev.status,err:ev.err});
-  if(mode==='practice'||mode==='arena'||mode==='gate'){   // v1.10: pihent bónusz – legalább 5 nap szünet után 20 jó válaszig dupla XP
+  if((mode==='practice'||mode==='arena'||mode==='gate')&&!ARCH()){   // v1.10: pihent bónusz (v1.10.5: lezárt szigeten nem fogy el) – legalább 5 nap szünet után 20 jó válaszig dupla XP
     const d=isoDay();if(S.lastAct&&S.lastAct!==d&&petDays(S.lastAct,d)>=REST_GAP){S.rest=REST_N;banner(`💪 Pihent bónusz! ${petDays(S.lastAct,d)} nap szünet után a következő ${REST_N} jó válaszodért dupla XP jár. Üdv újra a szigeten!`)}
     S.lastAct=d;if(r.status==='correct'&&S.rest>0){t.rest=true;S.rest--}
     if(r.status==='correct'&&typeof xmasGift==='function')xmasGift()}
@@ -4265,11 +4306,13 @@ function logEvent(t,r,raw,raw2){
 function applyConfig(cfg){
   if(!cfg)return;
   LIBCFG={concepts:cfg.concepts||{},titles:Array.isArray(cfg.concept_titles)?cfg.concept_titles:[]};   // v1.6 Könyvtár
+  const wasF=FROZEN();FREEZE=cfg.freeze&&typeof cfg.freeze==='object'?cfg.freeze:null;   // v1.10.5: Téli álom
   TRIAL_TOPICS=Array.isArray(cfg.trial_topics)?cfg.trial_topics.slice():null;   // v1.7: jegyes altémák
   ISL_CFG=cfg.islands&&typeof cfg.islands==='object'?{...cfg.islands}:{};
   if(cfg.lessons)ISLANDS.forEach(i=>Array.isArray(i.lessons)&&i.lessons.forEach(l=>{if(typeof l==='object'&&l.play&&cfg.lessons[l.play])l.st=cfg.lessons[l.play]}));
   if(TESTER()){ISL_CFG[3]='open';ISLANDS.find(i=>i.id===3).lessons.forEach(l=>{if(l.play)l.st='open'});if(TRIAL_TOPICS&&!TRIAL_TOPICS.includes('nv'))TRIAL_TOPICS.push('nv')}   // v1.11: tesztfiók
   CUR_ISLAND=S.island||CUR_ISLAND;islFix();   // v1.10.1: szigetek
+  if(wasF&&!FROZEN()&&started&&typeof dayFetch==='function')setTimeout(dayFetch,800);   // feloldás után újra jön a napi láda
   if(Array.isArray(cfg.privs)&&cfg.privs.length){S.privs=cfg.privs.map(p=>({...p}));
     for(const d of PRIVILEGES)if(/^k\d+$/.test(d.id)&&!S.privs.some(p=>p.id===d.id))S.privs.push({...d})}   // v1.3: az új alapkiváltságok a mentett listához is
 }
@@ -4307,8 +4350,8 @@ async function sync(opt={}){
       if(sv&&preferServer(sv,opt.localAt)){applyState(sv);S.ptask=gen(S.level);adopted=true}
       NET.pulled=true;NET.dirty=true;
     }else if(d.state_rejected&&sv){
-      if(NET.sent.includes(+sv._at))NET.dirty=true;   // a szerveren a saját korábbi mentésünk van (pl. egy elveszett válasz miatt) – csak újraküldjük
-      else{applyState(sv);S.ptask=gen(S.level);adopted=true;banner('Egy másik eszközön (vagy lapon) frissebb mentésed van – azt töltöttem be, hogy semmi ne vesszen el.')}
+      if(NET.sent.includes(+sv._at)&&!d.frozen)NET.dirty=true;   // a szerveren a saját korábbi mentésünk van (pl. egy elveszett válasz miatt) – csak újraküldjük
+      else{applyState(sv);S.ptask=gen(S.level);adopted=true;banner(d.frozen?'❄️ Téli álom: a szünetben nem lehet XP-t, aranyat vagy AP-t szerezni – a legutóbbi mentésedet töltöttem vissza.':'Egy másik eszközön (vagy lapon) frissebb mentésed van – azt töltöttem be, hogy semmi ne vesszen el.')}
     }
     setBase(sv);
     applyServer(d);NET.status='ok';NET.last=new Date();setTimeout(fbNews,600);setTimeout(msgNews,900);setTimeout(petRenameCheck,1200);
@@ -4329,6 +4372,7 @@ async function startTrialOnline(i,tp,key){
   try{const id=await rpc('trial_start',{p_token:ACC.token,p_topic:tp,p_boss:key});startBattle('trial',i,id)}
   catch(e){if(/no_tries/.test(e.message)){S.tries[tKey(tp,key)]=0;banner(trialDef(key).per==='week'?'Ebből a témából erre a Főgonoszra ezen a héten elfogyott a próbálkozásod. Hétfőtől újra!':'Ebből a témából erre a Főgonoszra mára elfogyott a próbálkozásod. Holnap újra!');render()}
     else if(/already_done/.test(e.message)){banner('Ebből az altémából már megvan ez a jegy (vagy jobb). Nincs több próba belőle.');sync({pull:false});render()}
+    else if(/frozen/.test(e.message)){banner('❄️ Téli álom: a szünetben nincs Próba. Januárban folytatjuk!');render()}
     else if(/not_graded/.test(e.message)){banner('Ebből az altémából a tanár most nem ad jegyet.');render()}
     else banner('Most nem sikerült elérni a szervert. Próbáld újra egy kicsit később!')}
 }
@@ -4455,7 +4499,7 @@ boot();
 </script>
 <script>
 /* ================= VERZIÓ, SÚGÓ, VISSZAJELZÉS (v1.0) ================= */
-const APP_VERSION='1.11';
+const APP_VERSION='1.11';   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
 /* Új kiadásnál: APP_VERSION + a sw.js VERSION-je + egy új bejegyzés a lista ELEJÉRE.
    by: a diák beceneve, ha az ő ötlete volt (a Súgóban és az Újdonságok ablakban megjelenik). */
 const CHANGELOG=[
@@ -4470,6 +4514,10 @@ const CHANGELOG=[
     {t:'📖 Négy új szörny a Bestiáriumban: Vonalcserélő Kaméleon, Kurtakörzős Törpe, Kancsal Küklopsz és Szakaszfogoly Pók.'},
     {t:'📚 Az Alapkövek terén a geometriai fogalmak a Könyvtárba kerülnek – pecsétekért, mint az Alkimisták szigetén.'},
     {t:'📖 A Bestiárium szigetenként lapozható. Az Alkimisták szigetének élő szörnyei a szigetükön várnak rád – de néha 🌊 átúsznak a vegyes Arénádba (naponta legfeljebb 3-szor): az ilyen feladat +50% XP-t ér, és beleszámít a legyőzésükbe.'}]},
+  {v:'1.10.5',date:'2026. december 17.',title:'Téli álom',show:()=>!TESTER(),items:[
+    {t:'❄️ Az Alkimisták szigetének kalandja véget ért, a témazáró jegyek a helyükön. A falu téli álmot alszik: a szünetben senki nem szerezhet jegyet, XP-t, aranyat vagy AP-t – így senki nem húz el, és senki nem marad le, amíg pihensz.'},
+    {t:'📚 Közben is nyitva: a Könyvtár (fogalomlapok, kártyák), a Hősöm lap és a Bestiárium. A haladásod, a tárgyaid, a társaid és a kuponjaid megvannak, a kuponok ideje nem fogy.'},
+    {t:'🏝️ Januártól az Alkimisták szigete gyakorlóterep lesz: bármikor visszahajózhatsz oda gyakorolni, de ott már nem jár XP és jegy. Az új kalandok egy új szigeten várnak – hogy melyiken, az januárban kiderül.'}]},
   {v:'1.10.4',date:'2026. december 17.',title:'Kuponok: rend a zsebben',items:[
     {t:'🎟️ Egyszerre legfeljebb 3 kuponod lehet – nagyjából ennyit tudsz felhasználni az órákon. Ha most több van nálad, a fölöttieket a Kuponjaim között visszaválthatod: visszakapod az árukat AP-ban, vagy beteheted őket az Osztálykasszába (A Mester titkos órája).'},
     {t:'❄️ A szünetekben nem fogy a kuponjaid ideje: a téli és a tavaszi szünet napjai nem számítanak bele a 3 hétbe.'}]},

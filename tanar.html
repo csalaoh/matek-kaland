@@ -137,7 +137,8 @@ const LESSONS=[{key:'betus',name:'Betűs kifejezések: összevonás, helyettesí
 // v1.10.1: szigetek a játék sorrendjében; a II. mindig nyitva. ready:false = a sziget tartalma még nincs kész, nem nyitható.
 const ISLANDS_T=[{id:2,ch:'II.',name:'Alkimisták szigete',ready:true},{id:3,ch:'III.',name:'Tervezők szigete',ready:true},{id:4,ch:'IV.',name:'Óriások szigete',ready:false},
   {id:6,ch:'VI.',name:'Építőmesterek szigete',ready:false},{id:5,ch:'V.',name:'Kereskedők szigete',ready:false},{id:1,ch:'I.',name:'Rejtvények szigete',ready:false},{id:7,ch:'VII.',name:'Jóslatok szigete',ready:false}];
-const islandStateT=(c,id)=>id===2?'open':((c.config&&c.config.islands&&c.config.islands[id])||'soon');
+const islandStateT=(c,id)=>((c.config&&c.config.islands&&c.config.islands[id])||(id===2?'open':'soon'));   // v1.10.5: a II. sziget lehet 'archive' (csak gyakorlás)
+const freezeT=c=>c.config&&c.config.freeze&&c.config.freeze.on?c.config.freeze:null;
 const DEFAULT_PRIVS=[
   {id:'p1',name:'Zene önálló munkához',desc:'Egy órán fülhallgatóval zenét hallgathatsz önálló munka közben.',lvl:2,ap:10,limit:'none',cls:'',test:false,on:true},
   {id:'p3',name:'Ehetsz az órán',desc:'Egy órán ehetsz valamit (csendben, rendet hagyva).',lvl:3,ap:15,limit:'none',cls:'',test:false,on:true},
@@ -440,7 +441,12 @@ function manageHTML(){
   const privs=V.privDraft||(c.config&&Array.isArray(c.config.privs)&&c.config.privs.length?c.config.privs:DEFAULT_PRIVS).map(p=>({...p}));
   if(!V.privDraft)for(const d of DEFAULT_PRIVS)if(/^k\d+$/.test(d.id)&&!privs.some(p=>p.id===d.id))privs.push({...d});   // v1.3: új alapkiváltságok
   V.privDraft=privs;
+  const fz=freezeT(c);
   return `<h2>Kezelés – ${esc(c.name)}</h2>
+   <div class="box" style="margin:0 0 14px;${fz?'border-color:#7fb0d6;background:#eef6fc':''}"><h3 style="margin-top:0">❄️ Téli álom (befagyasztás)</h3>
+    ${fz?`<p><span class="pill y">BEFAGYASZTVA</span> ${fz.since?'– '+fmtDT(fz.since)+' óta':''}</p><p class="small muted">A diákok most nem szerezhetnek jegyet, XP-t, aranyat, AP-t és kupont: zárva a Gyakorlás, az Aréna, a Próba, a Bolt, a céh és a Városkapu; a Könyvtárban csak olvasni lehet, a napi láda és a pálca szünetel. A szerver is őrzi, a régi, gyorsítótárból futó appokra is hat. A <b>Tanuló</b> tesztfiókra nem vonatkozik.</p>
+     <p><button class="btn" id="btnFreezeOff">Feloldás – indul a játék</button></p><p class="small muted">Feloldás előtt: a Szigetek táblázatban nyisd meg az új szigetet, és állítsd az Alkimisták szigetét „Lezárva – csak gyakorlás” állásba; nézd át a Jegy a Próbán oszlopot.</p>`
+    :`<p class="small muted">Témazárás után (pl. a téli szünetre) befagyaszthatod a játékot: senki nem szerezhet jegyet, XP-t, aranyat, AP-t, amíg kézzel fel nem oldod. A haladás, a tárgyak és a kuponok megmaradnak. Ha éppen fut közös Főgonosz, azt előtte zárd le.</p><p><button class="btn" id="btnFreezeOn">Befagyasztás most</button></p>`}</div>
    ${st&&st.coupons.length?`<h3>Beváltásra váró kuponok (${st.coupons.filter(k=>!['k8','k9'].includes(k.priv_id)).length})</h3><p class="small muted">A diák az órán a „Most használom” gombbal kéri, ilyenkor itt felugrik egy ablak. A kuponok 3 hét után lejárnak és eltűnnek innen (a tanítási szünetek nem számítanak bele). Egy diáknál egyszerre legfeljebb 3 kupon lehet; a fölöttieket a diák visszaválthatja AP-ra vagy az Osztálykasszába. A 3D-s társ és a hősmatrica a Főgonosz fülön, a Nyomtatási sorban van.</p><table><thead><tr><th>Diák</th><th>Kiváltság</th><th>Kód</th><th>Mikor</th><th></th></tr></thead><tbody>
     ${st.coupons.filter(k=>!['k8','k9'].includes(k.priv_id)).map(k=>`<tr><td>${esc(k.nick)}</td><td>${k.extra?'✨ ':''}${esc(k.name)}${k.is_test?' <span class="pill y">dolgozat</span>':''}${k.use_req_at?' <span class="pill y">most kéri</span>':''}</td><td><code><b>${esc(k.code)}</b></code></td><td class="small">${fmtDT(k.created_at)} · lejár ${new Date(cExpT(Date.parse(k.created_at))).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})}</td>
      <td><button class="btn sm" data-redeem="${k.student_id}|${esc(k.cid)}">Beváltva</button></td></tr>`).join('')}</tbody></table>`:''}
@@ -456,7 +462,7 @@ function manageHTML(){
      <p class="small muted">Jegy a Próbán: altémánként egy jegy (4-es vagy 5-ös). A 4-es után még megszerezhető az 5-ös, az a 4-es helyére kerül.</p>
      <h3>Szigetek</h3><p class="small muted">Amikor megnyitsz egy szigetet, a diákok a térképre lépve egy hajóúttal érkeznek oda (nyitány). A korábbi szigetekre a fülekkel bármikor visszahajózhatnak.</p>
      <table>${ISLANDS_T.map(i=>{const st=islandStateT(c,i.id);return `<tr><td>${i.ch} ${esc(i.name)}${i.ready?'':' <span class="pill">még nincs kész</span>'}</td>
-      <td style="white-space:nowrap">${i.id===2?'<span class="pill g">mindig nyitva</span>':`<button class="chip ${st==='open'?'on':''}" data-island="${i.id}:open" ${i.ready?'':'disabled'}>Nyitva</button> <button class="chip ${st!=='open'?'on':''}" data-island="${i.id}:soon">Zárva</button>`}</td></tr>`}).join('')}</table>
+      <td style="white-space:nowrap">${i.id===2?`<button class="chip ${st!=='archive'?'on':''}" data-island="2:open">Nyitva</button> <button class="chip ${st==='archive'?'on':''}" data-island="2:archive" title="A diákok visszahajózhatnak gyakorolni, de XP, arany, jegy nem jár; az Aréna és a Próba itt zárva">Lezárva – csak gyakorlás</button>`:`<button class="chip ${st==='open'?'on':''}" data-island="${i.id}:open" ${i.ready?'':'disabled'}>Nyitva</button> <button class="chip ${st!=='open'?'on':''}" data-island="${i.id}:soon">Zárva</button>`}</td></tr>`}).join('')}</table>
      ${classBox}</div></div>
    <h3>Diákok (${S.length})</h3>${S.length?`<table><thead><tr><th>Becenév</th><th>Utoljára</th><th>Állapot</th><th></th></tr></thead><tbody>
     ${S.map(s=>`<tr><td><b>${esc(s.nick)}</b></td><td class="small">${ago(s.last_seen)}</td><td>${s.active?'<span class="pill g">aktív</span>':'<span class="pill r">letiltva</span>'}${s.locked?' <span class="pill y">zárolva (sok hibás PIN)</span>':''}${s.in_stats===false?' <span class="pill">statisztikán kívül</span>':''}</td>
@@ -510,6 +516,8 @@ document.addEventListener('click',async e=>{
       await api(`students?id=eq.${s.id}`,{method:'DELETE'});await refresh();toast('Törölve: '+s.nick);return}
     if(t.dataset.redeem){const [sid,cid]=t.dataset.redeem.split('|');await api(`coupons?student_id=eq.${sid}&cid=eq.${encodeURIComponent(cid)}`,{method:'PATCH',body:{redeemed_at:new Date().toISOString()}});await refresh();toast('Kupon beváltva');return}
     if(t.dataset.tgrade){const [k,v]=t.dataset.tgrade.split(':');const c=curClass();const cur=trialTopicsT(c).filter(x=>x!==k);await saveConfig({trial_topics:v==='1'?[...cur,k]:cur});render();toast('Mentve – a diákoknál a következő szinkronnál frissül');return}
+    if(t.id==='btnFreezeOn'){if(!confirm('Befagyasztod a játékot? A diákok a következő szinkronnál (legfeljebb fél perc) már semmit nem szerezhetnek, amíg fel nem oldod.'))return;await saveConfig({freeze:{on:true,since:new Date().toISOString()}});render();toast('❄️ Befagyasztva');return}
+    if(t.id==='btnFreezeOff'){if(!confirm('Feloldod a befagyasztást? Utána a diákok újra szerezhetnek jegyet, XP-t, aranyat, AP-t.'))return;const c=curClass();await saveConfig({freeze:{on:false,since:(freezeT(c)||{}).since||null,until:new Date().toISOString()}});render();toast('Feloldva – indul a játék');return}
     if(t.dataset.island){const [k,v]=t.dataset.island.split(':');const c=curClass();await saveConfig({islands:{...((c.config||{}).islands||{}),[k]:v}});render();toast('Mentve – a diákoknál a következő szinkronnál frissül');return}
     if(t.dataset.lesson){const [k,v]=t.dataset.lesson.split(':');const c=curClass();await saveConfig({lessons:{...((c.config||{}).lessons||{}),[k]:v}});render();toast('Mentve – a diákoknál a következő szinkronnál frissül');return}
     if(t.id==='btnPAdd'){V.privDraft.push({id:'p'+Date.now(),name:'Új kiváltság',desc:'',lvl:2,ap:10,limit:'none',cls:'',test:false,on:true});render();return}
