@@ -401,7 +401,10 @@ function Board(el,t,opts){
     else if(pts.length===before)say('Ez a kör semmit nem metsz, így nem kaptál új pontot. Más nyílás kell.','bad')
     else{const eq=g.objs.filter(o=>o.t==='c'&&o!==g.objs[g.objs.length-1]&&Math.abs(o.r-r)<0.5);if(!hintOn)say(eq.length?`Új metszéspontok. Ugyanakkora nyílás, mint egy korábbi körnél (r = ${cm(r)} cm).`:`Új metszéspontok (r = ${cm(r)} cm).`)}}
   function addLine(p,q){useName(p);useName(q);addObj({t:'l',p:{x:p.x,y:p.y},q:{x:q.x,y:q.y}});lineP=null;draw();if(opts.exam)return;judge(g.objs.length-1)}
-  function judgeRS(i){const o=g.objs[i],v=lineVerdict(g,o,pts);if(v.ok&&partOK(g,o,v,pts)){goodLine=i;draw();opts.onSolve&&opts.onSolve({steps:nSteps(g)});return true}return false}
+  function judgeRS(i){const o=g.objs[i],v=lineVerdict(g,o,pts);if(v.ok&&partOK(g,o,v,pts)){goodLine=i;draw();opts.onSolve&&opts.onSolve({steps:nSteps(g)});return true}
+    if(v.ok){const T=v.target||g.target,k=T&&T.k,isAng=k==='sf'||!k&&g.go.length===2&&g.go.every(x=>x.t==='r');   // jó helyen van, de nem elég – megmondjuk, mi hiányzik
+      say(`Jó vonalon van, de nem elég: ${isAng?'a szögfelező a csúcsból induljon befelé'+(k==='sf'?', és érjen el a szemközti oldalig':''):k==='m'||g.vertex?'a csúcsból (a pontból) induljon, és érjen el a talppontig (ha kell, az oldal meghosszabbításáig)':'menjen át a szakasz felezőpontján'}. Rajzold újra, vagy húzz egyenest a két ponton át!`,'bad');return true}
+    return false}
   function judge(i){const l=g.objs[i],v=lineVerdict(g,l,pts);
     if(v.ok){goodLine=i;draw();opts.onSolve&&opts.onSolve({steps:nSteps(g)});return}
     if(g.data&&g.data.k==='tri'&&!v.err&&!findTri(pts,g.data)&&g.objs.filter(o=>o.t==='l').length<=3){say('Oldalegyenes kész. '+v.msg);return}
@@ -454,6 +457,8 @@ function Board(el,t,opts){
 function partOK(g,o,v,pts){if(o.t==='l')return true;let t=v.target||g.target;
   if(!t&&g.data&&g.data.k==='fm'){const lc=lblCheck(g,pts);if(lc.ok&&lc.P)t={p:mid(lc.P.A,lc.P.B),d:rot(unit(sub(lc.P.B,lc.P.A)))}}
   if(!t)return true;const d=unit(t.d),angLike=t.k==='sf'||!t.k&&g.go.length===2&&g.go.every(x=>x.t==='r');
+  if(t.k==='sf'){const T=v.tri||(g.gp.length===3?g.gp:null);if(T){const o2=T.filter(q=>q.n!==t.v);   // háromszögben: a csúcs ÉS a szögfelező talppontja a szemközti oldalon
+      const e=sub(o2[1],o2[0]),den=cr(d,e);if(Math.abs(den)>1e-9){const D=add(t.p,mul(d,cr(sub(o2[0],t.p),e)/den));return onObj(t.p,o)&&onObj(D,o)}}}
   if(angLike)return onObj(t.p,o)&&onObj(add(t.p,mul(d,20)),o);
   if(t.k==='m'&&t.foot)return onObj(t.p,o)&&onObj(t.foot,o);
   {const e=g.go.find(x=>x.t==='l');if(e&&g.vertex&&!e.thruP&&dist(g.vertex,t.p)<0.6&&!onObj(g.vertex,e)){   // merőleges bocsátása P-ből: a talppont is kell

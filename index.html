@@ -4621,7 +4621,8 @@ boot();
 </script>
 <script>
 /* ================= VERZIÓ, SÚGÓ, VISSZAJELZÉS (v1.0) ================= */
-const APP_VERSION='1.11';   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
+const APP_VERSION='1.11';
+const APP_BUILD='1.12f';   // v1.12: a pontos kiadás a Súgó alján (Laci: így látszik, melyik változat fut a telefonon)   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
 /* Új kiadásnál: APP_VERSION + a sw.js VERSION-je + egy új bejegyzés a lista ELEJÉRE.
    by: a diák beceneve, ha az ő ötlete volt (a Súgóban és az Újdonságok ablakban megjelenik). */
 const CHANGELOG=[
@@ -4790,7 +4791,7 @@ function helpPanel(open){
   const cls=Object.entries(CLASSES).map(([k,c])=>`<li><b>${S.theme==='fantasy'?c.f:c.s}</b>: ${hlpEsc(c.perk)} <i>Hátrány:</i> ${hlpEsc(c.minus)}</li>`).join('');
   const sec=(id,title,body)=>`<details ${open===id?'open':''} data-hs="${id}"><summary>${title}</summary>${body}</details>`;
   hlpOpen(`<div class="hx"><h2>❓ Súgó</h2><button class="btn ghost" data-hlp="close">Bezár</button></div>
-   <p class="tiny" style="margin:0 0 6px">Matek-kaland · v${APP_VERSION}</p>
+   <p class="tiny" style="margin:0 0 6px">Matek-kaland · v${APP_VERSION} · build ${APP_BUILD}</p>
    ${sec('play','🎯 Hogyan játszom?',`<ul>
      <li>A <b>Térképen</b> (a Városkapun át) választod ki a leckét, és ott gyakorolsz.</li>
      <li>Három fokozat van: minél nehezebb, annál több ${cur} és XP jár. Bármelyiken kezdhetsz.</li>

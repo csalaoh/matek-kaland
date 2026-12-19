@@ -1,0 +1,16 @@
+Matek-kaland v1.12 – teljes mai csomag (dec. 19.: v1.12 + a–f)
+
+Feltöltés sorrendje:
+1) Supabase → SQL Editor → supabase/v1.12-fuzet-kuldetes.sql → Run (ha már lefutott, nem kell újra; többször is futtatható)
+2) GitHub (csalaoh/matek-kaland): index.html, tanar.html, geo.js, sw.js, és a supabase/ mappába az SQL-fájl
+3) Telefonon: az app kétszeri bezárása–megnyitása után a Súgó alján: „build 1.12f”
+
+Tartalom:
+- v1.12  Füzet-küldetés (Körzőtorony): mérés ±2 mm, fotó, tanári „📓 Füzetek” fül, 5-ös Próba feltétele
+- v1.12a Hosszellenőrzés címkézéskor, sugárfeliratok nem fedik egymást, színes körök + tollszín, menet-mondatok átrendezése
+- v1.12b Átlátható rajzlap: ívek, halványulás, csak az utolsó sugár, 👁 Mind
+- v1.12c A körpár mindkét köre látszik, amíg nincs utánuk vonal
+- v1.12d A rossz betű nem kerül le (a csúcs két oldalából tudja a gép), oldalhossz ✓
+- v1.12e Félegyenes és szakasz is elfogadott megoldás (helyes iránnyal)
+- v1.12f Szögfelező háromszögben: a csúcs és a talppont is kell; „jó vonalon van, de nem elég” üzenet; build-szám a Súgóban
+Service worker: mk-v1.12f
