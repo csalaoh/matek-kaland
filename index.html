@@ -641,6 +641,7 @@ button.step{font-family:inherit;cursor:pointer;background:transparent}
 .nbov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow-y:auto}
 .nbbox{background:#fffdf7;color:#2a1d14;border-radius:16px;padding:14px 16px 18px;max-width:560px;width:100%;margin:auto 0;border:3px solid #b07d1a}
 .nbhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:1.1rem;margin-bottom:6px}
+.nbbox .nbpaper{background:#fff3d6;border:2px solid #b07d1a;border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:.95rem;line-height:1.35}
 .nbbox .nbtask{background:#f2f6f8;border-radius:10px;padding:10px 12px}.nbsteps{margin:6px 0 10px;padding-left:20px}
 .nbin{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eadfc6}.nbin input{width:80px;font-size:1.1rem;padding:6px 8px;text-align:center}
 .nbpick{display:inline-block;cursor:pointer}.nbprev img{max-width:100%;max-height:50vh;border-radius:10px;margin-top:8px;border:1px solid #ccc}.nbfig{display:block;margin:8px auto;border:1px solid #e3d9c0;border-radius:8px}
@@ -2112,7 +2113,7 @@ function nbRender(){if(!NBV)return;const o=nbOv(),k=NBV.k,K=GEO.NB_KINDS[k],t=nb
      ${nbSealed(k)?'<p class="tiny">🏅 Ebből már megvan a Mérnöki pecséted – ha akarod, gyakorolhatsz még (pecsétet és jutalmat nem ad újra).</p>':''}
      <p><button class="btn" type="button" data-nbk="start" ${NBV.busy?'disabled':''}>Kérem az adatokat</button></p>`}
   else{const d=t.data,M=GEO.NB_MEAS[k];
-    body=`<div class="nvq nbtask">${GEO.nbTextHTML(d)}</div>${['open','measured','redo'].includes(t.status)?'<p class="tiny" style="margin:6px 0 0">📝 A rajz alá írd le a <b>szerkesztés menetét</b> is, mondatokkal – a Mester a fotón ezt is nézi.</p>':''}`;
+    body=`${['open','measured','redo','failed'].includes(t.status)?'<div class="nbpaper">📓 <b>Ezt a füzetedben szerkeszted meg, elejétől a végéig</b>, körzővel és vonalzóval: a háromszöget is, a vonalat is. Az app itt nem rajzol – csak a mérésedet ellenőrzi, és a fotódat küldi a Mesternek.</div>':''}<div class="nvq nbtask">${GEO.nbTextHTML(d)}</div>${['open','measured','redo'].includes(t.status)?'<p class="tiny" style="margin:6px 0 0">📝 A rajz alá írd le a <b>szerkesztés menetét</b> is, mondatokkal – a Mester a fotón ezt is nézi.</p>':''}`;
     if(t.status==='open'){const left=2-(t.tries||0);
       body+=`<div class="nbmeas"><p style="margin:8px 0 4px"><b>Kész a rajz? Mérd le, és írd be (cm-ben, pl. 5,3):</b></p>
        ${M.map(([key,lbl])=>`<label class="nbin"><span><b>${key}</b> = <span class="tiny">${lbl}</span></span><span style="white-space:nowrap"><input type="text" inputmode="decimal" autocomplete="off" data-nbv="${key}" value="${esc(NBV.vals[key]||'')}" placeholder="?"> cm</span></label>`).join('')}
@@ -4622,7 +4623,7 @@ boot();
 <script>
 /* ================= VERZIÓ, SÚGÓ, VISSZAJELZÉS (v1.0) ================= */
 const APP_VERSION='1.11';
-const APP_BUILD='1.12f';   // v1.12: a pontos kiadás a Súgó alján (Laci: így látszik, melyik változat fut a telefonon)   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
+const APP_BUILD='1.12h';   // v1.12: a pontos kiadás a Súgó alján (Laci: így látszik, melyik változat fut a telefonon)   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
 /* Új kiadásnál: APP_VERSION + a sw.js VERSION-je + egy új bejegyzés a lista ELEJÉRE.
    by: a diák beceneve, ha az ő ötlete volt (a Súgóban és az Újdonságok ablakban megjelenik). */
 const CHANGELOG=[

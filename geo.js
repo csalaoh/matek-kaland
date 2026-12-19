@@ -388,7 +388,7 @@ function Board(el,t,opts){
     if(lbEl){const need=lblNeed(g);lbEl.innerHTML=lblMsg&&!lblP?`<span style="flex:1;color:#b3361f;font-weight:600;font-size:.88rem;line-height:1.3">${lblMsg}</span><button type="button" data-gl="ok">OK</button>`:lblP&&need?`<span class="tiny">Melyik betű legyen ez a pont?</span> ${need.map(k=>`<button type="button" data-gl="${k}">${k}</button>`).join('')} <button type="button" data-gl="-">✕ Nincs</button>`:''}
     if(ht)say(ht.t);
   }
-  function setMode(m){mode=m;g.mode=m;comp=null;lineP=null;rayP=null;segP=null;lblP=null;preview=null;el.querySelectorAll('[data-gt]').forEach(b=>{if(['circ','line','seg','pt','ray','lbl'].includes(b.dataset.gt))b.setAttribute('aria-pressed',b.dataset.gt===m)});draw();
+  function setMode(m){mode=m;g.mode=m;lblMsg=null;comp=null;lineP=null;rayP=null;segP=null;lblP=null;preview=null;el.querySelectorAll('[data-gt]').forEach(b=>{if(['circ','line','seg','pt','ray','lbl'].includes(b.dataset.gt))b.setAttribute('aria-pressed',b.dataset.gt===m)});draw();
     if(!hintOn)say({circ:'Körző: koppints egy pontra (középpont), majd húzd ki a nyílást.',line:'Egyenes: koppints két megszerkesztett pontra.',seg:'Szakasz: koppints a két végpontjára (megszerkesztett pontok).',lbl:'Címke: koppints egy pontra, és válaszd ki a betűjét. Nem számít lépésnek.',pt:'Pont: koppints oda, ahová új pontot teszel (vonalra is teheted).',ray:'Félegyenes: koppints a kezdőpontra, aztán arra, amerre menjen.'}[m])}
   function useName(p){if(!p||ptName(g,p))return;g.nm=g.nm||[];const used=new Set([...g.gp.map(q=>q.n),...Object.keys(g.lbl||{}),...g.nm.map(q=>q.n)]);
     const n=NAME_POOL.find(x=>!used.has(x))||('P'+(g.nm.length+1));g.nm.push({x:p.x,y:p.y,n})}   // v1.11p: a pont az első használatkor kap nevet
@@ -412,6 +412,7 @@ function Board(el,t,opts){
     if(TV&&[0,1,2].some(k=>{const X=TV[k],Y=TV[(k+1)%3];return onObj(X,l)&&onObj(Y,l)})){say('Meghúztad az oldalegyenest. Ez segédvonal, most jöhet a szerkesztés.');return}
     say(v.msg,'bad');if(v.err&&opts.onWrong)opts.onWrong(v.err,v.msg)}
   svg.addEventListener('pointerdown',e=>{
+    if(lblMsg&&mode!=='lbl'){lblMsg=null;draw()}
     if(t.done)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(_){}const p=svgPt(e);
     if(mode!=='circ')return;
     if(!comp){const s=snap(p);if(!s){say(pts.length?'A körző hegyét egy meglévő pontba szúrd!':'A lap még üres: előbb tegyél le egy pontot a Pont eszközzel.','bad');return}
@@ -433,8 +434,9 @@ function Board(el,t,opts){
     const s=snap(p);if(!s){say(pts.length?'Egyenest csak megszerkesztett pontokon át húzhatsz.':'A lap még üres: előbb tegyél le pontokat a Pont eszközzel.','bad');return}
     if(!lineP){lineP=s;draw();say('Most a második pont.');return}
     if(s===lineP)return;addLine(lineP,s)});
-  lbEl.addEventListener('click',e=>{const b=e.target.closest('[data-gl]');if(!b||!lblP||t.done)return;const k=b.dataset.gl;g.lbl=g.lbl||{};
-    if(k==='ok'){lblMsg=null;draw();return}
+  lbEl.addEventListener('click',e=>{const b=e.target.closest('[data-gl]');if(!b)return;const k=b.dataset.gl;
+    if(k==='ok'){lblMsg=null;draw();say('');return}   // v1.12g: az OK kijelölt pont nélkül is bezárja az üzenetet (Laci hibajelzése)
+    if(!lblP||t.done)return;g.lbl=g.lbl||{};
     if(k!=='-'){const rj=lblReject(g,pts,k,lblP);if(rj){lblP=null;lblMsg=rj;draw();say('Ez a betű nem illik ide – lásd fent.','bad');return}}lblMsg=null;   // v1.12d: a rossz betű nem kerül le
     for(const x of Object.keys(g.lbl))if(dist(g.lbl[x],lblP)<0.6)delete g.lbl[x];
     if(k!=='-')g.lbl[k]={x:lblP.x,y:lblP.y};lblP=null;draw();opts.onChange&&opts.onChange();

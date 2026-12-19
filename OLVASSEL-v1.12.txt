@@ -1,9 +1,9 @@
-Matek-kaland v1.12 – teljes mai csomag (dec. 19.: v1.12 + a–f)
+Matek-kaland v1.12 – teljes mai csomag (dec. 19.: v1.12 + a–h)
 
 Feltöltés sorrendje:
 1) Supabase → SQL Editor → supabase/v1.12-fuzet-kuldetes.sql → Run (ha már lefutott, nem kell újra; többször is futtatható)
 2) GitHub (csalaoh/matek-kaland): index.html, tanar.html, geo.js, sw.js, és a supabase/ mappába az SQL-fájl
-3) Telefonon: az app kétszeri bezárása–megnyitása után a Súgó alján: „build 1.12f”
+3) Telefonon: az app kétszeri bezárása–megnyitása után a Súgó alján: „build 1.12h”
 
 Tartalom:
 - v1.12  Füzet-küldetés (Körzőtorony): mérés ±2 mm, fotó, tanári „📓 Füzetek” fül, 5-ös Próba feltétele
@@ -13,4 +13,6 @@ Tartalom:
 - v1.12d A rossz betű nem kerül le (a csúcs két oldalából tudja a gép), oldalhossz ✓
 - v1.12e Félegyenes és szakasz is elfogadott megoldás (helyes iránnyal)
 - v1.12f Szögfelező háromszögben: a csúcs és a talppont is kell; „jó vonalon van, de nem elég” üzenet; build-szám a Súgóban
-Service worker: mk-v1.12f
+- v1.12g Címkehiba: az OK bezárja a figyelmeztetést (eszközváltás és koppintás is)
+- v1.12h Füzet-küldetés: kiemelt sor, hogy az egészet a füzetben, elölről kell megszerkeszteni
+Service worker: mk-v1.12h
