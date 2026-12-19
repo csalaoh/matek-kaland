@@ -123,6 +123,7 @@ details.tlog summary{cursor:pointer;color:var(--acc2);font-weight:700}
 <div class="toast" id="toast"></div>
 <script src="esemenyek.js"></script>
 <script src="konyvtar.js"></script>
+<script src="geo.js"></script>
 <script>
 const BREAKS_T=[['2026-12-19','2027-01-04'],['2027-03-25','2027-04-05']];   // v1.11l: a kuponok ideje a szünetekben áll (ugyanaz, mint az index.html-ben és az SQL-ben)
 const cExpT=start=>{let e=start+21*864e5;for(const [a,b] of BREAKS_T){const s=new Date(a+'T00:00:00').getTime(),u=new Date(b+'T00:00:00').getTime();if(start<u&&e>s)e+=u-Math.max(s,start)}return e};
@@ -253,28 +254,28 @@ async function boot(){
   V.cls=localStorage.getItem('mk-t-cls')||null;
   try{await rpc('teacher_hello',{p_name:''});await loadClasses();await loadStats()}catch(e){return loginView('A belépés lejárt, lépj be újra.')}
   if(!V.classes.length)V.tab='manage';
-  render();loadBoss().then(()=>{if(V.tab==='boss')render()});couponReqPoll();
+  render();loadBoss().then(()=>{if(V.tab==='boss')render()});couponReqPoll();loadNb().then(()=>{if(nbPending()||V.tab==='fuzet')render()});   // v1.12: a Füzetek fülön jelzi, hány fotó vár
 }
 
 /* ---------- keret ---------- */
 function render(){
-  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['heroes','Hősök'],['boss','😈 Főgonosz'],['cap','⚓ Kapitány'],['zaro','🏁 Szigetzáró'],['polls','Szavazás'],['forge','Kovácsműhely'],['manage','Kezelés']];
+  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['heroes','Hősök'],['boss','😈 Főgonosz'],['cap','⚓ Kapitány'],['fuzet','📓 Füzetek'],['zaro','🏁 Szigetzáró'],['polls','Szavazás'],['forge','Kovácsműhely'],['manage','Kezelés']];
   $('app').innerHTML=`<header><h1>Matek-kaland<small>Tanári felület · ${esc(SESS.email||'')}</small></h1><div class="sp"></div>
     ${V.classes.length?`<select class="hsel" id="selCls">${V.classes.map(c=>`<option value="${c.id}" ${c.id===V.cls?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <select class="hsel" id="selPer">${[[7,'Utolsó 7 nap'],[30,'Utolsó 30 nap'],[120,'Utolsó 4 hónap'],[365,'Egész tanév']].map(([d,n])=>`<option value="${d}" ${+d===V.period?'selected':''}>${n}</option>`).join('')}</select>`:''}
     ${V.cls?'<button class="hbtn" id="btnChest" title="Óranyitó láda a kivetítőre">🧰 Napi láda</button><button class="hbtn" data-bv="open" title="Közös Főgonosz a kivetítőre, sorsolás a táblához">😈 Főgonosz</button>':''}<button class="hbtn" id="btnRef" title="Frissítés">⟳</button><button class="hbtn" id="btnOut">Kilépés</button></header>
-   <nav>${tabs.map(([k,n])=>`<button data-tab="${k}" class="${V.tab===k?'on':''}">${n}${k==='manage'&&V.stats&&V.stats.coupons.length?` <span class="pill y">${V.stats.coupons.length}</span>`:''}${k==='forge'&&forgePending()?` <span class="pill y" title="jóváhagyásra vár">${forgePending()}</span>`:''}${k==='polls'&&pollPending()?` <span class="pill y" title="jóváhagyásra vár">${pollPending()}</span>`:''}${k==='feedback'&&(fbUnread()||fbNew())?` <span class="pill r" title="${fbUnread()?'olvasatlan':'új'}">${fbUnread()||fbNew()}</span>`:''}</button>`).join('')}</nav>
+   <nav>${tabs.map(([k,n])=>`<button data-tab="${k}" class="${V.tab===k?'on':''}">${n}${k==='manage'&&V.stats&&V.stats.coupons.length?` <span class="pill y">${V.stats.coupons.length}</span>`:''}${k==='fuzet'&&nbPending()?` <span class="pill r" title="ellenőrzésre vár">${nbPending()}</span>`:''}${k==='forge'&&forgePending()?` <span class="pill y" title="jóváhagyásra vár">${forgePending()}</span>`:''}${k==='polls'&&pollPending()?` <span class="pill y" title="jóváhagyásra vár">${pollPending()}</span>`:''}${k==='feedback'&&(fbUnread()||fbNew())?` <span class="pill r" title="${fbUnread()?'olvasatlan':'új'}">${fbUnread()||fbNew()}</span>`:''}</button>`).join('')}</nav>
    <main id="main"></main>`;
   const m=$('main');
   if(!V.classes.length&&V.tab!=='manage')V.tab='manage';
-  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():V.tab==='forge'?forgeHTML():V.tab==='heroes'?heroesHTML():V.tab==='boss'?bossTabHTML():V.tab==='cap'?capTabHTML():V.tab==='zaro'?zaroHTML():manageHTML();
+  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():V.tab==='forge'?forgeHTML():V.tab==='heroes'?heroesHTML():V.tab==='boss'?bossTabHTML():V.tab==='cap'?capTabHTML():V.tab==='fuzet'?nbTabHTML():V.tab==='zaro'?zaroHTML():manageHTML();
   if($('selCls'))$('selCls').onchange=async e=>{V.cls=e.target.value;localStorage.setItem('mk-t-cls',V.cls);V.student=null;V.detail=null;V.newPins=null;V.privDraft=null;await refresh()};
   if($('selPer'))$('selPer').onchange=async e=>{V.period=+e.target.value;V.detail=null;await refresh();if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnRef').onclick=async()=>{await loadClasses();await refresh();if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnOut').onclick=logout;
   if($('btnChest'))$('btnChest').onclick=chestOpen;
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='boss')loadBoss().then(render);if(V.tab==='cap')loadCap().then(render);if(V.tab==='zaro')loadZaro().then(render);if(V.tab==='library')loadStamps().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='boss')loadBoss().then(render);if(V.tab==='cap')loadCap().then(render);if(V.tab==='fuzet')loadNb().then(()=>{render();nbLoadPhotos()});if(V.tab==='zaro')loadZaro().then(render);if(V.tab==='library')loadStamps().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
 
 /* ---------- Áttekintés ---------- */
 function topicMax(s,tp){const p=s.prog&&s.prog[tp];return p?p.max:null}
@@ -962,6 +963,57 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-stam
 
 /* ---------- v1.10 A KAPITÁNY PRÓBÁJA: megnyitás, élő állapot, eredmények, javasolt jegy ---------- */
 let CAPT=null,CAPOPEN={};
+
+/* ---------- v1.12 FÜZETEK: a Füzet-küldetések fotói a helyes szerkesztés mellett, ✓ Mérnöki pecsét / ↺ javítsd ---------- */
+let NBT=null;const NBPH={},NBMSG={};let NBF='sent';
+const NBK={fm:'Felezőmerőleges',sf:'Szögfelező',m:'Magasság'};
+const NBST={open:['y','mérésre vár'],measured:['y','fotóra vár'],sent:['r','ellenőrzésre vár'],redo:['y','↺ javítást kértél'],ok:['g','🏅 pecsét'],failed:['','2 rossz mérés']};
+async function loadNb(){if(!V.cls)return;try{NBT=await rpc('teacher_nb_list',{p_class:V.cls});if(!Array.isArray(NBT))NBT=[]}catch(e){NBT={err:e.message}}}
+const nbPending=()=>Array.isArray(NBT)?NBT.filter(t=>t.status==='sent').length:0;
+async function nbLoadPhotos(){if(!Array.isArray(NBT))return;for(const t of NBT){if(!t.has_photo||NBPH[t.id]!==undefined||!(t.status==='sent'||NBPH['want:'+t.id]))continue;
+  NBPH[t.id]=null;try{NBPH[t.id]=await rpc('teacher_nb_photo',{p_id:t.id})||''}catch(e){NBPH[t.id]=''}
+  const el=document.querySelector(`[data-nbph="${t.id}"]`);if(el)el.innerHTML=nbPhotoHTML(t)}}
+function nbPhotoHTML(t){const p=NBPH[t.id];if(p===undefined)return `<button class="btn sm ghost" data-nbt="photo:${t.id}">Fotó betöltése</button>`;if(p===null)return '<p class="muted small">Fotó betöltése…</p>';
+  if(!p)return '<p class="muted small">Nincs fotó (vagy már törölve).</p>';return `<img src="${p}" alt="Füzetoldal" data-nbt="zoom:${t.id}" style="max-width:100%;max-height:520px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in">`}
+function nbMeasHTML(t){const d=t.data||{},m=t.meas||{};return `<table class="small" style="margin:6px 0">${(d.ans||[]).map(a=>{const v=m[a.key],ok=v!=null&&Math.abs(+v-a.val)<=0.2+1e-9;
+  return `<tr><td><b>${esc(a.key)}</b></td><td>diák: <b>${v==null?'–':String(v).replace('.',',')}</b> cm</td><td class="muted">pontos: ${String(Math.round(a.val*10)/10).replace('.',',')} cm</td><td>${v==null?'':ok?'✔':'✘'}</td></tr>`}).join('')}</table>`}
+function nbCardT(t){const d=t.data||{},st=NBST[t.status]||['',t.status],fig=window.GEO&&GEO.nbFigure?GEO.nbFigure(d,{w:380}):'';
+  return `<div class="box" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start">
+   <div><h3 style="margin:0 0 4px">${esc(t.nick)}${t.test?' <span class="pill">teszt</span>':''} · ${NBK[t.kind]||t.kind} <span class="pill ${st[0]}">${st[1]}</span></h3>
+    <p class="small muted" style="margin:0 0 6px">a = ${String(d.a).replace('.',',')}, b = ${String(d.b).replace('.',',')}, c = ${String(d.c).replace('.',',')} cm${d.side?` · P az ${d.side} oldalon`:''} · fotó: ${fmtDT(t.photo_at)}${t.tries?` · ${t.tries} rossz mérés előtte`:''}</p>
+    <div data-nbph="${t.id}">${nbPhotoHTML(t)}</div></div>
+   <div><div class="small"><b>A helyes szerkesztés</b> (ugyanezekkel az adatokkal)</div>${fig}${nbMeasHTML(t)}
+    <details class="small"><summary>A szerkesztés menete – minta</summary><ol style="margin:6px 0;padding-left:20px">${window.GEO&&GEO.nbMenet?GEO.nbMenet(d).map(x=>`<li>${esc(x)}</li>`).join(''):''}</ol></details>
+    ${['sent','ok','redo'].includes(t.status)?`<div style="margin-top:10px"><input type="text" placeholder="Rövid üzenet a diáknak (nem kötelező)" maxlength="300" data-nbmsg="${t.id}" value="${esc(NBMSG[t.id]??t.msg??'')}" style="width:100%;margin-bottom:6px">
+     <button class="btn" data-nbt="ok:${t.id}">✓ Mérnöki pecsét</button> <button class="btn ghost" data-nbt="redo:${t.id}" title="A diák kijavítja a füzetben, és új fotót küld ugyanarra">↺ Javítsd</button></div>`:''}
+    ${t.msg&&t.status!=='sent'?`<p class="small muted">Üzeneted: „${esc(t.msg)}”</p>`:''}</div></div>`}
+function nbTabHTML(){
+  if(!NBT)return '<p class="muted">Betöltés…</p>';
+  if(NBT.err)return `<h2>📓 Füzetek</h2><p class="err">Nem érhető el: ${esc(NBT.err)}. Lefuttattad a <b>supabase/v1.12-fuzet-kuldetes.sql</b> fájlt?</p>`;
+  const L=NBT,sent=L.filter(t=>t.status==='sent'),studs=[...new Map(L.map(t=>[t.student_id,t.nick])).entries()].sort((a,b)=>a[1].localeCompare(b[1],'hu'));
+  const last=(sid,k)=>{const x=L.filter(t=>t.student_id===sid&&t.kind===k);return x.find(t=>t.status==='ok')||x[0]};
+  const shown=NBF==='sent'?sent:NBF==='all'?L.filter(t=>t.has_photo):[];
+  return `<h2>📓 Füzetek – Füzet-küldetések</h2>
+   <p class="small muted">A Körzőtoronyban a diák a ★★★ Asztal-feladat után a füzetében is megszerkeszti ugyanazt, új adatokkal, és leírja a szerkesztés menetét. Két távolságot lemér (±2 mm – ezt a gép ellenőrzi, és ez elég az 5-ös Próbához), aztán lefotózza a füzetoldalt. Itt a fotó a helyes szerkesztés mellett: <b>✓</b> = Mérnöki pecsét (a Sziget Hőséhez kell), <b>↺</b> = kijavítja, és új fotót küld ugyanarra.</p>
+   <div class="kpis"><div class="kpi"><b>${sent.length}</b><span>ellenőrzésre vár</span></div><div class="kpi"><b>${L.filter(t=>t.status==='ok').length}</b><span>pecsét</span></div>
+    <div class="kpi"><b>${L.filter(t=>['measured','sent','redo','ok'].includes(t.status)).length}</b><span>pontos mérés</span></div><div class="kpi"><b>${studs.length}</b><span>diák kezdett bele</span></div></div>
+   <p><button class="btn ${NBF==='sent'?'':'ghost'} sm" data-nbt="f:sent">Ellenőrzésre vár (${sent.length})</button> <button class="btn ${NBF==='all'?'':'ghost'} sm" data-nbt="f:all">Minden fotó</button> <button class="btn ${NBF==='grid'?'':'ghost'} sm" data-nbt="f:grid">Diákonként</button> <button class="btn ghost sm" data-nbt="ref">⟳ Frissítés</button></p>
+   ${NBF==='grid'?`<div class="tw"><table><thead><tr><th>Diák</th>${Object.values(NBK).map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${studs.map(([sid,n])=>`<tr><td><b>${esc(n)}</b></td>${Object.keys(NBK).map(k=>{const t=last(sid,k);if(!t)return '<td class="muted">–</td>';const st=NBST[t.status]||['',t.status];return `<td><span class="pill ${st[0]}">${st[1]}</span></td>`}).join('')}</tr>`).join('')||'<tr><td colspan="4" class="muted">Még senki nem kezdett Füzet-küldetésbe.</td></tr>'}</tbody></table></div>`
+     :shown.length?shown.map(nbCardT).join(''):`<p class="muted">${NBF==='sent'?'Nincs ellenőrzésre váró füzetfotó. 🎉':'Még nincs fotó.'}</p>`}
+   <details class="small" style="margin-top:20px"><summary>Tanév vége: a fotók törlése</summary><p>A szülői tájékoztató szerint a füzetfotók a tanév végéig maradnak. Ez a gomb az osztály összes füzetfotóját törli; a küldetések eredménye és a pecsétek megmaradnak.</p><button class="btn danger sm" data-nbt="purge">Fotók törlése</button></details>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-nbt]');if(!b)return;const [a,id]=b.dataset.nbt.split(':');
+  try{
+    if(a==='f'){NBF=id;render();nbLoadPhotos();return}
+    if(a==='ref'){await loadNb();render();nbLoadPhotos();return}
+    if(a==='photo'){NBPH['want:'+id]=1;await nbLoadPhotos();return}
+    if(a==='zoom'){const p=NBPH[id];if(!p)return;const m=document.createElement('div');m.className='modal';m.style.cursor='zoom-out';m.innerHTML=`<img src="${p}" style="max-width:96vw;max-height:94vh;border-radius:8px">`;m.onclick=()=>m.remove();document.body.appendChild(m);return}
+    if(a==='ok'||a==='redo'){const inp=document.querySelector(`[data-nbmsg="${id}"]`),msg=inp?inp.value.trim():'';
+      if(a==='redo'&&!msg&&!confirm('Üzenet nélkül kérsz javítást? (Pl. „Hiányzik a szerkesztés menete” – a diák ezt látja.)'))return;
+      NBT=await rpc('teacher_nb_review',{p_id:id,p_ok:a==='ok',p_msg:msg});delete NBMSG[id];toast(a==='ok'?'🏅 Pecsét megadva':'↺ Javítást kértél');render();nbLoadPhotos();return}
+    if(a==='purge'){if(!confirm('Törlöd az osztály összes füzetfotóját? A pecsétek megmaradnak. Nem vonható vissza.'))return;const n=await rpc('teacher_nb_purge',{p_class:V.cls});for(const k in NBPH)delete NBPH[k];await loadNb();render();toast(`${n} fotó törölve`);return}
+  }catch(x){toast('Hiba: '+x.message)}});
+document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-nbmsg]');if(i)NBMSG[i.dataset.nbmsg]=i.value});
+
 async function loadCap(){if(!V.cls)return;try{CAPT=await rpc('teacher_cap_state',{p_class:V.cls});CAPT.err=null}catch(e){CAPT={err:e.message}}}
 const capGrade=(s,m)=>{if(!m)return '–';const p=s/m;return p>=.86?5:p>=.70?4:p>=.51?3:p>=.35?2:1};
 function capTabHTML(){

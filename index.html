@@ -635,6 +635,16 @@ button.step{font-family:inherit;cursor:pointer;background:transparent}
 .flib{position:absolute;width:5.2%;aspect-ratio:325/560;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 6px 5px rgba(0,0,0,.4))}
 .flib img{width:100%;height:100%}
 .hlpcard .box{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:rgba(255,255,255,.5)}
+.nbcard summary{font-weight:700}.nbrows{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.nbrow{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border-radius:12px;border:1.5px solid #c9b88a;background:#fffaf0;color:#2a1d14;cursor:pointer;font:inherit}
+.nbrow.lock{opacity:.6;cursor:default}.nbrow .nbic{font-size:1.4rem;width:30px;text-align:center}.nbrow .nbn{flex:1;display:flex;flex-direction:column}.nbrow .nbgo{font-size:1.4rem;color:#b07d1a}
+.nbov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow-y:auto}
+.nbbox{background:#fffdf7;color:#2a1d14;border-radius:16px;padding:14px 16px 18px;max-width:560px;width:100%;margin:auto 0;border:3px solid #b07d1a}
+.nbhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:1.1rem;margin-bottom:6px}
+.nbbox .nbtask{background:#f2f6f8;border-radius:10px;padding:10px 12px}.nbsteps{margin:6px 0 10px;padding-left:20px}
+.nbin{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #eadfc6}.nbin input{width:80px;font-size:1.1rem;padding:6px 8px;text-align:center}
+.nbpick{display:inline-block;cursor:pointer}.nbprev img{max-width:100%;max-height:50vh;border-radius:10px;margin-top:8px;border:1px solid #ccc}.nbfig{display:block;margin:8px auto;border:1px solid #e3d9c0;border-radius:8px}
+.btn.sm{padding:4px 10px;font-size:.8rem}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c2a22">
@@ -1514,11 +1524,11 @@ const triesWhen=k=>trialDef(k).per==='week'?'ezen a héten':'ma';
 const topicCode=n=>TOPICS[n]?n:(Object.keys(TOPICS).find(k=>TOPICS[k]===n)||n);
 const gradeBest=tp=>Math.max(0,...(S.grades||[]).filter(g=>(g.tp||topicCode(g.topic))===tp).map(g=>+g.grade||0));
 const trialTopics=()=>trialTopicsFor(CUR_ISLAND);   // v1.11: az aktuális sziget jegyes altémái
-function snapshot(){S.prog[S.topic]={level:S.level,max:S.max,streak:S.streak,miss:S.miss};return {_at:Date.now(),theme:S.theme,topic:S.topic,dir:S.dir,ndir:S.ndir,prog:S.prog,trialTopic:S.trialTopic,level:S.level,max:S.max,streak:S.streak,miss:S.miss,gold:S.gold,xp:S.xp,clvl:S.clvl,owned:S.owned,potions:S.potions,tries:S.tries,triesDay:today(),triesWeek:weekKey(),grades:S.grades,coupons:S.coupons,ap:S.ap,apDate:S.apDate,evApDay:S.evApDay,evGifts:S.evGifts,wandDay:S.wandDay,hp:S.hp,hpDay:S.hpDay,cls:S.cls,gender:S.gender,eq:S.eq,beaten:S.beaten,fLast:S.fLast,iLast:S.iLast,gateFails:S.gateFails,gateNote:S.gateNote,pets:S.pets,petOn:S.petOn,petAcc:S.petAcc,lib:S.lib,fbGot:S.fbGot,gear:S.gear,msgGot:S.msgGot,petRename:S.petRename,curveFrom:S.curveFrom,letters:S.letters,santa:S.santa,best:S.best,hunt:S.hunt,lvChest:S.lvChest,forgeSeen:S.forgeSeen,forgeDay:S.forgeDay,bossWon:S.bossWon,capDone:S.capDone,lastAct:S.lastAct,rest:S.rest,xmas:S.xmas,island:S.island,islSeen:S.islSeen,vand:S.vand}}
+function snapshot(){S.prog[S.topic]={level:S.level,max:S.max,streak:S.streak,miss:S.miss};return {_at:Date.now(),theme:S.theme,topic:S.topic,dir:S.dir,ndir:S.ndir,prog:S.prog,trialTopic:S.trialTopic,level:S.level,max:S.max,streak:S.streak,miss:S.miss,gold:S.gold,xp:S.xp,clvl:S.clvl,owned:S.owned,potions:S.potions,tries:S.tries,triesDay:today(),triesWeek:weekKey(),grades:S.grades,coupons:S.coupons,ap:S.ap,apDate:S.apDate,evApDay:S.evApDay,evGifts:S.evGifts,wandDay:S.wandDay,hp:S.hp,hpDay:S.hpDay,cls:S.cls,gender:S.gender,eq:S.eq,beaten:S.beaten,fLast:S.fLast,iLast:S.iLast,gateFails:S.gateFails,gateNote:S.gateNote,pets:S.pets,petOn:S.petOn,petAcc:S.petAcc,lib:S.lib,fbGot:S.fbGot,gear:S.gear,msgGot:S.msgGot,petRename:S.petRename,curveFrom:S.curveFrom,letters:S.letters,santa:S.santa,best:S.best,hunt:S.hunt,lvChest:S.lvChest,forgeSeen:S.forgeSeen,forgeDay:S.forgeDay,bossWon:S.bossWon,capDone:S.capDone,lastAct:S.lastAct,rest:S.rest,xmas:S.xmas,island:S.island,islSeen:S.islSeen,vand:S.vand,nb:S.nb}}
 function save(){if(NET.hold)return;try{localStorage.setItem(saveKey(),JSON.stringify(snapshot()))}catch(e){}if(ACC)NET.dirty=true}
 function load(){try{applyState(JSON.parse(localStorage.getItem(saveKey())||'null'))}catch(e){}}
 function applyState(d){if(!d)return;
-  for(const k of ['theme','topic','dir','ndir','prog','trialTopic','level','max','streak','miss','gold','xp','clvl','owned','potions','grades','coupons','ap','apDate','evApDay','evGifts','wandDay','hp','hpDay','cls','gender','eq','beaten','fLast','iLast','gateFails','gateNote','pets','petOn','petAcc','lib','fbGot','gear','msgGot','petRename','curveFrom','letters','santa','best','hunt','lvChest','forgeSeen','forgeDay','bossWon','capDone','lastAct','rest','xmas','island','islSeen','vand'])if(d[k]!==undefined)S[k]=d[k];
+  for(const k of ['theme','topic','dir','ndir','prog','trialTopic','level','max','streak','miss','gold','xp','clvl','owned','potions','grades','coupons','ap','apDate','evApDay','evGifts','wandDay','hp','hpDay','cls','gender','eq','beaten','fLast','iLast','gateFails','gateNote','pets','petOn','petAcc','lib','fbGot','gear','msgGot','petRename','curveFrom','letters','santa','best','hunt','lvChest','forgeSeen','forgeDay','bossWon','capDone','lastAct','rest','xmas','island','islSeen','vand','nb'])if(d[k]!==undefined)S[k]=d[k];
   if(S.island){CUR_ISLAND=+S.island||2;islFix()}
   if(d.curveFrom===undefined)S.curveFrom=+d.clvl||1;   // v1.8 előtti mentés: a mostani szintig a régi XP-igény
   petMigrate();gearMigrate();
@@ -1574,7 +1584,7 @@ function renderMode(){
   if(S.mode==='falu'){v.innerHTML=faluHTML();if(f)f.innerHTML='';requestAnimationFrame(faluAfter);return}
   if(S.mode==='map'&&islandOK()){v.innerHTML=islandHTML();if(f)f.innerHTML='';requestAnimationFrame(islandAfter);return}
   if(S.mode==='map'){v.innerHTML=`${evCardHTML()}<div class="lvl story-l">${th.mapTitle}</div><p class="introbox">${th.mapIntro}</p><div class="mapwrap">${mapSVG()}</div><p class="maphint">← Húzd oldalra a térképet →</p>`;f.innerHTML=`<p class="rules" id="mapMsg">Kattints a nyitott helyszínre az induláshoz!</p><p class="rules" style="display:flex;gap:6px;flex-wrap:wrap">${ACC?'':'<button class="btn ghost" data-act="ev-next" style="padding:4px 10px;font-size:.8rem">Tesztgomb: másik napi esemény</button>'}</p>`;return}
-  if(S.mode==='practice'&&S.topic==='nv'){v.innerHTML=nvPracticeHTML();f.innerHTML=nvRulesHTML();return}
+  if(S.mode==='practice'&&S.topic==='nv'){v.innerHTML=nvPracticeHTML();f.innerHTML=nvRulesHTML();nbFetch();return}
   if(S.mode==='practice'){
     const zk=S.topic==='zk',chips=[['betus','','Összevonás'],...(zkOpen()?[['zk','fel','Zárójelbontás'],['zk','ki','Kiemelés'],['zk','mix','Oda-vissza']]:[])];
     v.innerHTML=`${ARCH()?'<p class="introbox">🏝️ <b>Lezárt sziget:</b> az Alkimisták szigetén már csak gyakorolsz – XP, arany és jegy nem jár. Az új kalandok, a Küszöbőrök és a Próbák a Tervezők szigetén várnak.</p>':''}${evCardHTML()}${chips.length>1?`<div class="topics">${chips.map(([tp,d,n])=>`<button type="button" class="tchip ${S.topic===tp&&(!d||S.dir===d)?'on':''}" data-act="topic-${tp}${d?'-'+d:''}">${n}</button>`).join('')}</div>`:''}
@@ -1630,15 +1640,15 @@ function renderMode(){
        <p style="margin:8px 0 0"><button class="btn" data-act="go-practice-${S.level}">Irány gyakorolni</button></p></div>`
        :`<p class="tiny">Életerőd: <b>${S.hp} / ${hpMax()}</b> – a harcok között nem töltődik vissza magától. Gyakorlással, ${th.items.potion[0].toLowerCase()}lal vagy éjfélkor gyógyulsz.</p>`):''}
      ${!isTrial?gateCardHTML():''}
-     <div class="grid3">${list.map((e,i)=>{const idx=isTrial?3+i:i;const left=isTrial?triesLeft(S.trialTopic,e.key):null,best=isTrial?gradeBest(S.trialTopic):0,done=isTrial&&best>=e.grade;
-       return `<button class="pick ${done?'done':''}" data-start="${S.mode}:${i}" ${(isTrial&&(left<=0||done))||(!isTrial&&exhausted())?'disabled':''}>${(()=>{const src=monsterSrc(isTrial?'trial':'arena',i);return src?`<img class="pickmon" src="${src}" alt="">`:enemySVG(S.theme,idx,names[i].c)})()}<h4>${names[i].n}</h4>
+     <div class="grid3">${list.map((e,i)=>{const idx=isTrial?3+i:i;const left=isTrial?triesLeft(S.trialTopic,e.key):null,best=isTrial?gradeBest(S.trialTopic):0,done=isTrial&&best>=e.grade,nbLock=isTrial&&S.trialTopic==='nv'&&e.key==='t5'&&!done&&!nbMeasuredAny();
+       return `<button class="pick ${done?'done':''}" data-start="${S.mode}:${i}" ${(isTrial&&(left<=0||done||nbLock))||(!isTrial&&exhausted())?'disabled':''}>${(()=>{const src=monsterSrc(isTrial?'trial':'arena',i);return src?`<img class="pickmon" src="${src}" alt="">`:enemySVG(S.theme,idx,names[i].c)})()}<h4>${names[i].n}</h4>
         <span class="tiny">${isTrial&&S.trialTopic==='nv'?`${NV_EXAM[e.key].items.length} feladat · Beadom gombbal`:`${e.hp} életerő · rossz válasznál −${e.hit}`}</span>
         ${isTrial?`<span class="grade">Élesben: ${e.grade===5?'5 (jeles)':'4 (jó)'}</span><span class="tiny">${S.trialTopic==='nv'?(e.grade===5?'2 szerkesztés (az egyik adatokból) + 6 gyors feladat':'1 szerkesztés + 5 gyors feladat'):e.req>2?'Csak a 3. fokozatú támadás sebzi':'2. vagy 3. fokozatú támadás sebzi'}</span>
-          <span class="tiny">${done?`<b>✔ Megszerezve${best>e.grade?' – már 5-ösöd van ebből':''}</b>`:left>0?`${e.per==='week'?'Ezen a héten':'Ma'} még ${left} próbálkozás`:`<b>${e.per==='week'?'Erre a hétre elfogyott – hétfőtől újra':'Mára elfogyott – holnap újra'}</b>`}</span>`
+          ${nbLock?'<span class="tiny"><b>🔒 Előbb egy pontos mérés kell egy Füzet-küldetésben (Körzőtorony)</b></span>':''}<span class="tiny">${done?`<b>✔ Megszerezve${best>e.grade?' – már 5-ösöd van ebből':''}</b>`:left>0?`${e.per==='week'?'Ezen a héten':'Ma'} még ${left} próbálkozás`:`<b>${e.per==='week'?'Erre a hétre elfogyott – hétfőtől újra':'Mára elfogyott – holnap újra'}</b>`}</span>`
                  :`<span class="tiny">Gyenge támadással csak a feléig sebezhető</span><span class="tiny">Jutalom: ${e.gold} ${th.cur} + ${e.xp} XP</span>`}</button>`}).join('')}</div>`;
     f.innerHTML=isTrial&&S.trialTopic==='nv'?`<ul class="rules"><li>A Tervezők szigetén a Próba <b>feladatsor</b>: menet közben nincs visszajelzés, a végén a <b>Beadom</b> gombbal adod be – mint a dolgozatot.</li>
       <li><b>4-es:</b> 1 szerkesztés (★★) + 5 gyors feladat. A szerkesztésnek jónak kell lennie (legfeljebb 4 lépéssel a legrövidebb megoldás fölött), és legfeljebb 1 gyors feladat lehet rossz.</li>
-      <li><b>5-ös:</b> 2 szerkesztés – az egyik adatokból indul (★★★) – és 6 gyors feladat. Mindkét szerkesztés legyen jó, legfeljebb 2 lépéssel a legrövidebb fölött, és legfeljebb 1 gyors feladat lehet rossz. <b>Egy rossz szerkesztés kizárja az 5-öst.</b></li>
+      <li><b>5-ös:</b> 2 szerkesztés – az egyik adatokból indul (★★★) – és 6 gyors feladat. Mindkét szerkesztés legyen jó, legfeljebb 2 lépéssel a legrövidebb fölött, és legfeljebb 1 gyors feladat lehet rossz. <b>Egy rossz szerkesztés kizárja az 5-öst.</b> Feltétele: legalább egy pontos mérés egy <b>Füzet-küldetésben</b> (Körzőtorony).</li>
       <li>A 4-esre <b>naponta ${TRIALS[0].lim}</b>, az 5-ösre <b>hetente ${TRIALS[1].lim}</b> próbálkozásod van. Altémánként egy jegy; az 5-ös a 4-es helyére kerül.</li><li>${ACC?'A beadott Próba valódi jegyet ér: a tanárod látja a feladatokat és a válaszaidat.':'Vendégként jegyet nem kapsz.'}</li>
       ${ACC?'':'<li><button class="btn ghost" data-act="reset-tries" style="padding:4px 10px;font-size:.8rem">Tesztgomb: próbálkozások és vendég-jegyek visszaállítása</button></li>'}</ul>`
      :isTrial?`<ul class="rules"><li>Mindenki <b>${TRIAL_HP} életerővel</b>, felszerelés és bájital nélkül indul.</li><li>A 4-eshez a 2. vagy 3. fokozatú támadás kell, az 5-öshöz <b>csak a 3. fokozatú</b> hat: ${th.immune.toLowerCase()}</li><li>A 4-esre <b>naponta ${TRIALS[0].lim}</b>, az 5-ösre <b>hetente ${TRIALS[1].lim}</b> próbálkozásod van altémánként.</li><li>Altémánként <b>egy jegyet</b> szerezhetsz. Ha megvan a 4-es, még megpróbálhatod az 5-öst – az a 4-es helyére kerül. Az 5-ös után ebből az altémából nincs több próba.</li><li>${zkOpen()?' A zárójelbontás és kiemelés próbáján vegyesen jön a bontás és a kiemelés.':''} ${ACC?'A győzelem valódi jegyet ér: a tanárod látja.':'Vendégként jegyet nem kapsz.'}</li>
@@ -1971,6 +1981,7 @@ function nvSolved(t,info){if(t.done)return;
   t.done=true;t.okLine=t.g.objs.length-1;const m=t.g.min,st=info.steps;let stars=st<=m?3:st<=m+2?2:1;if(t.hint)stars=Math.min(stars,2);
   if(stars===1)t.half=true;t.stars=stars;
   nvFinish(t,{status:'correct'},`${st} lépés`);
+  if(t.level===3&&S.mode==='practice')nbUnlock(t);   // v1.12: Füzet-küldetés nyílik
   if(t.fb)t.fb.html+=`<div style="margin-top:6px"><b style="color:#b07d1a;font-size:1.2rem">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</b> ${st} lépésből${st<=m?' – ennél rövidebben nem megy!':` (${m} lépésből is megoldható)`}${stars===1?' · túl sok lépés: fél jutalom':''}<br><span class="tiny">💡 ${t.g.why}</span></div>`;
   renderTask()}
 function nvGiveUp(t){if(t.done)return;t.done=true;const pts=GEO.rebuildPts(t.g);t.g.showSol=GEO.solutionLine(t.g,pts);
@@ -1998,11 +2009,11 @@ function nvPracticeHTML(){const th=T(),d=S.ndir||'mix';
    <div class="track">${[1,2,3].map(l=>`<button type="button" class="step ${l===S.level?'cur':l<=S.max?'done':''}" data-act="tier-${l}">${l}. ${th.tiers[l-1]}<span class="rw">${ARCH()?'csak gyakorlás':`${reward(l)} ${th.cur} · ${Math.round(XPB[l]*decay(l))} XP`}</span></button>`).join('')}</div><p class="tiny" style="margin:2px 0 0">Bármelyik fokozaton kezdhetsz – kattints rá!</p>
    <div class="meters"><span>Sorozat <span class="dots">${Array.from({length:upNeed()},(_,i)=>`<span class="dot ${i<S.streak?'g':''}"></span>`).join('')}</span></span>
     <span>Feladások <span class="dots">${Array.from({length:DOWN},(_,i)=>`<span class="dot ${i<S.miss?'r':''}"></span>`).join('')}</span></span>
-    <span>${S.level<S.max?`<b>Visszakapaszkodás:</b> itt most csak töredék jutalom jár`:''}</span></div>`}
+    <span>${S.level<S.max?`<b>Visszakapaszkodás:</b> itt most csak töredék jutalom jár`:''}</span></div>${nbCardHTML()}`}
 function nvRulesHTML(){return `<details class="rulesbox" ${window.innerWidth>700?'open':''}><summary>Szabályok</summary><ul class="rules">
    <li><b>Csak körző és egyenes.</b> Egyenest csak megszerkesztett pontokon át húzhatsz, a metszéspontok maguktól keletkeznek. Szemmértékre semmi sem készül.</li>
    <li>A körző sugarát nyitás közben leolvashatod (tizedcentire kerekedik). A <b>Nyílás megtartása</b> a legutóbbi nyílással rajzol: elég a középpontra koppintani.</li>
-   <li>Minden egyenesnél azonnal megnézem, jó-e. Rossz egyenesért nem veszítesz semmit: a <b>Vissza</b> gombbal javíthatsz.</li>
+   <li>Minden egyenesnél azonnal megnézem, jó-e. A keresett vonalat félegyenesként vagy szakaszként is megrajzolhatod (pl. a szögfelezőt a csúcsból induló félegyenesként) – akkor is felismerem. Rossz egyenesért nem veszítesz semmit: a <b>Vissza</b> gombbal javíthatsz.</li>
    <li><b>Csillag a lépésekért:</b> a legrövidebb megoldás ★★★, legfeljebb 2 lépéssel több ★★, ennél több ★ – az csak fél jutalom, és nem számít a sorozatba.</li>
    <li>Az 1. fokozaton kérhetsz <b>Segítséget</b>: villognak a következő lépéshez szükséges pontok. Ilyenkor fél jutalom jár, és legfeljebb ★★.</li>
    <li>Ha elakadsz: <b>Feladom</b> – megmutatom a helyes vonalat. 3 jó megoldás egymás után → feljebb lépsz, 3 feladás egymás után → lejjebb.</li>
@@ -2048,6 +2059,116 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-exam]');i
   b.task=b.items[b.cur];render()});
 function nvExamReviewHTML(b){return `<div class="lvl story-l" style="margin-top:14px">A feladatok javítva</div>${b.items.map((t,i)=>{const r=t.examRes||{};
   return `<div class="shopitem" style="display:block"><b>${i+1}. ${r.status==='correct'?'✅':'❌'} ${esc(t.logText||'')}</b>${t.kind==='gyors'?`<div class="tiny">Válaszod: ${esc(String(t.input==null||t.input===''?'(nincs)':t.input))} · ${esc(t.quick.sol)}</div>`:`<div class="tiny">${r.status==='correct'?'Jó szerkesztés.':esc(r.err||'')}${r.err==='Túl sok lépés'?' (a vonal jó, de túl sok lépésből)':''}</div>`}</div>`}).join('')}`}
+
+/* ================= v1.12 FÜZET-KÜLDETÉS (Laci, dec. 16. és 19.) =================
+   Az Asztalon kattintással begyakorolt szerkesztést a diák a FÜZETÉBEN is elkészíti – új adatokkal, amit az app ad.
+   - Nyitás: az adott fajtát (felezőmerőleges / szögfelező / magasság) egyszer már megoldotta Mesterfokon (★★★, adatokból) az Asztalon.
+   - Ellenőrzés 1 – mérés: két távolság, mindkettő ±2 mm. Rossz mérés után 1 javítás ugyanarra a rajzra, a 2. hiba után új adatok
+     (és megmutatjuk a helyes ábrát). A szerver is ellenőrzi (student_nb_measure).
+   - Ellenőrzés 2 – fotó a füzetoldalról (rajz + a szerkesztés menete) → tanári felület, a helyes ábra mellett: ✓ Mérnöki pecsét / ↺ javítsd
+     (↺ után új fotó ugyanarra a küldetésre, a mérés megmarad).
+   - Jutalom: jó mérés +20 arany +30 XP · tanári ✓ (Mérnöki pecsét) +30 arany +40 XP. Az 5-ös Próbához legalább egy sikeres mérés kell;
+     a Sziget Hőséhez a ✓ pecsét (szigetzáró – később).
+   Vendégként a mérés kipróbálható, fotót küldeni csak bejelentkezve lehet. */
+const NB_REW={meas:{g:20,x:30},ok:{g:30,x:40}};
+const NB_ORDER=['fm','sf','m'];
+let NBL=null,NBV=null,NB_AT=0;   // NBL: a szerver listája · NBV: a nyitott küldetés-ablak állapota
+const nbS=()=>{const n=S.nb=S.nb||{};n.u=n.u||{};n.meas=n.meas||{};n.paid=n.paid||{};n.loc=n.loc||{};n.seal=n.seal||{};return n};
+function nbKindOf(t){if(!t||t.kind!=='asztal'||t.level!==3)return null;const d=t.g&&t.g.data;
+  return t.sub==='dfm'?'fm':t.sub==='d60'?'sf':t.sub==='dall'?'m':t.sub==='dtri'&&d?d.kind:null}
+function nbUnlock(t){const k=nbKindOf(t);if(!k||nbS().u[k])return;S.nb.u[k]=1;save();
+  setTimeout(()=>banner(`📓 Új Füzet-küldetés nyílt: ${GEO.NB_KINDS[k].n}! Fent, a Körzőtorony tetején találod.`),1600)}
+const nbOpenK=k=>!!nbS().u[k];
+/* a fajta legutóbbi küldetése (bejelentkezve a szerverről, vendégként helyi) */
+function nbTask(k){if(ACC&&SB_ON()){if(!NBL)return null;const L=NBL.filter(x=>x.kind===k);return L.length?L.reduce((a,b)=>Date.parse(a.created_at)>Date.parse(b.created_at)?a:b):null}
+  return nbS().loc[k]||null}
+const nbSealed=k=>!!nbS().seal[k]||!!(NBL&&NBL.some(x=>x.kind===k&&x.status==='ok'));
+const nbMeasuredAny=()=>Object.keys(nbS().meas).length>0||!!(NBL&&NBL.some(x=>['measured','sent','redo','ok'].includes(x.status)));
+async function nbFetch(force){if(!ACC||!SB_ON())return;if(!force&&Date.now()-NB_AT<45000)return;NB_AT=Date.now();
+  try{const r=await rpc('student_nb_list',{p_token:ACC.token});if(Array.isArray(r)){const was=NBV&&nbTask(NBV.k);NBL=r;const now=NBV&&nbTask(NBV.k);if(NBV&&(!was||!now||was.status!==now.status))NBV.msg=null;nbRewards();if(NBV)nbRender();if(S.mode==='practice'&&S.topic==='nv'&&!NBV)renderMode()}}catch(e){}}
+function nbPay(kind,which,id){const n=nbS(),key=kind+'|'+which;   /* fajtánként egyszer jár (újabb gyakorlásért nem) */if(n.paid[key])return false;n.paid[key]=1;
+  if(which==='meas')n.meas[kind]=1;if(which==='ok')n.seal[kind]=1;
+  if(FROZEN()){save();return true}
+  const r=NB_REW[which];S.gold+=r.g;addXP(r.x);sfx('coin');save();return r}
+function nbRewards(){if(!NBL)return;for(const t of NBL){
+  if(['measured','sent','redo','ok'].includes(t.status)){const r=nbPay(t.kind,'meas',t.id);if(r&&r.g)banner(`📏 Pontos mérés a füzetben! +${r.g} ${T().cur}, +${r.x} XP`)}
+  if(t.status==='ok'){const r=nbPay(t.kind,'ok',t.id);if(r){if(r.g)banner(`🏅 Mérnöki pecsét: ${GEO.NB_KINDS[t.kind].n}! A Mester elfogadta a füzetedet. +${r.g} ${T().cur}, +${r.x} XP`);sfx('ok')}}}}
+const NB_ST={open:['📏','mérésre vár'],measured:['📷','fotóra vár'],sent:['⏳','a Mesternél'],redo:['↺','javítsd'],ok:['🏅','Mérnöki pecsét'],failed:['✖','új adat kell']};
+function nbCardHTML(){const n=nbS();
+  return `<details class="rulesbox nbcard" ${Object.keys(n.u).length?'open':''}><summary>📓 Füzet-küldetések – szerkeszd meg igazából is!</summary>
+   <p class="tiny" style="margin:6px 0">Az Asztalon begyakorolt szerkesztést a füzetedben, körzővel és vonalzóval is elkészíted – új adatokkal. Két távolságot lemérsz, a füzetoldalt lefotózod, a Mester ellenőrzi. Az 5-ös Próbához legalább egy pontos mérés kell.</p>
+   <div class="nbrows">${NB_ORDER.map(k=>{const K=GEO.NB_KINDS[k],open=nbOpenK(k),t=open?nbTask(k):null,sealed=nbSealed(k),st=t?NB_ST[t.status]:null;
+     return `<button type="button" class="nbrow ${open?'':'lock'}" data-nbk="open:${k}" ${open?'':'disabled'}><span class="nbic">${K.ic}</span><span class="nbn"><b>${K.n}</b><span class="tiny">${!open?'🔒 Előbb oldj meg egy ilyet Mesterfokon (★★★) az Asztalon':sealed&&(!t||t.status==='ok')?'🏅 Mérnöki pecsét – kész':st?`${st[0]} ${st[1]}`:'Új küldetés – kérd az adatokat'}</span></span><span class="nbgo">${open?'›':''}</span></button>`}).join('')}</div></details>`}
+function nbOv(){let o=$('nbOv');if(!o){o=document.createElement('div');o.id='nbOv';o.className='nbov';document.body.appendChild(o)}return o}
+function nbOpen(k){NBV={k,vals:{},msg:null,img:null,busy:false};nbRender();nbFetch(true)}
+function nbClose(){NBV=null;const o=$('nbOv');if(o)o.remove();if(S.mode==='practice'&&S.topic==='nv')renderMode()}
+function nbRender(){if(!NBV)return;const o=nbOv(),k=NBV.k,K=GEO.NB_KINDS[k],t=nbTask(k),guest=!ACC||!SB_ON(),th=T();
+  const head=`<div class="nbhead"><b>📓 ${K.n}</b><button type="button" class="btn ghost sm" data-nbk="close">✕ Bezár</button></div>`;
+  const msg=NBV.msg?`<div class="fb show ${NBV.msg.cls}" style="margin:10px 0">${NBV.msg.html}</div>`:'';
+  let body='';
+  if(!t){
+    body=`<p class="introbox">A Mérnök a füzetedet kéri: <b>ugyanazt a szerkesztést, amit az Asztalon már megcsináltál, most papíron</b>, körzővel és vonalzóval. Új adatokat kapsz – a telefon itt nem rajzol helyetted.</p>
+     <ol class="tiny nbsteps"><li>Szerkeszd meg a füzetedben (szép nagyban, éles ceruzával).</li><li>Írd le alá a <b>szerkesztés menetét</b> mondatokkal, mint a tankönyvben.</li><li>Mérj le két távolságot vonalzóval, írd be ide (±2 mm-t elfogadok).</li><li>Fotózd le a füzetoldalt, és küldd el a Mesternek.</li></ol>
+     ${nbSealed(k)?'<p class="tiny">🏅 Ebből már megvan a Mérnöki pecséted – ha akarod, gyakorolhatsz még (pecsétet és jutalmat nem ad újra).</p>':''}
+     <p><button class="btn" type="button" data-nbk="start" ${NBV.busy?'disabled':''}>Kérem az adatokat</button></p>`}
+  else{const d=t.data,M=GEO.NB_MEAS[k];
+    body=`<div class="nvq nbtask">${GEO.nbTextHTML(d)}</div>${['open','measured','redo'].includes(t.status)?'<p class="tiny" style="margin:6px 0 0">📝 A rajz alá írd le a <b>szerkesztés menetét</b> is, mondatokkal – a Mester a fotón ezt is nézi.</p>':''}`;
+    if(t.status==='open'){const left=2-(t.tries||0);
+      body+=`<div class="nbmeas"><p style="margin:8px 0 4px"><b>Kész a rajz? Mérd le, és írd be (cm-ben, pl. 5,3):</b></p>
+       ${M.map(([key,lbl])=>`<label class="nbin"><span><b>${key}</b> = <span class="tiny">${lbl}</span></span><span style="white-space:nowrap"><input type="text" inputmode="decimal" autocomplete="off" data-nbv="${key}" value="${esc(NBV.vals[key]||'')}" placeholder="?"> cm</span></label>`).join('')}
+       <p class="tiny" style="margin:4px 0 8px">${left>1?'Ha valamelyik nem stimmel, egyszer még javíthatsz ugyanezen a rajzon (lehet, hogy csak rosszul mértél).':'<b>Utolsó lehetőség</b> ezen a rajzon – ha most sem jó, új adatokat kapsz.'}</p>
+       <button class="btn" type="button" data-nbk="check" ${NBV.busy?'disabled':''}>Ellenőrzöm</button></div>`}
+    if(t.status==='failed'){body+=`<p class="introbox">Ez most kétszer sem jött ki. Így néz ki a helyes szerkesztés ezekkel az adatokkal – nézd meg, hol csúszott el a tiéd. Aztán új adatokkal újra!</p>${GEO.nbFigure(d)}
+       <p><button class="btn" type="button" data-nbk="start" ${NBV.busy?'disabled':''}>Új adatokat kérek</button></p>`}
+    if(['measured','redo','sent'].includes(t.status)){
+      if(t.status==='redo')body+=`<div class="fb show info" style="margin:10px 0"><b>↺ A Mester javítást kér:</b> ${esc(t.msg||'Nézd át a szerkesztést és a menetét, javítsd ki a füzetben, és küldj új fotót!')}</div>`;
+      if(t.status==='measured')body+=`<div class="fb show ok" style="margin:10px 0"><b>📏 Pontos mérés!</b> A rajzod jó. Most fotózd le a füzetoldalt (a rajz és a szerkesztés menete is látsszon), és küldd el a Mesternek.</div>`;
+      if(t.status==='sent')body+=`<div class="fb show info" style="margin:10px 0"><b>⏳ A fotód a Mesternél van.</b> Amint ránéz, itt látod az eredményt. ${t.photo_at?`<span class="tiny">(elküldve: ${new Date(t.photo_at).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})})</span>`:''}</div>`;
+      if(guest)body+='<p class="tiny">Vendégként itt a vége: a fotót csak bejelentkezve tudod elküldeni. Az 5-ös Próba feltételét (pontos mérés) ebben a böngészőben így is teljesítetted.</p>';
+      else body+=`<div class="nbphoto"><p class="tiny" style="margin:6px 0">Csak a füzetoldal legyen a képen – arc, név, más nem. Egyenesen felülről, jó fényben.</p>
+        <label class="btn ghost nbpick">📷 ${t.status==='sent'?'Másik fotót küldök':'Fotó a füzetoldalról'}<input type="file" accept="image/*" capture="environment" data-nbk="file" hidden></label>
+        ${NBV.img?`<div class="nbprev"><img src="${NBV.img}" alt="A füzetoldal"></div><p class="tiny">${Math.round(NBV.img.length*0.75/1024)} KB · Jól olvasható? Ha nem, válassz másikat.</p><button class="btn" type="button" data-nbk="send" ${NBV.busy?'disabled':''}>Elküldöm a Mesternek</button>`:''}</div>`;
+      if(t.status==='sent')body+=`<details class="tiny" style="margin-top:8px"><summary>A helyes szerkesztés (összevetésnek)</summary>${GEO.nbFigure(d)}</details>`}
+    if(t.status==='ok'){body+=`<div class="fb show ok" style="margin:10px 0"><b>🏅 Mérnöki pecsét!</b> A Mester elfogadta a füzetedet.${t.msg?`<br>„${esc(t.msg)}”`:''}</div>${GEO.nbFigure(d)}
+       <p class="tiny">Ha akarsz, kérhetsz új adatokat, és gyakorolhatsz még – a pecsét és a jutalom egyszer jár.</p><p><button class="btn ghost" type="button" data-nbk="again">Új adatokkal gyakorlok</button></p>`}}
+  o.innerHTML=`<div class="nbbox">${head}${msg}${body}</div>`;
+  o.querySelectorAll('[data-nbv]').forEach(i=>i.addEventListener('input',()=>{NBV.vals[i.dataset.nbv]=i.value}));
+  const f=o.querySelector('[data-nbk=file]');if(f)f.addEventListener('change',()=>nbPick(f.files&&f.files[0]))}
+async function nbStart(){const k=NBV.k,d=GEO.nbGen(k);NBV.busy=true;NBV.msg=null;NBV.vals={};NBV.img=null;nbRender();
+  try{if(ACC&&SB_ON()){const r=await rpc('student_nb_start',{p_token:ACC.token,p_kind:k,p_data:d});if(Array.isArray(r))NBL=r}
+    else nbS().loc[k]={id:'loc-'+Date.now(),kind:k,data:d,status:'open',tries:0,created_at:new Date().toISOString()};save()}
+  catch(e){NBV.msg={cls:'bad',html:'Most nem értem el a szervert. Próbáld újra egy kicsit később!'}}
+  NBV.busy=false;nbRender()}
+async function nbCheck(){const t=nbTask(NBV.k);if(!t||t.status!=='open'||NBV.busy)return;const d=t.data,r=GEO.nbCheck(d,NBV.vals);
+  if(!r.ready){NBV.msg={cls:'info',html:r.items.some(x=>x.status==='invalid')?'Számot írj be, centiméterben (pl. 5,3).':'Mindkét távolságot írd be!'};nbRender();return}
+  const vals={};r.items.forEach(x=>vals[x.key]=Math.round(x.v*100)/100);NBV.busy=true;nbRender();
+  const ans=r.items.map(x=>`${x.key}=${String(vals[x.key]).replace('.',',')}`).join(', ');
+  logEvent({topic:'nv',kind:'fuzet',level:3,hint:0,logText:'Füzet-küldetés: '+GEO.NB_KINDS[NBV.k].n},{status:r.ok?'correct':'wrong',err:r.ok?'':'Pontatlan mérés'},ans,'');
+  try{let nt;
+    if(ACC&&SB_ON()){const L=await rpc('student_nb_measure',{p_token:ACC.token,p_id:t.id,p_vals:vals});if(Array.isArray(L))NBL=L;nt=NBL.find(x=>x.id===t.id)||t}
+    else{nt=t;nt.meas=vals;if(r.ok){nt.status='measured'}else{nt.tries=(nt.tries||0)+1;if(nt.tries>=2)nt.status='failed'}save()}
+    if(nt.status==='measured'||nt.status==='sent'){const p=nbPay(NBV.k,'meas',nt.id);NBV.msg=null;if(p&&p.g)banner(`📏 Pontos mérés a füzetben! +${p.g} ${T().cur}, +${p.x} XP`);
+}
+    else if(nt.status==='failed'){NBV.msg={cls:'bad',html:'Ez most sem stimmel. Lent a helyes szerkesztés – nézd meg, hol csúszott el.'};sfx('bad')}
+    else{const bad=r.items.filter(x=>!x.ok).map(x=>x.key);NBV.msg={cls:'bad',html:`<b>${bad.join(' és ')}</b> nem stimmel (2 mm-nél többel eltér). Mérd meg újra – ha a mérés jó, akkor a rajzban van a hiba: nézd át a köröket és a metszéspontokat!`};sfx('bad')}}
+  catch(e){NBV.msg={cls:'bad',html:'Most nem értem el a szervert – a mérésed nem veszett el, próbáld újra!'}}
+  NBV.busy=false;nbRender()}
+async function nbCompress(file){const url=URL.createObjectURL(file);try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+  const M=1400,s=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  let q=.72,fmt='image/webp',d=c.toDataURL(fmt,q);if(!d.startsWith('data:image/webp')){fmt='image/jpeg';d=c.toDataURL(fmt,q)}   /* régebbi Safari nem tud webp-t */
+  while(d.length>600000&&q>.3){q-=.12;d=c.toDataURL(fmt,q)}return d}finally{URL.revokeObjectURL(url)}}
+async function nbPick(file){if(!file||!NBV)return;NBV.busy=true;NBV.msg={cls:'info',html:'Kép előkészítése…'};nbRender();
+  try{NBV.img=await nbCompress(file);NBV.msg=null}catch(e){NBV.msg={cls:'bad',html:'Ezt a képet nem tudtam megnyitni. Próbáld újra a fényképezővel!'}}NBV.busy=false;nbRender()}
+async function nbSend(){const t=nbTask(NBV.k);if(!t||!NBV.img||NBV.busy||!ACC)return;NBV.busy=true;NBV.msg={cls:'info',html:'Küldés…'};nbRender();
+  try{const L=await rpc('student_nb_photo',{p_token:ACC.token,p_id:t.id,p_img:NBV.img});if(Array.isArray(L))NBL=L;NBV.img=null;NBV.msg={cls:'ok',html:'📨 Elküldve! A Mester megnézi, és itt jelzi, mit gondol.'};sfx('coin')}
+  catch(e){NBV.msg={cls:'bad',html:/too_big/.test(e.message)?'A kép túl nagy. Válassz egy kisebbet (vagy fotózd közelebbről)!':'Most nem sikerült elküldeni. Próbáld újra egy kicsit később!'}}
+  NBV.busy=false;nbRender()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nbk]');if(!b||b.dataset.nbk==='file')return;const [a,k]=b.dataset.nbk.split(':');
+  if(a==='open'){nbOpen(k);return}if(!NBV)return;
+  if(a==='close')nbClose();else if(a==='start')nbStart();else if(a==='check')nbCheck();else if(a==='send')nbSend();
+  else if(a==='again')nbStart()});
+document.addEventListener('keydown',e=>{if(NBV&&e.key==='Enter'&&e.target.matches&&e.target.matches('[data-nbv]')){e.preventDefault();nbCheck()}});
 
 /* ================= LOGIKA ================= */
 function onCheck(e){
@@ -2182,6 +2303,7 @@ function startBattle(kind,i,trialId){
     if(exhausted())return;
     S.battle={kind,idx:i,name:th.arena[i].n,col:th.arena[i].c,emax:hp,ehp:hp,hit:e.hit,gold:Math.round(e.gold*rm*goldMul()*(1+bonus('gold'))*(S.focus&&!S.hunt?.75:1)),xp:Math.round(e.xp*rm*xpMul(0)*(S.focus&&!S.hunt?.75:1)),focus:S.focus&&!S.hunt?S.focus:null,pmax:hpMax(),php:S.hp,blocks:gearSlot('off')==='h_pajzs'?SHIELD_BLOCKS:0,task:null,over:false};}
   else{const e=TRIALS[i],tp=S.trialTopic||'betus';if(triesLeft(tp,e.key)<=0)return;
+    if(tp==='nv'&&e.key==='t5'&&!nbMeasuredAny()){banner('📓 Az 5-ös Próbához előbb egy Füzet-küldetésben pontosan kell mérned (Körzőtorony).');return}   // v1.12
     if(ACC&&!trialId){startTrialOnline(i,tp,e.key);return}
     if(gradeBest(tp)>=e.grade)return;
     S.tries[tKey(tp,e.key)]--;
@@ -4509,8 +4631,11 @@ const CHANGELOG=[
     {t:'⭐ Mesterfokon (★★★) semmit nem kapsz készen: te veszed fel az ábrát az adatokból (például egy 6 cm-es szakaszt vagy egy 60°-os szöget), aztán szerkesztesz.'},
     {t:'📝 A szerkesztés menete: Inas fokon az app minden lépésedet leírja, ahogy a tankönyv. Segéd fokon a megoldás után te egészíted ki a hiányzó részeket, Mesterfokon pedig sorba rakod a saját lépéseidet (vigyázz, két hamis mondat is van köztük). Hibátlan leírásért bónusz jár.'},
     {t:'🏷️ Mesterfokon a Szakasz és a Címke eszköz is a kezedben van: a csúcsokat te betűzöd (A, B, C), az oldalak betűi (a, b, c) maguktól a helyükre kerülnek. A címkézés nem számít lépésnek, de nélküle a gép nem tudja, melyik az A csúcs.'},
+    {t:'🧭 Átlátható rajzlap: a korábbi körökből csak rövid ívek maradnak a felhasznált pontoknál – mint a füzetben –, a régebbi lépések elhalványulnak, és csak a legutóbbi kör sugara látszik. A 👁 Mind gombbal minden visszajön.'},
+    {t:'🎨 Színes körök: az egyforma sugarú körök azonos színt kapnak, így rögtön látod, ugyanakkora nyílással rajzoltál-e. Ha akarod, tollszínt is választhatsz. A szerkesztés menetének mondatait Mesterfokon húzással vagy a ↑ ↓ nyilakkal rendezheted.'},
     {t:'⚡ Az Arénában és a Küszöbőröknél gyors geometriai feladatok jönnek: melyik vonal ez, hova esik a metszéspont, mi a következő lépés, szögszámítás.'},
     {t:'🗝️ Próba a Tervezők szigetén: feladatsor Beadom gombbal, menet közbeni visszajelzés nélkül – mint a dolgozat. Az 5-öshöz két jó szerkesztés kell, és az egyik adatokból indul.'},
+    {t:'📓 Füzet-küldetés: amit az Asztalon Mesterfokon már megszerkesztettél, azt a füzetedben is elkészíted – új adatokkal, körzővel és vonalzóval, a szerkesztés menetével együtt. Két távolságot lemérsz (±2 mm-et elfogadok), a füzetoldalt lefotózod, és a Mester ránéz. Jó mérésért arany és XP, a Mester elfogadásáért Mérnöki pecsét. Az 5-ös Próbához legalább egy pontos mérés kell.'},
     {t:'📖 Négy új szörny a Bestiáriumban: Vonalcserélő Kaméleon, Kurtakörzős Törpe, Kancsal Küklopsz és Szakaszfogoly Pók.'},
     {t:'📚 Az Alapkövek terén a geometriai fogalmak a Könyvtárba kerülnek – pecsétekért, mint az Alkimisták szigetén.'},
     {t:'📖 A Bestiárium szigetenként lapozható. Az Alkimisták szigetének élő szörnyei a szigetükön várnak rád – de néha 🌊 átúsznak a vegyes Arénádba (naponta legfeljebb 3-szor): az ilyen feladat +50% XP-t ér, és beleszámít a legyőzésükbe.'}]},
