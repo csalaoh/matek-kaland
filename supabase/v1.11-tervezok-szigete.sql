@@ -2,10 +2,10 @@
 -- Futtatás: Supabase → SQL Editor → az egész fájl egyben. Többször is lefuttatható.
 -- 1) Négy új Bestiárium-szörny a geometriához (topic: 'nv' = A háromszög nevezetes vonalai)
 insert into public.monsters(code, name, topic, kinds, rule_hint, image_path) values
-  ('NVL', 'Vonalcserélő Kaméleon', 'nv', array['asztal','gyors'], 'Minden nevezetes vonalnak más a dolga: felezőmerőleges, szögfelező, magasság.', 'Szornyek/vonalcserelo-kameleon.webp'),
-  ('KUR', 'Kurtakörzős Törpe',     'nv', array['asztal'],         'Két kör csak akkor metszi egymást, ha a nyílás nagyobb, mint a középpontok távolságának fele.', 'Szornyek/kurtakorzos-torpe.webp'),
-  ('KAN', 'Kancsal Küklopsz',      'nv', array['asztal'],         'A két kört ugyanakkora körzőnyílással rajzold.', 'Szornyek/kancsal-kuklopsz.webp'),
-  ('SZP', 'Szakaszfogoly Pók',     'nv', array['asztal','gyors'], 'Tompaszögű háromszögben a magasság talppontja az oldal meghosszabbításán van.', 'Szornyek/szakaszfogoly-pok.webp')
+  ('NVL', 'Alakváltó', 'nv', array['asztal','gyors'], 'Minden nevezetes vonalnak más a dolga: felezőmerőleges, szögfelező, magasság.', 'Szornyek/vonalcserelo-kameleon.webp'),
+  ('KUR', 'Kurtakezű',     'nv', array['asztal'],         'Két kör csak akkor metszi egymást, ha a nyílás nagyobb, mint a középpontok távolságának fele.', 'Szornyek/kurtakorzos-torpe.webp'),
+  ('KAN', 'FeleMás',      'nv', array['asztal'],         'A két kört ugyanakkora körzőnyílással rajzold.', 'Szornyek/kancsal-kuklopsz.webp'),
+  ('SZP', 'A Szakasz Foglya',     'nv', array['asztal','gyors'], 'Tompaszögű háromszögben a magasság talppontja az oldal meghosszabbításán van.', 'Szornyek/szakaszfogoly-pok.webp')
 on conflict (code) do update set name = excluded.name, topic = excluded.topic, kinds = excluded.kinds, rule_hint = excluded.rule_hint, image_path = excluded.image_path;
 
 insert into public.err_map(err, monster_code) values

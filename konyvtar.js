@@ -212,7 +212,7 @@ const LIB_T3 = [
         {t:'A háromszög három oldalának felezőmerőlegese egy pontban metszi egymást.'}],
   expl:'Körzővel szerkesztjük: a szakasz két végpontja körül <b>ugyanakkora</b> sugárral, a szakasz felénél nagyobb nyílással kört rajzolunk; a két metszéspontot összekötő egyenes a felezőmerőleges. A háromszögben a metszéspont egyenlő távol van a három csúcstól, ezért ez a <b>háromszög köré írt kör középpontja</b>. Hegyesszögű háromszögben a háromszög belsejében, derékszögűben a leghosszabb oldal felezőpontjában, tompaszögűben a háromszögön kívül van.',
   ex:['A kör bármely húrjának felezőmerőlegese átmegy a kör középpontján.','Három, nem egy egyenesre eső ponton át pontosan egy kör megy: a középpontja két felezőmerőleges metszéspontja.'],
-  counter:['Vonalcserélő Kaméleon: a magasságvonal nem felezőmerőleges – az a csúcson megy át, nem az oldal felezőpontján.','Kurtakörzős Törpe: ha a körzőnyílás nem nagyobb a szakasz felénél, a két kör nem metszi egymást.'],
+  counter:['Alakváltó: a magasságvonal nem felezőmerőleges – az a csúcson megy át, nem az oldal felezőpontján.','Kurtakezű: ha a körzőnyílás nem nagyobb a szakasz felénél, a két kör nem metszi egymást.'],
   keys:['a felezőmerőleges meghatározása','a pontjai egyenlő távol vannak a végpontoktól','a szerkesztés körzővel','a három felezőmerőleges egy pontban metszi egymást','a köré írt kör középpontja'],
   cards:[['Mi a szakasz felezőmerőlegese?','A szakasz felezőpontján átmenő, a szakaszra merőleges egyenes.'],['Mi igaz a felezőmerőleges pontjaira?','Egyenlő távol vannak a szakasz két végpontjától.'],
          ['Minek a középpontja a három oldalfelező merőleges metszéspontja?','A háromszög köré írt körének.'],['Hol van a köré írt kör középpontja derékszögű háromszögben?','A leghosszabb oldal felezőpontjában.'],
@@ -222,7 +222,7 @@ const LIB_T3 = [
         {t:'A háromszög három szögfelezője egy pontban metszi egymást.'}],
   expl:'Körzővel szerkesztjük: a csúcs körül rajzolt körív kimetsz a két szárból egy-egy pontot, ezek körül <b>ugyanakkora</b> sugárral rajzolt ívek metszéspontját kötjük össze a csúcssal. A háromszög három szögfelezőjének metszéspontja egyenlő távol van a három oldaltól, ezért ez a <b>háromszögbe írt kör középpontja</b>. Ez a pont mindig a háromszög belsejében van.',
   ex:['Egy 70°-os szög szögfelezője két 35°-os szögre bontja.','Szabályos háromszögben a szögfelező felezőmerőleges és magasság is.'],
-  counter:['Vonalcserélő Kaméleon: a súlyvonal nem szögfelező – a súlyvonal az oldal felezőpontjába megy, a szögfelező a szöget felezi.','Eltérő körzőnyílással a két ív metszéspontja nem a szögfelezőn lesz.'],
+  counter:['Alakváltó: a súlyvonal nem szögfelező – a súlyvonal az oldal felezőpontjába megy, a szögfelező a szöget felezi.','Eltérő körzőnyílással a két ív metszéspontja nem a szögfelezőn lesz.'],
   keys:['a szögfelező meghatározása','a pontjai egyenlő távol vannak a száraktól','a szerkesztés körzővel','a három szögfelező egy pontban metszi egymást','a beírt kör középpontja, mindig belül'],
   cards:[['Mi a szögfelező?','A szög csúcsából induló félegyenes, amely a szöget két egyenlő részre osztja.'],['Minek a középpontja a három szögfelező metszéspontja?','A háromszögbe írt körének.'],
          ['Lehet-e a szögfelezők metszéspontja a háromszögön kívül?','Nem, mindig a háromszög belsejében van.'],['Mi igaz a szögfelező pontjaira?','Egyenlő távol vannak a szög két szárától.']]},
@@ -231,7 +231,7 @@ const LIB_T3 = [
         {t:'A háromszög három magasságvonala egy pontban metszi egymást.'}],
   expl:'A merőlegest körzővel szerkesztjük: a csúcs körül rajzolt kör kimetsz az oldalegyenesből két pontot, és ezek felezőmerőlegesét szerkesztjük meg. A három magasságvonal metszéspontja a <b>magasságpont</b>. Hegyesszögű háromszögben belül van, derékszögűben a derékszögű csúcsban, tompaszögűben a háromszögön kívül. Tompaszögű háromszögben két magasság talppontja az oldalszakaszon kívülre, az oldal meghosszabbítására esik.',
   ex:['Derékszögű háromszögben a két befogó egyben két magasság is.','Tompaszögű háromszögben a magasságpontot a magasságvonalak meghosszabbításával kapjuk.'],
-  counter:['Szakaszfogoly Pók: a magasság talppontja nem mindig esik az oldalszakaszra – tompaszögű háromszögben a meghosszabbításra kerül.','A magasság nem a csúcsot a szemközti oldal felezőpontjával összekötő szakasz (az a súlyvonal).'],
+  counter:['A Szakasz Foglya: a magasság talppontja nem mindig esik az oldalszakaszra – tompaszögű háromszögben a meghosszabbításra kerül.','A magasság nem a csúcsot a szemközti oldal felezőpontjával összekötő szakasz (az a súlyvonal).'],
   keys:['a magasságvonal és a magasság különbsége','merőleges a szemközti oldalegyenesre','a szerkesztés körzővel','a három magasságvonal egy pontban metszi egymást','a magasságpont helye a háromféle háromszögben'],
   cards:[['Mi a háromszög magasságvonala?','A csúcsból a szemközti oldalegyenesre állított merőleges egyenes.'],['Mi a magasság (magasságszakasz)?','A magasságvonal csúcs és oldalegyenes közötti darabja.'],
          ['Hol van a magasságpont derékszögű háromszögben?','A derékszögű csúcsban.'],['Hol van a magasságpont tompaszögű háromszögben?','A háromszögön kívül.'],['Hány magassága van egy háromszögnek?','Három.']]},
@@ -239,7 +239,7 @@ const LIB_T3 = [
   defs:[{own:true, t:'A háromszög súlyvonala az a szakasz, amely egy csúcsot a szemközti oldal felezőpontjával köt össze. A három súlyvonal egy pontban metszi egymást; ez a háromszög súlypontja.'}],
   expl:'A súlyvonalhoz először az oldal felezőpontját kell megszerkeszteni (felezőmerőlegessel), aztán azt összekötjük a szemközti csúccsal. A súlypont mindig a háromszög belsejében van. Ha a háromszöget kartonból kivágod, a súlypontjában alátámasztva egyensúlyban marad – innen kapta a nevét. Érdekesség: a súlypont mindegyik súlyvonalat 2 : 1 arányban osztja, a hosszabb rész a csúcs felé esik.',
   ex:['Egyenlő szárú háromszögben az alaphoz tartozó súlyvonal egyben magasság és szögfelező is.'],
-  counter:['Vonalcserélő Kaméleon: a súlyvonal nem merőleges az oldalra (csak egyenlő szárú háromszög alapjánál).','A súlyvonal nem az oldal felezőmerőlegese: a súlyvonal a csúcson is átmegy.'],
+  counter:['Alakváltó: a súlyvonal nem merőleges az oldalra (csak egyenlő szárú háromszög alapjánál).','A súlyvonal nem az oldal felezőmerőlegese: a súlyvonal a csúcson is átmegy.'],
   keys:['a súlyvonal meghatározása','az oldalfelező pont szerkesztése','a három súlyvonal egy pontban metszi egymást: súlypont','a súlypont mindig belül van'],
   cards:[['Mi a háromszög súlyvonala?','A csúcsot a szemközti oldal felezőpontjával összekötő szakasz.'],['Mi a súlypont?','A három súlyvonal metszéspontja.'],
          ['Lehet-e a súlypont a háromszögön kívül?','Nem, mindig belül van.'],['Mit kell először megszerkeszteni a súlyvonalhoz?','Az oldal felezőpontját.']]},
@@ -739,7 +739,7 @@ function triAngles(kind) {           // egész fokos szögek, kind: hegyes | der
   while (!(b > 0 && c > 0) || (kind === 'hegyes' && (a >= 90 || b >= 90 || c >= 90)));
   return lbShuf([a, b, c]);
 }
-const KAM = 'Vonalcserélő Kaméleon', TOR = 'Kurtakörzős Törpe', KUK = 'Kancsal Küklopsz', POK = 'Szakaszfogoly Pók';
+const KAM = 'Alakváltó', TOR = 'Kurtakezű', KUK = 'FeleMás', POK = 'Szakasz Foglya';   // v1.13: új nevek (Laci); a névelő a mondatban van: Az Alakváltó, A Kurtakezű, A FeleMás, A Szakasz Foglya
 
 const LIB_BANK_T3 = {
  '19': [
@@ -757,7 +757,7 @@ const LIB_BANK_T3 = {
   () => lbMC('Melyik sokszögnek nincs konkáv változata?', 'a háromszögnek', ['a négyszögnek', 'az ötszögnek', 'a hatszögnek'], 'Minden háromszög konvex; négyszögtől kezdve van konkáv változat.', { lbl: 'konkáv háromszög nincs' }),
   () => lbMC('Konvex-e egy félsík?', 'Igen: bármely két pontját összekötő szakasz a félsíkban marad.', ['Nem, mert végtelen.', 'Nem, mert nincs csúcsa.', 'Csak ha kör alakú.'],
       'Végtelenbe nyúló alakzat is lehet konvex.', { lbl: 'félsík konvex' }),
-  () => lbMC(`A ${KAM} azt mondja: „A kör sokszög, csak nagyon sok oldala van.” Mi a hiba?`, 'A kör határa nem szakaszokból áll, ezért nem sokszög.',
+  () => lbMC(`Az ${KAM} azt mondja: „A kör sokszög, csak nagyon sok oldala van.” Mi a hiba?`, 'A kör határa nem szakaszokból áll, ezért nem sokszög.',
       ['Semmi, a kör tényleg sokszög.', 'A kör konkáv, ezért nem sokszög.', 'A körnek nincs határa.'], 'Nagyon sok oldalú szabályos sokszög hasonlít a körre, de matematikailag más alakzat.', { hunt: true, lbl: 'hibavadászat: kör sokszög-e' }),
   () => lbMC('Mi a szög?', 'Egy pontból kiinduló két félegyenes és az általuk határolt síkrész.', ['Két metsző egyenes.', 'Két szakasz, amelynek közös a végpontja.', 'Egy egyenes két darabja.'],
       'A közös kezdőpont a csúcs, a félegyenesek a szárak.', { def: true, lbl: 'szög – meghatározás' })
@@ -771,7 +771,7 @@ const LIB_BANK_T3 = {
   () => { const d = lbPick([90, 180, 360, 45, 135]), m = d * 60; const k = angKind(d);
       return lbMC(`Milyen szög a <b>${m}′</b>?`, k, lbShuf(ANG_KINDS.filter(x => x !== k)).slice(0, 3), `${m}′ : 60 = ${d}°.`, { lbl: 'perc → szögfajta' }) },
   () => lbMC('Hány perc 1°?', '60′', ['100′', '360′', '10′'], 'Ugyanúgy, mint az órán: 1 fok = 60 perc.', { lbl: '1° = 60′' }),
-  () => lbMC(`A ${KAM} szerint a 180° „a legnagyobb tompaszög”. Mi a hiba?`, 'A 180° egyenesszög; a tompaszög kisebb 180°-nál.',
+  () => lbMC(`Az ${KAM} szerint a 180° „a legnagyobb tompaszög”. Mi a hiba?`, 'A 180° egyenesszög; a tompaszög kisebb 180°-nál.',
       ['Semmi hiba.', 'A 180° derékszög.', 'A 180° homorúszög.'], 'Tompaszög: 90° < α < 180° – a 180° már nem tartozik bele.', { hunt: true, lbl: 'hibavadászat: 180° tompaszög-e' }),
   () => lbMC('Mekkora a teljesszög?', '360°', ['180°', '90°', '400°'], 'A teljesszög egy teljes körülfordulás.', { lbl: 'teljesszög' })
  ],
@@ -800,7 +800,7 @@ const LIB_BANK_T3 = {
   () => lbMC('Lehet-e a háromszög szögfelezőinek metszéspontja a háromszögön kívül?', 'Nem, mindig a háromszög belsejében van.', ['Igen, tompaszögű háromszögben.', 'Igen, derékszögű háromszögben.', 'Igen, ha a háromszög egyenlő szárú.'],
       'Ellentétben a magasságponttal és a köré írt kör középpontjával.', { lbl: 'szögfelezők metszéspontja belül' }),
   () => { const a = 2 * lbR(15, 80); return lbNumQ(`Egy <b>${a}°</b>-os szöget megfelezünk. Mekkora szögek keletkeznek (fokban)?`, a / 2, 'A szögfelező két egyenlő részre osztja a szöget.', { lbl: 'szög felezése' }) },
-  () => lbMC(`A ${KAM} a csúcsot a szemközti oldal felezőpontjával köti össze, és azt mondja: ez a szögfelező. Mi a hiba?`, 'Az a súlyvonal; a szögfelező általában nem az oldal felezőpontjába megy.',
+  () => lbMC(`Az ${KAM} a csúcsot a szemközti oldal felezőpontjával köti össze, és azt mondja: ez a szögfelező. Mi a hiba?`, 'Az a súlyvonal; a szögfelező általában nem az oldal felezőpontjába megy.',
       ['Semmi hiba.', 'Az a magasságvonal.', 'Az az oldalfelező merőleges.'], 'Csak egyenlő szárú háromszögben esik egybe az alaphoz tartozó súlyvonal és szögfelező.', { hunt: true, lbl: 'hibavadászat: súlyvonal ≠ szögfelező' }),
   () => lbMC('A szögfelező szerkesztésénél a csúcs körüli ív kimetsz a szárakból két pontot. Mit rajzolunk ezek körül?', 'Ugyanakkora sugarú íveket, és a metszéspontjukat összekötjük a csúccsal.',
       ['Különböző sugarú íveket.', 'Egy kört a két pont távolságával.', 'Semmit, a két pontot összekötjük.'], 'Az egyenlő sugár garantálja, hogy a metszéspont a szögfelezőn van.', { lbl: 'szögfelező szerkesztése' })
@@ -830,7 +830,7 @@ const LIB_BANK_T3 = {
   () => lbMC('Lehet-e a súlypont a háromszögön kívül?', 'Nem, mindig belül van.', ['Igen, tompaszögű háromszögben.', 'Igen, derékszögű háromszögben.', 'Csak szabályos háromszögben van belül.'],
       'A súlyvonalak mind a háromszögön belül futnak.', { lbl: 'súlypont belül' }),
   () => lbMC('Mit kell először megszerkesztenünk egy súlyvonalhoz?', 'Az oldal felezőpontját (a felezőmerőlegessel).', ['A szöget felező egyenest.', 'A magasságot.', 'A köré írt kört.'], 'A felezőpont a felezőmerőleges és az oldal metszéspontja.', { lbl: 'súlyvonal szerkesztése' }),
-  () => lbMC(`A ${KAM} szerint a súlyvonal mindig merőleges a szemközti oldalra. Mi a hiba?`, 'Ez csak egyenlő szárú háromszög alapjánál igaz; általában nem merőleges.',
+  () => lbMC(`Az ${KAM} szerint a súlyvonal mindig merőleges a szemközti oldalra. Mi a hiba?`, 'Ez csak egyenlő szárú háromszög alapjánál igaz; általában nem merőleges.',
       ['Semmi hiba.', 'A súlyvonal sosem metszi az oldalt.', 'A súlyvonal párhuzamos az oldallal.'], 'A merőleges a magasság; a súlyvonal az oldal felezőpontjába megy.', { hunt: true, lbl: 'hibavadászat: súlyvonal ≠ magasság' }),
   () => lbMC('Egyenlő szárú háromszögben mi igaz az alaphoz tartozó súlyvonalra?', 'Egyben magasság és szögfelező is.', ['Párhuzamos az alappal.', 'Egyben a szár felezőmerőlegese.', 'Nincs ilyen súlyvonal.'],
       'Ez a háromszög szimmetriatengelyén fekszik.', { lbl: 'egyenlő szárú: súlyvonal' })
@@ -859,7 +859,7 @@ const LIB_BANK_T3 = {
   () => { const a = lbR(25, 150); return lbNumQ(`Egy háromszög egyik belső szöge <b>${a}°</b>. Hány fokos a mellette fekvő külső szög?`, 180 - a, 'Belső és mellette fekvő külső szög összege 180°.', { lbl: 'külső szög a belsőből' }) },
   () => { const [a, b] = [lbR(20, 75), lbR(20, 75)]; return lbNumQ(`Egy háromszög két belső szöge <b>${a}°</b> és <b>${b}°</b>. Hány fokos a harmadik csúcsnál lévő külső szög?`, a + b, 'A külső szög a két nem mellette fekvő belső szög összege.', { lbl: 'külső szög a másik kettőből' }) },
   () => lbMC('Mennyi a háromszög külső szögeinek összege (csúcsonként egyet számolva)?', '360°', ['180°', '540°', '270°'], '3 · 180° − 180° = 360°.', { lbl: 'külső szögek összege' }),
-  () => lbMC(`A ${KAM}: „A külső szögek összege is 180°, ahogy a belsőké.” Mi a hiba?`, 'A külső szögek összege 360°.', ['Semmi hiba.', 'A külső szögek összege 90°.', 'Külső szöge nincs a háromszögnek.'],
+  () => lbMC(`Az ${KAM}: „A külső szögek összege is 180°, ahogy a belsőké.” Mi a hiba?`, 'A külső szögek összege 360°.', ['Semmi hiba.', 'A külső szögek összege 90°.', 'Külső szöge nincs a háromszögnek.'],
       'Mindegyik külső szög a mellette fekvő belső szög 180°-ra kiegészítője.', { hunt: true, lbl: 'hibavadászat: külső szögek összege' })
  ],
  '23': [
@@ -870,7 +870,7 @@ const LIB_BANK_T3 = {
   () => { const a = lbR(20, 80); return lbNumQ(`Egy egyenlő szárú háromszög egyik alapon fekvő szöge <b>${a}°</b>. Hány fokos a szárszög?`, 180 - 2 * a, '180° − 2 · alapon fekvő szög.', { lbl: 'szárszög' }) },
   () => { const t = lbPick([[5, 5, 5, 'szabályos'], [5, 5, 7, 'egyenlő szárú'], [4, 6, 7, 'általános'], [6, 8, 6, 'egyenlő szárú'], [3, 4, 5, 'általános']]);
       return lbMC(`Milyen a háromszög oldalai szerint, ha oldalai <b>${t[0]} cm, ${t[1]} cm, ${t[2]} cm</b>?`, t[3], ['általános', 'egyenlő szárú', 'szabályos'].filter(x => x !== t[3]), 'Számold meg, hány egyenlő oldal van.', { lbl: 'besorolás oldalak szerint' }) },
-  () => lbMC(`A ${KAM}: „A szabályos háromszög nem egyenlő szárú, hiszen mindhárom oldala egyenlő.” Mi a hiba?`, 'A szabályos háromszögnek is van két egyenlő oldala, tehát egyenlő szárú is.',
+  () => lbMC(`Az ${KAM}: „A szabályos háromszög nem egyenlő szárú, hiszen mindhárom oldala egyenlő.” Mi a hiba?`, 'A szabályos háromszögnek is van két egyenlő oldala, tehát egyenlő szárú is.',
       ['Semmi hiba.', 'A szabályos háromszögnek nincs egyenlő oldala.', 'A szabályos háromszög általános háromszög.'], 'A szabályos háromszög az egyenlő szárúak különleges esete.', { hunt: true, lbl: 'hibavadászat: szabályos is egyenlő szárú' }),
   () => lbMC('Mekkorák a szabályos háromszög szögei?', 'mind 60°', ['mind 90°', '45°, 45°, 90°', '30°, 60°, 90°'], '180° : 3 = 60°.', { lbl: 'szabályos háromszög szögei' })
  ],
@@ -883,7 +883,7 @@ const LIB_BANK_T3 = {
   () => { const k = lbPick(['hegyes', 'derék', 'tompa']), s = triAngles(k), nm = k + 'szögű';
       return lbMC(`Milyen a háromszög szögei szerint, ha szögei <b>${s[0]}°, ${s[1]}°, ${s[2]}°</b>?`, nm, ['hegyesszögű', 'derékszögű', 'tompaszögű'].filter(x => x !== nm), 'A legnagyobb szög dönt.', { lbl: 'besorolás szögek szerint' }) },
   () => lbMC('Lehet-e egy háromszögnek két derékszöge?', 'Nem, mert a harmadik szögre 0° maradna.', ['Igen, ha egyenlő szárú.', 'Igen, ha nagyon hosszú.', 'Csak tompaszögű háromszögnek.'], '90° + 90° = 180°, a harmadik szög nem lehetne pozitív.', { lbl: 'két derékszög nem lehet' }),
-  () => lbMC(`A ${KAM}: „A 30°, 60°, 90°-os háromszög hegyesszögű, mert két hegyesszöge van.” Mi a hiba?`, 'Van derékszöge, ezért derékszögű.', ['Semmi hiba.', 'Tompaszögű, mert van 60°-os szöge.', 'Nincs ilyen háromszög.'],
+  () => lbMC(`Az ${KAM}: „A 30°, 60°, 90°-os háromszög hegyesszögű, mert két hegyesszöge van.” Mi a hiba?`, 'Van derékszöge, ezért derékszögű.', ['Semmi hiba.', 'Tompaszögű, mert van 60°-os szöge.', 'Nincs ilyen háromszög.'],
       'Minden háromszögnek van két hegyesszöge; a legnagyobb szög dönt.', { hunt: true, lbl: 'hibavadászat: két hegyesszög' }),
   () => lbMC('Mi a derékszögű háromszög átfogója?', 'A derékszöggel szemközti oldal.', ['A derékszög melletti oldal.', 'A legrövidebb oldal.', 'A derékszögből induló magasság.'], 'A másik két oldal a befogó.', { lbl: 'átfogó' })
  ],
@@ -894,7 +894,7 @@ const LIB_BANK_T3 = {
   () => lbMC('Egészítsd ki: „A négyzet olyan rombusz, amelynek ___.”', 'a szomszédos oldalai merőlegesek egymásra', ['a szomszédos oldalai egyenlők', 'az átlói merőlegesek', 'van szimmetriatengelye'], 'A rombusz oldalai már egyenlők, a derékszög hiányzik.', { def: true, lbl: 'négyzet a rombuszból' }),
   () => q4Rel('négyzet'), () => q4PropsQ('négyzet'),
   () => lbNumQ('Hány szimmetriatengelye van a négyzetnek?', 4, 'A két átló és a két oldalfelező merőleges.', { lbl: 'négyzet tengelyei' }),
-  () => lbMC(`A ${KAM}: „Minden négyszög, amelynek mind a négy oldala egyenlő, négyzet.” Mi a hiba?`, 'A rombusz is ilyen, de a szögei nem feltétlenül derékszögek.', ['Semmi hiba.', 'Ilyen négyszög nem létezik.', 'A téglalap is ilyen.'],
+  () => lbMC(`Az ${KAM}: „Minden négyszög, amelynek mind a négy oldala egyenlő, négyzet.” Mi a hiba?`, 'A rombusz is ilyen, de a szögei nem feltétlenül derékszögek.', ['Semmi hiba.', 'Ilyen négyszög nem létezik.', 'A téglalap is ilyen.'],
       'Az egyenlő oldalak még csak rombuszt adnak.', { hunt: true, lbl: 'hibavadászat: egyenlő oldalú = négyzet?' })
  ],
  '26': [
@@ -904,7 +904,7 @@ const LIB_BANK_T3 = {
       'Paralelogramma + derékszög.', { def: true, lbl: 'téglalap – meghatározás' }),
   () => q4Rel('téglalap'), () => q4PropsQ('téglalap'),
   () => lbNumQ('Hány szimmetriatengelye van egy olyan téglalapnak, amelyik nem négyzet?', 2, 'A két oldalfelező merőleges; az átlók nem tengelyek.', { lbl: 'téglalap tengelyei' }),
-  () => lbMC(`A ${KAM} a téglalapot az átlójára tükrözi, és azt mondja, a kép fedi az eredetit. Mi a hiba?`, 'A téglalap átlója nem szimmetriatengely (csak négyzetnél).', ['Semmi hiba.', 'A téglalapnak nincs szimmetriatengelye.', 'Az átlóra tükrözés nem létezik.'],
+  () => lbMC(`Az ${KAM} a téglalapot az átlójára tükrözi, és azt mondja, a kép fedi az eredetit. Mi a hiba?`, 'A téglalap átlója nem szimmetriatengely (csak négyzetnél).', ['Semmi hiba.', 'A téglalapnak nincs szimmetriatengelye.', 'Az átlóra tükrözés nem létezik.'],
       'A tengelyek az oldalfelező merőlegesek.', { hunt: true, lbl: 'hibavadászat: átló tengely-e' }),
   () => lbMC('Ha egy paralelogrammának van egy 90°-os szöge, akkor…', '…téglalap, és mind a négy szöge derékszög.', ['…rombusz.', '…deltoid.', '…csak az az egy szöge derékszög.'], 'A szomszédos szögek összege 180°, a szemköztiek egyenlők.', { lbl: 'egy derékszög elég' })
  ],
@@ -914,7 +914,7 @@ const LIB_BANK_T3 = {
   () => lbMC('Mi a rombusz meghatározása?', 'Olyan négyszög, melynek oldalai egyenlő hosszúak.', ['Olyan négyszög, amelynek szögei egyenlők.', 'Olyan négyszög, amelynek átlói egyenlők.', 'Olyan trapéz, amelynek szárai egyenlők.'], 'Egyenlő oldalak – a szögek bármilyenek lehetnek.', { def: true, lbl: 'rombusz – meghatározás' }),
   () => q4Rel('rombusz'), () => q4PropsQ('rombusz'),
   () => { const a = lbR(30, 80); return lbNumQ(`Egy rombusz egyik szöge <b>${a}°</b>. Hány fokos a vele szomszédos szöge?`, 180 - a, 'A szomszédos szögek összege 180°, mert a rombusz paralelogramma.', { lbl: 'rombusz szomszédos szöge' }) },
-  () => lbMC(`A ${KAM}: „A rombusz átlói egyenlő hosszúak, ezért a rombusz téglalap is.” Mi a hiba?`, 'A rombusz átlói általában nem egyenlők; merőlegesek és felezik egymást.', ['Semmi hiba.', 'A rombusz átlói nem merőlegesek.', 'A rombusznak nincs átlója.'],
+  () => lbMC(`Az ${KAM}: „A rombusz átlói egyenlő hosszúak, ezért a rombusz téglalap is.” Mi a hiba?`, 'A rombusz átlói általában nem egyenlők; merőlegesek és felezik egymást.', ['Semmi hiba.', 'A rombusz átlói nem merőlegesek.', 'A rombusznak nincs átlója.'],
       'Az egyenlő átló a téglalap tulajdonsága.', { hunt: true, lbl: 'hibavadászat: rombusz átlói' }),
   () => lbMC('Mik a rombusz szimmetriatengelyei?', 'a két átlója', ['a két oldalfelező merőlegese', 'csak az egyik átlója', 'nincs szimmetriatengelye'], 'Az átlókra tükrözve a rombusz önmagába megy.', { lbl: 'rombusz tengelyei' })
  ],
@@ -925,7 +925,7 @@ const LIB_BANK_T3 = {
   () => q4Rel(lbPick(['trapéz', 'húrtrapéz'])), () => q4PropsQ('húrtrapéz'),
   () => { const a = lbR(40, 85); return lbNumQ(`Egy trapéz egyik szárán fekvő egyik szöge <b>${a}°</b>. Hány fokos ugyanezen a száron a másik szög?`, 180 - a, 'A szárakon fekvő két-két szög összege 180°.', { lbl: 'szárakon fekvő szögek' }) },
   () => { const a = lbR(12, 30), c = lbR(6, a - 4), b = lbR(5, 15); return lbNumQ(`Egy húrtrapéz alapjai <b>${a} m</b> és <b>${c} m</b>, szárai <b>${b} m</b>. Hány méter a kerülete?`, a + c + 2 * b, 'A két szár egyenlő: a + c + 2 · szár.', { lbl: 'húrtrapéz kerülete' }) },
-  () => lbMC(`A ${KAM}: „Minden trapéz paralelogramma.” Mi a hiba?`, 'Fordítva igaz: minden paralelogramma trapéz, de a trapéz szárai nem feltétlenül párhuzamosak.', ['Semmi hiba.', 'Egyik sem igaz.', 'A trapéz deltoid.'],
+  () => lbMC(`Az ${KAM}: „Minden trapéz paralelogramma.” Mi a hiba?`, 'Fordítva igaz: minden paralelogramma trapéz, de a trapéz szárai nem feltétlenül párhuzamosak.', ['Semmi hiba.', 'Egyik sem igaz.', 'A trapéz deltoid.'],
       'A paralelogrammának mindkét oldalpárja párhuzamos, a trapéznak elég egy.', { hunt: true, lbl: 'hibavadászat: trapéz – paralelogramma' })
  ],
  '29': [
@@ -936,7 +936,7 @@ const LIB_BANK_T3 = {
   () => q4Rel('deltoid'), () => q4PropsQ('deltoid'),
   () => lbMC('Mi a deltoid szimmetriatengelye?', 'Az az átló, amelyik a másikat felezi.', ['Mindkét átlója.', 'Az egyik oldalfelező merőlegese.', 'Nincs szimmetriatengelye.'], 'Erre az átlóra tükrözve a deltoid önmagába megy.', { lbl: 'deltoid tengelye' }),
   () => lbMC('Lehet-e a deltoid konkáv?', 'Igen, ilyenkor az átlói nem metszik egymást, csak az átlóegyenesei.', ['Nem, a deltoid mindig konvex.', 'Csak ha rombusz.', 'Csak ha négyzet.'], 'A tankönyv ábráján konvex és konkáv deltoid is szerepel.', { lbl: 'konkáv deltoid' }),
-  () => lbMC(`A ${KAM}: „A deltoid szemközti oldalai egyenlők.” Mi a hiba?`, 'A deltoidban a szomszédos oldalak egyenlők két-két párban.', ['Semmi hiba.', 'A deltoid minden oldala különböző.', 'A deltoidnak nincs két egyenlő oldala.'],
+  () => lbMC(`Az ${KAM}: „A deltoid szemközti oldalai egyenlők.” Mi a hiba?`, 'A deltoidban a szomszédos oldalak egyenlők két-két párban.', ['Semmi hiba.', 'A deltoid minden oldala különböző.', 'A deltoidnak nincs két egyenlő oldala.'],
       'Szemközti oldalak egyenlősége a paralelogramma tulajdonsága.', { hunt: true, lbl: 'hibavadászat: deltoid oldalai' })
  ],
  '30': [
@@ -980,7 +980,7 @@ const LIB_BANK_T3 = {
         const u = lbNum(a), v = lbNum(b); if (u === null || v === null) return { invalid: true, msg: 'Mindkét mezőbe egy számot írj!' }; return { ok: u === 2 * kx - x && v === 2 * ky - y } },
       `A′(${lbN(2 * kx - x)}; ${lbN(2 * ky - y)})`, 'K a felezőpont: ugyanannyit lépünk tovább K-n túl, amennyit A-tól K-ig.', { fields: 2, labels: ['x =', 'y ='], num: true, lbl: 'tükrözés K pontra' }) },
   () => lbMC('Mi a K középpontra NEM illeszkedő egyenes képe?', 'Vele párhuzamos egyenes.', ['Önmaga.', 'Rá merőleges egyenes.', 'Egy kör.'], 'A középpontra illeszkedő egyenes képe önmaga, a többié párhuzamos vele.', { lbl: 'egyenes képe' }),
-  () => lbMC(`A ${KAM} szerint a középpontos tükrözés megfordítja a körüljárási irányt, mint a tengelyes. Mi a hiba?`, 'A középpontos tükrözés nem változtatja meg a körüljárási irányt (180°-os forgatás).',
+  () => lbMC(`Az ${KAM} szerint a középpontos tükrözés megfordítja a körüljárási irányt, mint a tengelyes. Mi a hiba?`, 'A középpontos tükrözés nem változtatja meg a körüljárási irányt (180°-os forgatás).',
       ['Semmi hiba.', 'Egyik tükrözés sem változtat rajta.', 'A tengelyes tükrözés sem fordítja meg.'], 'A tengelyes tükrözés megfordítja, a középpontos nem.', { hunt: true, lbl: 'hibavadászat: körüljárási irány' }),
   () => lbMC('Egy AB szakaszt egy, az AB egyenesre nem illeszkedő K pontra tükrözünk. Milyen négyszöget határoz meg A, B, A′, B′?', 'paralelogrammát', ['deltoidot', 'húrtrapézt', 'mindig négyzetet'], 'Két-két szemközti oldal egyenlő és párhuzamos, az átlók felezik egymást.', { lbl: 'szakasz tükrözése: paralelogramma' })
  ],
@@ -995,7 +995,7 @@ const LIB_BANK_T3 = {
   () => lbMC('Lehet-e egy háromszög középpontosan szimmetrikus?', 'Nem, mert akkor minden oldalának lenne párhuzamos párja.', ['Igen, ha szabályos.', 'Igen, ha egyenlő szárú.', 'Igen, ha derékszögű.'], 'Páratlan oldalszámú sokszög nem lehet középpontosan szimmetrikus.', { lbl: 'háromszög nem középpontosan szimmetrikus' }),
   () => { const r = lbPick([['Ha egy négyszög középpontosan szimmetrikus, akkor…', '…paralelogramma.'], ['Ha egy négyszög tengelyesen szimmetrikus valamelyik átlójára, akkor…', '…deltoid.'], ['Ha egy deltoid középpontosan szimmetrikus, akkor…', '…rombusz.'], ['Ha egy paralelogramma tengelyesen szimmetrikus az átlójára, akkor…', '…rombusz.']]);
       return lbMC(r[0], r[1], ['…paralelogramma.', '…deltoid.', '…rombusz.', '…húrtrapéz.'].filter(x => x !== r[1]).slice(0, 3), 'A tankönyv négy fontos észrevétele.', { lbl: 'szimmetria és négyszög' }) },
-  () => lbMC(`A ${KAM}: „A szabályos ötszög középpontosan szimmetrikus, hiszen szabályos.” Mi a hiba?`, 'Páratlan oldalszámú sokszögnek nincs szimmetria-középpontja.', ['Semmi hiba.', 'A szabályos ötszögnek tengelye sincs.', 'A szabályos ötszög konkáv.'],
+  () => lbMC(`Az ${KAM}: „A szabályos ötszög középpontosan szimmetrikus, hiszen szabályos.” Mi a hiba?`, 'Páratlan oldalszámú sokszögnek nincs szimmetria-középpontja.', ['Semmi hiba.', 'A szabályos ötszögnek tengelye sincs.', 'A szabályos ötszög konkáv.'],
       'Csak a páros oldalszámú szabályos sokszögek középpontosan szimmetrikusak.', { hunt: true, lbl: 'hibavadászat: ötszög középpontja' })
  ],
  'T8': [
@@ -1006,7 +1006,7 @@ const LIB_BANK_T3 = {
   () => { const a = lbR(10, 170); return lbNumQ(`Hány fokos a <b>${a}°</b>-os szög kiegészítő szöge?`, 180 - a, '180°-ra egészítjük ki.', { lbl: 'kiegészítő szög' }) },
   () => lbMC('Milyen szögpárt kapunk, ha egy szöget eltolunk?', 'egyállású szögeket', ['fordított állású szögeket', 'csúcsszögeket', 'kiegészítő szögeket'], 'Eltolásnál a szárak egyező irányúak maradnak.', { lbl: 'eltolás: egyállású' }),
   () => lbMC('Milyen szögpárt hoz létre a középpontos tükrözés?', 'fordított állású (váltó)szögeket', ['egyállású szögeket', 'kiegészítő szögeket', 'egymásra merőleges szögeket'], 'A szárak páronként ellentétes irányúak lesznek.', { lbl: 'tükrözés: fordított állású' }),
-  () => lbMC(`A ${KAM}: „Ha két szög szárai páronként párhuzamosak, akkor a két szög mindig egyenlő.” Mi a hiba?`, 'Lehetnek kiegészítő szögek is, ekkor összegük 180°.', ['Semmi hiba.', 'Ilyen szögek mindig 90°-osak.', 'Párhuzamos szárú szögek nem léteznek.'],
+  () => lbMC(`Az ${KAM}: „Ha két szög szárai páronként párhuzamosak, akkor a két szög mindig egyenlő.” Mi a hiba?`, 'Lehetnek kiegészítő szögek is, ekkor összegük 180°.', ['Semmi hiba.', 'Ilyen szögek mindig 90°-osak.', 'Párhuzamos szárú szögek nem léteznek.'],
       'A párhuzamos szárú szögek harmadik csoportja 180°-ra (vagy 360°-ra) egészíti ki egymást.', { hunt: true, lbl: 'hibavadászat: párhuzamos szárú szögek' })
  ],
  'T9': [
@@ -1015,7 +1015,7 @@ const LIB_BANK_T3 = {
   () => lbMC('Mikor szabályos egy sokszög?', 'Ha minden oldala és minden belső szöge egyenlő.', ['Ha minden oldala egyenlő.', 'Ha minden szöge egyenlő.', 'Ha konvex.'], 'Mindkét feltétel kell.', { def: true, lbl: 'szabályos sokszög – meghatározás' }),
   () => { const n = lbR(3, 12); return lbNumQ(`Hány szimmetriatengelye van a szabályos <b>${n}</b>-szögnek?`, n, 'Az n oldalú szabályos sokszögnek n tengelye van.', { lbl: 'tengelyek száma' }) },
   () => { const n = lbR(3, 12); return lbMC(`Van-e szimmetria-középpontja a szabályos <b>${n}</b>-szögnek?`, n % 2 ? 'Nincs' : 'Van', [n % 2 ? 'Van' : 'Nincs'], 'Csak a páros oldalszámú szabályos sokszögeknek van.', { lbl: 'szimmetria-középpont' }) },
-  () => lbMC(`A ${KAM}: „A rombusz szabályos sokszög, mert minden oldala egyenlő.” Mi a hiba?`, 'A szögei nem feltétlenül egyenlők, ezért általában nem szabályos.', ['Semmi hiba.', 'A rombusz oldalai sem egyenlők.', 'Négyszög nem lehet szabályos.'],
+  () => lbMC(`Az ${KAM}: „A rombusz szabályos sokszög, mert minden oldala egyenlő.” Mi a hiba?`, 'A szögei nem feltétlenül egyenlők, ezért általában nem szabályos.', ['Semmi hiba.', 'A rombusz oldalai sem egyenlők.', 'Négyszög nem lehet szabályos.'],
       'Szabályos négyszög csak a négyzet.', { hunt: true, lbl: 'hibavadászat: rombusz szabályos-e' }),
   () => lbMC('Egy szabályos sokszög összes szimmetriatengelye 10 csúcson halad át. Hány oldalú lehet?', '10 oldalú', ['5 oldalú', '20 oldalú', '9 oldalú'], 'A szabályos sokszög minden csúcsán átmegy egy szimmetriatengely, tehát 10 csúcsa, vagyis 10 oldala van.', { lbl: '10 csúcs a tengelyeken' }),
   () => lbMC('Páratlan oldalszámú szabályos sokszögben min halad át egy oldalfelező merőleges?', 'a szemközti csúcson', ['egy másik oldal felezőpontján', 'semmin', 'két csúcson'], 'Ez a tengely egy csúcsot és egy oldalfelező pontot köt össze.', { lbl: 'páratlan: tengely helye' })
@@ -1027,7 +1027,7 @@ const LIB_BANK_T3 = {
   () => { const k = lbPick(G_KOR_KINDS); return lbMC(`Mit jelöltünk pirossal?<br>${gKor(k, 150)}`, k, lbShuf(G_KOR_KINDS.filter(x => x !== k)).slice(0, 3), 'Nézd meg az ábrákat a fogalom lapján!', { lbl: `kör ábra: ${k}` }) },
   () => { const r = lbR(2, 15); return lbNumQ(`Egy kör sugara <b>${r} cm</b>. Hány cm az átmérője?`, 2 * r, 'Az átmérő a sugár kétszerese.', { lbl: 'átmérő a sugárból' }) },
   () => lbMC('Miben különbözik a szelő és a húr?', 'A szelő egyenes, a húr szakasz (a szelő körön belüli darabja).', ['Nincs különbség.', 'A húr mindig átmegy a középponton.', 'A szelőnek egy közös pontja van a körrel.'], 'Mindkettő két pontban találkozik a körrel.', { lbl: 'szelő és húr' }),
-  () => lbMC(`A ${KAM} a két sugár és a köztük lévő körív határolta részt körszeletnek nevezi. Mi a hiba?`, 'Az körcikk; a körszeletet egy húr és a körív határolja.', ['Semmi hiba.', 'Az körgyűrű.', 'Az körív.'],
+  () => lbMC(`Az ${KAM} a két sugár és a köztük lévő körív határolta részt körszeletnek nevezi. Mi a hiba?`, 'Az körcikk; a körszeletet egy húr és a körív határolja.', ['Semmi hiba.', 'Az körgyűrű.', 'Az körív.'],
       'Cikk: két sugár; szelet: egy húr.', { hunt: true, lbl: 'hibavadászat: körcikk – körszelet' }),
   () => lbMC('Milyen szöget zár be a kör érintője az érintési pontba húzott sugárral?', 'derékszöget', ['hegyesszöget', 'tompaszöget', 'attól függ, mekkora a kör'], 'Az érintő merőleges az érintési pontba húzott sugárra.', { lbl: 'érintő ⟂ sugár' })
  ],
@@ -1041,7 +1041,7 @@ const LIB_BANK_T3 = {
   () => lbMC('Mi a szerkesztési feladat lépéseinek helyes sorrendje?', 'adatok → vázlat → szerkesztés menete → kivitelezés', ['kivitelezés → vázlat → adatok', 'vázlat → kivitelezés → adatok', 'szerkesztés menete → adatok → vázlat'], 'A vázlaton tervezünk, a végén szerkesztünk.', { lbl: 'lépések sorrendje' }),
   () => { const b = lbR(60, 120), c = lbR(40, 120); const ok = b + c < 180;
       return lbMC(`Szerkeszthető-e háromszög, ha adott az <b>a</b> oldal és a rajta fekvő <b>β = ${b}°</b>, <b>γ = ${c}°</b>?`, ok ? 'Igen' : 'Nem', [ok ? 'Nem' : 'Igen'], 'Ha β + γ ≥ 180°, a két szögszár nem metszi egymást.', { lbl: 'szerkeszthetőség: β + γ' }) },
-  () => lbMC(`A ${KAM} a 60°-os szöget szögmérővel méri fel, és azt mondja, megszerkesztette. Mi a hiba?`, 'A szögmérő nem megengedett: a 60°-ot szabályos háromszöggel kell szerkeszteni.', ['Semmi hiba.', 'Vonalzóval kellett volna mérni.', '60°-os szöget nem lehet szerkeszteni.'],
+  () => lbMC(`Az ${KAM} a 60°-os szöget szögmérővel méri fel, és azt mondja, megszerkesztette. Mi a hiba?`, 'A szögmérő nem megengedett: a 60°-ot szabályos háromszöggel kell szerkeszteni.', ['Semmi hiba.', 'Vonalzóval kellett volna mérni.', '60°-os szöget nem lehet szerkeszteni.'],
       'Szerkesztéskor csak körző és a vonalzó éle használható.', { hunt: true, lbl: 'hibavadászat: szögmérő' })
  ]
 };

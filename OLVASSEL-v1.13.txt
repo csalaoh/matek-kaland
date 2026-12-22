@@ -1,0 +1,15 @@
+Matek-kaland v1.13 – a jan. 1. heti kiadás
+
+Feltöltés sorrendje:
+1) Supabase → SQL Editor → supabase/v1.13-hazi.sql → Run. A végén 4 sort kell látnod az új szörnynevekkel. (Többször is futtatható, semmit nem töröl.)
+2) GitHub: a zip összes fájlja a helyére (a Képek és a supabase mappába is kerül egy-egy). ÚJ fájlok: hazi.js, hazi-diak.js, hazi-tanar.js – ezek nélkül az app nem indul jól, együtt töltsd fel mindet.
+3) Az app kétszeri bezárása–megnyitása után a Súgó alján: „build 1.13”.
+
+Kipróbálás a szünetben (a diákok semmit nem látnak belőle):
+- Tanári felület → 📜 Házi → 🧪 Demó osztály: 21 kitalált diák beadásaival.
+- Valódi próba: + Új házi → Kinek: „Csak Tanuló (teszt)”. Belépés a Tanuló fiókkal, a 🧪 gombok kitöltik a helyes válaszokat. A végén: Teszt-házik törlése.
+
+Januárban, a szünet után (Kezelés fül):
+- Szigetek: Tervezők szigete → Nyitva, Alkimisták szigete → Lezárva – csak gyakorlás
+- Helyszínek: Körzőtorony → Nyitva; Jegy a Próbán: Igen
+- Téli álom → Feloldás
