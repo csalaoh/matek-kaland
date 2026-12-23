@@ -1449,13 +1449,7 @@ const S={theme:'fantasy',mode:'falu',topic:'betus',dir:'fel',prog:{},level:1,max
   gold:0,xp:0,clvl:1,curveFrom:1,owned:{weapon:false,hat:false,pet:false},potions:0,
   ptask:null,battle:null,trialTopic:'betus',tries:{},grades:[],log:[],anim:null,coupons:[],privs:PRIVILEGES.map(p=>({...p})),ap:AP_DAY_BASE,apDate:null,cls:null,gender:'f',hp:null,hpDay:null,eq:{weapon:true,hat:true,pet:true},beaten:[],fLast:null,iLast:null,gateFails:{},gateNote:null,pets:[],petOn:null,petAcc:{own:[],on:[]},lib:{},fbGot:[],gear:{inv:[],on:{},seen:[]},polls:[]};
 const $=id=>document.getElementById(id);
-/* v1.13a (Laci hibajelzése: a Tervezők boltja fölött „A Vándor Alkimista boltja” állt): szigetenként saját feliratok, a FALU_NAMES neveivel */
-const ISL_TXT={3:{shopTitle:'Tervező eszközök Boltja',privTitle:'A Tervezők céhe – kiváltságok',guildIn:'a Tervezők céhében',
-  arenaTitle:'Mérnökök Arénája – a sziget szörnyei',trialTitle:'Próbák tornya – a sziget őrzői',
-  down:(n,f)=>`Elcsúszott a körző… Vissza a(z) ${n} fokozatra.${f?' Két jó szerkesztés és visszajutsz.':''}`}};
-const ISL_TH={};
-const T=()=>{const b=THEMES[S.theme];let i=2;try{i=CUR_ISLAND}catch(e){}   // induláskor a CUR_ISLAND még nem létezik
-  return S.theme==='fantasy'&&ISL_TXT[i]?ISL_TH[i]||(ISL_TH[i]={...b,...ISL_TXT[i]}):b};
+const T=()=>THEMES[S.theme];
 const decay=l=>DECAY[Math.max(0,S.max-l)];
 const reward=l=>Math.round(BASE[l]*decay(l));
 const upNeed=()=>S.level<S.max?UP_BACK:UP;
@@ -3071,7 +3065,7 @@ function petPanel(){
      </div></div>`};
   const own=S.petAcc.own;
   const acc=`<div class="hcard"><h3>Kiegészítők</h3>${own.length?`<div class="petbtns">${own.map(id=>{const a=PET_ACC[id];if(!a)return '';const on=S.petAcc.on.includes(id);return `<button class="btn ${on?'':'ghost'} sm" data-petacc="${id}">${on?'✓ ':''}${a.n}</button>`}).join('')}</div><div class="hnote" style="margin:6px 0 0">Kattints: felveszi vagy leveszi – akár mindet egyszerre. Az ülő társon látszik, harcban leveszi. Harci előnyt nem ad, de: 🎩 a süveggel okos tanácsokat súg, 🔔 a nyakörv csilingel a jó válaszoknál, ✨ a Csillagpor csillagfelhőt szór a kritikus találatnál és győzelemkor.</div>${own.includes('nyakorv')?`<p style="margin:6px 0 0"><button class="btn ghost sm" data-petbell>🔔 Csengőhang: ${petBellOn()?'be':'ki'}</button></p>`:''}`
-    :`<div class="hnote" style="margin:0">A Boltban vehetsz kiegészítőt a társadnak (nyakörv, süveg, csillagpor).</div>`}</div>`;
+    :`<div class="hnote" style="margin:0">Az Alkimista boltban vehetsz kiegészítőt a társadnak (nyakörv, süveg, csillagpor).</div>`}</div>`;
   const html=`<div class="ovcard hpanel petpanel"><div class="hph"><h2>🐾 Társaid</h2><button class="btn ghost" data-petclose>Vissza ✕</button></div>
    <div class="petbody">${choose}
     <div class="hcard"><h3>${S.pets.length?'A társaid':'Még nincs társad'}</h3>${S.pets.length?S.pets.map(row).join(''):`<div class="hnote" style="margin:0">Az első társadat a <b>2. szinten</b> választhatod ki. Ehhez győzd le az Arénában az első Küszöbőrt!</div>`}</div>
@@ -3816,7 +3810,7 @@ function heroPanel(){
      <div class="hcard"><h3>Felszerelés</h3><div class="hslots">${gearSlotsHTML()}${petSlotHTML()}</div>
       <div class="hnote" style="margin:6px 0 0">Kattints egy helyre: a Táskában látod, mit tehetsz oda. A Társra kattintva a társaidat kezeled. A Próbán egyik sem számít.</div></div>
      <div class="hcard"><h3>Táska</h3>${gearBagHTML()}</div>
-     <div class="hcard"><h3>Kuponjaim</h3>${open.length?open.map(x=>`<div class="hcoupon">${privIcon(S.theme)}<div><b>${x.name}</b><span>${x.date} · a tanár váltja be</span></div><code>${x.code}</code></div>`).join(''):`<div class="hnote" style="margin:0">Még nincs beváltatlan kuponod. ${T().guildIn.replace(/^a/,'A')} veheted meg AP-ért.</div>`}</div>
+     <div class="hcard"><h3>Kuponjaim</h3>${open.length?open.map(x=>`<div class="hcoupon">${privIcon(S.theme)}<div><b>${x.name}</b><span>${x.date} · a tanár váltja be</span></div><code>${x.code}</code></div>`).join(''):'<div class="hnote" style="margin:0">Még nincs beváltatlan kuponod. A Varázslócéhben veheted meg AP-ért.</div>'}</div>
      <div class="hcard"><h3>⚒️ Kovácsműhely</h3>${S.clvl>=FORGE_LVL?`<button class="btn ghost" data-act="forge">Saját feladat kovácsolása</button>`:`<div class="hnote" style="margin:0">A ${FORGE_LVL}. szinttől: saját feladat az Arénába.</div>`}</div>
      <div class="hcard"><h3>📖 Bestiárium</h3><button class="btn ghost" data-act="bestiary">A szörnyeim${S.best?` (${bestAlive().length} él)`:''}</button></div>
      <div class="hcard"><h3>📜 Leveleim</h3><button class="btn ghost" data-act="letters">Levelek a Mestertől${(S.letters||[]).length?` (${S.letters.length})`:''}</button></div>
@@ -4655,7 +4649,7 @@ boot();
 <script>
 /* ================= VERZIÓ, SÚGÓ, VISSZAJELZÉS (v1.0) ================= */
 const APP_VERSION='1.13';
-const APP_BUILD='1.13a';   // v1.12: a pontos kiadás a Súgó alján (Laci: így látszik, melyik változat fut a telefonon)   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
+const APP_BUILD='1.13';   // v1.12: a pontos kiadás a Súgó alján (Laci: így látszik, melyik változat fut a telefonon)   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
 /* Új kiadásnál: APP_VERSION + a sw.js VERSION-je + egy új bejegyzés a lista ELEJÉRE.
    by: a diák beceneve, ha az ő ötlete volt (a Súgóban és az Újdonságok ablakban megjelenik). */
 const CHANGELOG=[
