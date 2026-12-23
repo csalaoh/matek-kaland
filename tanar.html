@@ -145,14 +145,11 @@ const DEFAULT_PRIVS=[
   {id:'p1',name:'Zene önálló munkához',desc:'Egy órán fülhallgatóval zenét hallgathatsz önálló munka közben.',lvl:2,ap:10,limit:'none',cls:'',test:false,on:true},
   {id:'p3',name:'Ehetsz az órán',desc:'Egy órán ehetsz valamit (csendben, rendet hagyva).',lvl:3,ap:15,limit:'none',cls:'',test:false,on:true},
   {id:'h1',name:'Új esély',desc:'Egy röpdolgozatot a következő órán írhatsz meg (előre bejelentett számonkérést nem). Csak az óra elején kérheted.',lvl:4,ap:25,limit:'month',cls:'harcos',test:true,on:true},
-  {id:'h2',name:'Ellentámadás',desc:'Egy dolgozatkérdéshez kapsz egy tippet a tanártól (irányt mutat, végeredményt nem).',lvl:6,ap:25,limit:'week',cls:'harcos',test:true,on:true},
   {id:'m1',name:'Teleport',desc:'Egy órára helyet cserélhetsz egy osztálytársaddal (ha ő is beleegyezik).',lvl:2,ap:5,limit:'none',cls:'magus',test:false,on:true},
-  {id:'m2',name:'Időalagút',desc:'Egy dolgozatnál +5 perc jár neked.',lvl:6,ap:35,limit:'week',cls:'magus',test:true,on:true},
   {id:'g1',name:'Szabadság',desc:'Erre az órára bárhova ülhetsz a teremben.',lvl:2,ap:5,limit:'none',cls:'gyogyito',test:false,on:true},
-  {id:'g2',name:'Lelkesedő hit',desc:'Egy röpdolgozatnál egyszer megkérdezheted a tanártól, hogy egy válaszod jó-e.',lvl:5,ap:20,limit:'week',cls:'gyogyito',test:true,on:true},
-  {id:'k1',name:'Passz-kártya',desc:'Ha felszólítanak, egyszer passzolhatsz. (Feleletre és dolgozatra nem vonatkozik.)',lvl:2,ap:8,limit:'week',cls:'',test:false,on:true},
+  {id:'k1',name:'Passz-kártya',desc:'Ha felszólítanak, egyszer passzolhatsz. (Feleletre és dolgozatra nem vonatkozik.)',lvl:1,ap:8,limit:'week',cls:'',test:false,on:true},
   {id:'k2',name:'DJ',desc:'Az óra utolsó 3 percében te választod a zenét az egész osztálynak (tisztességes szöveggel).',lvl:2,ap:12,limit:'week',cls:'',test:false,on:true},
-  {id:'k3',name:'Táblaművész',desc:'Az óra elején rajzolhatsz valamit a tábla sarkába, és ott maradhat az óra végéig.',lvl:2,ap:6,limit:'none',cls:'',test:false,on:true},
+  {id:'k11',name:'Te döntesz',desc:'Az órai gyakorlásnál te választod ki, melyik feladattal kezdjen az osztály, vagy melyiket hagyjuk ki.',lvl:1,ap:6,limit:'week',cls:'',test:false,on:true},
   {id:'k4',name:'Viccrendelés',desc:'A Mester elmond egy általad választott (tisztességes) viccet az óra elején.',lvl:3,ap:10,limit:'week',cls:'',test:false,on:true},
   {id:'k5',name:'Személyes kérdés',desc:'Feltehetsz a Mesternek egy személyes kérdést, és ő őszintén felel rá.',lvl:3,ap:12,limit:'week',cls:'',test:false,on:true},
   {id:'k6',name:'Telefonos 5 perc',desc:'Az óra utolsó 5 percében csendben telefonozhatsz.',lvl:3,ap:15,limit:'week',cls:'',test:false,on:true},
@@ -160,6 +157,9 @@ const DEFAULT_PRIVS=[
   {id:'k8',name:'Hősmatrica',desc:'Matricát kapsz a saját hősöd képéből.',lvl:5,ap:25,limit:'month',cls:'',test:false,on:true},
   {id:'k9',name:'3D-s társ',desc:'3D nyomtatott kulcstartót kapsz a társadból (a petedből).',lvl:7,ap:25,limit:'month',cls:'',test:false,on:true},
   {id:'k10',name:'Az óra gazdája',desc:'Te tartod az óra első 15 percét: bemutathatsz egy feladatot, fejtörőt vagy játékot. Előtte egyeztesd a Mesterrel! (Dani ötlete)',lvl:8,ap:25,limit:'month',cls:'',test:false,on:true}];
+/* v2.0 (Laci, dec. 23.): dolgozatelőny nem vehető AP-ért, és a Táblaművész is kikerült. A tanár által korábban mentett listát is így olvassuk (amíg privs_v:2-vel újra nem menti). A már megvett kuponok beválthatók. */
+const PRIV_OUT=['h2','m2','g2','k3'];
+const migPrivs=(l,v)=>(+v>=2?l:l.filter(p=>!PRIV_OUT.includes(p.id)).map(p=>p.id==='k1'&&+p.lvl===2?{...p,lvl:1}:p));
 const CLS_NAME={harcos:'Harcos',magus:'Mágus',gyogyito:'Gyógyító'};
 const PET_N={sarkany:'Sárkányfióka',bagoly:'Bagoly',fonix:'Főnix',roka:'Rókakölyök',renszarvas:'Rénszarvasborjú'};
 const petStageN=f=>f>=25?'legendás':f>=10?'felnőtt':'kölyök';
@@ -441,7 +441,7 @@ function manageHTML(){
     <form id="fcls" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><input id="clsName" placeholder="Új osztály neve, pl. 7.a" required><button class="btn">Létrehozás</button></form></div>`;
   if(!c)return `<h2>Kezelés</h2>${classBox}<p>Először hozz létre egy osztályt.</p>`;
   const S=st?st.all:[];
-  const privs=V.privDraft||(c.config&&Array.isArray(c.config.privs)&&c.config.privs.length?c.config.privs:DEFAULT_PRIVS).map(p=>({...p}));
+  const privs=V.privDraft||(c.config&&Array.isArray(c.config.privs)&&c.config.privs.length?migPrivs(c.config.privs,c.config.privs_v):DEFAULT_PRIVS).map(p=>({...p}));
   if(!V.privDraft)for(const d of DEFAULT_PRIVS)if(/^k\d+$/.test(d.id)&&!privs.some(p=>p.id===d.id))privs.push({...d});   // v1.3: új alapkiváltságok
   V.privDraft=privs;
   const fz=freezeT(c);
@@ -525,8 +525,8 @@ document.addEventListener('click',async e=>{
     if(t.dataset.lesson){const [k,v]=t.dataset.lesson.split(':');const c=curClass();await saveConfig({lessons:{...((c.config||{}).lessons||{}),[k]:v}});render();toast('Mentve – a diákoknál a következő szinkronnál frissül');return}
     if(t.id==='btnPAdd'){V.privDraft.push({id:'p'+Date.now(),name:'Új kiváltság',desc:'',lvl:2,ap:10,limit:'none',cls:'',test:false,on:true});render();return}
     if(t.dataset.pdel){V.privDraft.splice(+t.dataset.pdel,1);render();return}
-    if(t.id==='btnPSave'){await saveConfig({privs:V.privDraft});toast('Kiváltságok mentve');return}
-    if(t.id==='btnPDef'){if(!confirm('Visszaállítod az alapértelmezett kiváltságlistát?'))return;V.privDraft=DEFAULT_PRIVS.map(p=>({...p}));await saveConfig({privs:V.privDraft});render();toast('Visszaállítva');return}
+    if(t.id==='btnPSave'){await saveConfig({privs:V.privDraft,privs_v:2});toast('Kiváltságok mentve');return}
+    if(t.id==='btnPDef'){if(!confirm('Visszaállítod az alapértelmezett kiváltságlistát?'))return;V.privDraft=DEFAULT_PRIVS.map(p=>({...p}));await saveConfig({privs:V.privDraft,privs_v:2});render();toast('Visszaállítva');return}
   }catch(x){toast('Hiba: '+x.message);t.disabled=false}
 });
 if(document.readyState==='complete')boot();else window.addEventListener('load',()=>boot());   // v1.13: a hazi-tanar.js is töltődjön be előbb

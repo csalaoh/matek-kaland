@@ -1,0 +1,28 @@
+Matek-kaland v2.0 – Megnyílt a Tervezők szigete (kiadás: jan. 4.)
+
+FONTOS: ez a csomag a v1.13a és a v1.13b javításait is tartalmazza, azokat külön nem kell feltölteni.
+Feltétel: a supabase/v1.13-hazi.sql már lefutott (ha nem, azzal kezdd).
+
+Feltöltés sorrendje:
+1) Supabase → SQL Editor → supabase/v2.0-szintek.sql → Run. Jó eredmény: 80 | 280 | 680.
+   Ez legyen az első! Nélküle a szerver a régi képlettel számol.
+2) GitHub: index.html, sw.js, tanar.html, supabase/v2.0-szintek.sql a helyére.
+3) Az app kétszeri bezárása–megnyitása után a Súgó tetején: „v2.0 · build 2.0”.
+
+Mi változott:
+- Második esély a Gyakorlásban; vesztes csata után „Gyakorold, ami nem ment” gomb.
+- AP: napi 5 megoldott feladat után, hétvégén is, hetente legfeljebb 5 nap. Magától már nem töltődik.
+  Nem számít bele: a feladás, és a 8 mp-en belül beküldött rossz válasz. A Próba, a házi és a Könyvtár sem.
+- XP: 1. szint 200 → 80, 2. szint 300 → 200. Senki nem veszít szintet.
+- Gépi visszaléptetés után teljes jutalom.
+- Kiváltságok: kikerült az Ellentámadás, az Időalagút, a Lelkesedő hit és a Táblaművész. Új: Te döntesz (1. szint, 6 AP). A Passz-kártya az 1. szinttől vehető.
+  A már megvett kuponok beválthatók. A tanári felületen nincs teendőd: a korábban mentett listádat az app magától így olvassa.
+
+Kipróbálás a szünetben a Tanuló fiókkal:
+- Gyakorlás: ronts el egy feladatot kétszer egymás után, figyeld a gombot és az ingyen segítséget.
+- Oldj meg 5 feladatot, és nézd meg a Céhben az AP-t.
+
+Januárban, a szünet után (Kezelés fül) – ugyanaz, mint a v1.13-nál:
+- Szigetek: Tervezők szigete → Nyitva, Alkimisták szigete → Lezárva – csak gyakorlás
+- Helyszínek: Körzőtorony → Nyitva; Jegy a Próbán: Igen
+- Téli álom → Feloldás
