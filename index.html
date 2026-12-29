@@ -1770,10 +1770,10 @@ function solutionHTML(t){
    Új zene: mp3 a Hangok/ mappába + egy sor a MUSIC-ba + MUSIC_FOR. A Súgó csak a kitöltött „by” szerzőket írja ki.
    Effektek kódból szintetizálva (ok, part, bad, crit, win, lose, level, bite, chest). Beállítás: 🔊 gomb a fejlécben. */
 const MUSIC={
-  falu:{src:'Hangok/zene-falu.mp3',ls:55.171,le:141.572,gain:1},
+  falu:{src:'Hangok/zene-falu-2.mp3',ls:.1,le:143.2056,gain:1,title:'Tavern Loop One',by:'Alexander Nakarada (creatorchords.com)',lic:'CC BY 4.0'},
   bolt:{src:'Hangok/zene-bolt.mp3',ls:96.245,le:234.898,gain:1,title:'Adventure',by:'Alexander Nakarada (creatorchords.com)',lic:'CC BY 4.0'},
-  ceh:{src:'Hangok/zene-ceh.mp3',ls:9.799,le:111.015,gain:1},
-  arena:{src:'Hangok/zene-arena.mp3',ls:44.559,le:124.552,gain:1}};
+  ceh:{src:'Hangok/zene-ceh-2.mp3',ls:39.4,le:203.0364,gain:1,title:'Fairy Of The Forest',by:'Alexander Nakarada (creatorchords.com)',lic:'CC BY 4.0'},
+  arena:{src:'Hangok/zene-arena-2.mp3',ls:.1,le:57.8444,gain:1,title:'Battle Loop',by:'Alexander Nakarada (creatorchords.com)',lic:'CC BY 4.0'}};
 const MUSIC_FOR={falu:'falu',map:'falu',practice:'falu',lib:'falu',shop:'bolt',guild:'ceh',arena:'arena',trial:'arena'};
 const SND={ctx:null,mg:null,sg:null,buf:{},cur:null,src:null,gainNode:null,unlocked:false};
 const sndGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
@@ -1814,7 +1814,7 @@ function sndPanel(){const mv=Math.round(musicVol()*100),sv=Math.round(sfxVol()*1
   hlpOpen(`<h2>🔊 Zene és hangok</h2>
    <div class="sndrow"><label><input type="checkbox" id="sndM" ${musicOn()?'checked':''}> <b>Zene</b></label><input type="range" id="sndMV" min="0" max="100" value="${mv}"></div>
    <div class="sndrow"><label><input type="checkbox" id="sndS" ${sfxOn()?'checked':''}> <b>Effektek</b></label><input type="range" id="sndSV" min="0" max="100" value="${sv}"></div>
-   <p class="tiny">Minden helyszínnek saját zenéje van. iPhone-on a néma kapcsoló elnémítja az appot. ${Object.values(MUSIC).filter(m=>m.by).map(m=>`<br>🎵 „${m.title}” – ${m.by}, ${m.lic}`).join('')}</p>
+   <p class="tiny">Minden helyszínnek saját zenéje van. iPhone-on a néma kapcsoló elnémítja az appot. ${Object.values(MUSIC).filter(m=>m.by).map(m=>`<br>🎵 „${m.title}” – ${m.by}, ${m.lic}`).join('')}<br>A zenéket ismétlődőre vágtuk, a hangerejüket kiegyenlítettük. Licenc: <a href="https://creativecommons.org/licenses/by/4.0/deed.hu" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
    <p><button class="btn" data-hlp="close">Kész</button></p>`);
   const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   $('sndM').onchange=e=>{set('mk-music',e.target.checked?'1':'0');if(e.target.checked){SND.unlocked=true;musicSync()}else musicStop();sndBtnUpd()};
