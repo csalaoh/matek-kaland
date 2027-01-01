@@ -618,6 +618,26 @@ button.step{font-family:inherit;cursor:pointer;background:transparent}
 .petren{display:inline-flex;gap:6px;align-items:center}
 .petnew{border:2px solid var(--accent)}
 @media (max-width:560px){.petbody{padding:0 10px 12px}.petart{width:52px;height:60px}}
+/* Látókő: belső videótár (videotar.js) */
+.vtsub{font:600 .8rem Nunito,sans-serif;color:var(--muted)}
+.vtgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.vtcard{display:flex;flex-direction:column;text-align:left;padding:0;border:2px solid #c8962e;border-radius:14px;overflow:hidden;background:#fbf3df;color:#2a1d14;font:inherit;cursor:pointer}
+.vtcard:hover{box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.vtimg{position:relative;display:block;aspect-ratio:16/9;background:#14241c}.vtimg img{width:100%;height:100%;object-fit:cover;display:block}
+.vtimg i{position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;background:rgba(20,36,28,.85);border:2px solid #ffd777;color:#ffd777;display:grid;place-items:center;font-style:normal;font-size:1.4rem;padding-left:4px}
+.vtimg b{position:absolute;right:8px;bottom:10px;background:rgba(0,0,0,.78);color:#fff;border-radius:6px;padding:1px 7px;font-size:.8rem}.vtimg u{position:absolute;left:0;bottom:0;height:5px;background:#ffb627}
+.vttx{display:flex;flex-direction:column;gap:2px;padding:9px 12px 11px;line-height:1.3}.vttx>b{font-size:1.02rem}.vttx>span{font-size:.88rem}.vttx em{font-style:normal;font-size:.8rem;font-weight:700;color:#7a3e1d}
+.vtov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.84);display:flex;justify-content:center;align-items:flex-start;padding:12px;overflow-y:auto}
+.vtbox{background:#14241c;color:#f6ead0;border:2px solid #b07d1a;border-radius:16px;padding:12px;width:100%;max-width:1280px;margin:auto 0}
+.vthead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:1.05rem}.vtbox .btn.ghost{color:#f6ead0;border-color:#b07d1a;background:transparent;white-space:nowrap}
+.vtmain{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px}.vtvid video{width:100%;aspect-ratio:16/9;max-height:78vh;background:#000;border-radius:10px;display:block}.vtvid video::cue{font-size:90%}
+.vterr{background:#5b2018;border-radius:10px;padding:8px 12px;margin-top:8px}
+.vtbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.vtrate{display:flex;gap:6px;margin-left:auto}
+.vtb{min-height:40px;padding:4px 12px;border-radius:10px;border:1px solid #7d6a3d;background:#213a2e;color:#f6ead0;font:700 .88rem Nunito,sans-serif;cursor:pointer}.vtb.on{background:#ffd777;color:#2a1d14;border-color:#ffd777}
+.vtch{display:flex;flex-direction:column;min-height:0}.vtch h4{margin:2px 0 6px;color:#ffd777}.vtch ol{position:relative;list-style:none;margin:0;padding:0;overflow-y:auto;max-height:66vh;flex:1}
+.vtch li button{display:flex;gap:10px;width:100%;min-height:38px;align-items:center;text-align:left;padding:5px 8px;border:0;border-radius:8px;background:none;color:inherit;font:600 .92rem Nunito,sans-serif;cursor:pointer}.vtch li button span{flex:0 0 2.6em;color:#d9bd7c;font-variant-numeric:tabular-nums}
+.vtch li button:hover{background:#213a2e}.vtch li button.on{background:#ffd777;color:#2a1d14}.vtch li button.on span{color:#6b4712}
+@media (max-width:860px){.vtov{padding:0}.vtbox{border-radius:0;border:0;min-height:100%;margin:0;padding:10px}.vtmain{grid-template-columns:minmax(0,1fr)}.vtch ol{max-height:none}.vtrate{margin-left:0}.vtb{padding:4px 10px}}
 /* v1.6 Könyvtár */
 @media (max-width:400px){.tabs button{padding:8px 1px;font-size:.64rem;letter-spacing:-.01em}}
 .libscene{position:relative}
@@ -760,6 +780,7 @@ button.step{font-family:inherit;cursor:pointer;background:transparent}
 
 <script src="esemenyek.js"></script>
 <script src="konyvtar.js"></script>
+<script src="videotar.js"></script>
 <script src="geo.js"></script>
 <script src="hazi.js"></script>
 <script src="rozsda.js"></script>
@@ -1849,7 +1870,7 @@ function sndCtx(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioCo
   SND.sg=SND.ctx.createGain();SND.sg.gain.value=sfxVol();SND.sg.connect(SND.ctx.destination)}return SND.ctx}
 async function sndLoad(id){if(SND.buf[id])return SND.buf[id];const m=MUSIC[id];if(!m)return null;
   try{const r=await fetch(m.src);if(!r.ok)return null;const a=await r.arrayBuffer();SND.buf[id]=await new Promise((ok,no)=>sndCtx().decodeAudioData(a,ok,no));return SND.buf[id]}catch(e){return null}}
-async function musicPlay(id){if(!SND.unlocked||!musicOn()||document.visibilityState!=='visible'){musicStop();return}
+async function musicPlay(id){if((typeof VIDEO_SZOL!=='undefined'&&VIDEO_SZOL)||!SND.unlocked||!musicOn()||document.visibilityState!=='visible'){musicStop();return}
   if(SND.cur===id&&SND.src)return;SND.cur=id;const buf=await sndLoad(id);if(SND.cur!==id||!buf)return;
   const c=sndCtx(),m=MUSIC[id],old=SND.src,og=SND.gainNode,t=c.currentTime;
   const s=c.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=m.ls||0;s.loopEnd=Math.min(m.le||buf.duration,buf.duration);
@@ -4152,7 +4173,7 @@ function libShelfHTML(){
       <span class="lcode">${libCode(c)}</span><span class="lt">${esc(c.title)}</span>
       <span class="lst">${!op?'🔒 hamarosan az órán':typeof STAMPS!=='undefined'&&STAMPS[c.id]?`🏛 órai pecsét is · ${new Date(STAMPS[c.id]).toLocaleDateString('hu-HU')}`:st.seal?`🏅 pecsét · ${esc(st.seal)}`:st.tries?`${st.tries}. próbálkozás után · legjobb ${st.best}/${LIB_Q_N}`:'nyitva'}</span></button>`};
   return `${libScene()}<div class="lvl story-l" style="margin-top:10px">Bölcsességek Könyvtára <span class="apchip">🏅 ${libSeals()} / ${isl.length}</span></div>
-   <div class="libsay"><b>A Könyvtáros:</b> ${libSay()}</div>
+   <div class="libsay"><b>A Könyvtáros:</b> ${libSay()}</div>${typeof vtShelfHTML==='function'?vtShelfHTML():''}
    <h4 class="libh">${(s=>s[0].toUpperCase()+s.slice(1))(libIslName('szigetének'))} fogalmai</h4>${isl.some(c=>c.grp)?[...new Set(isl.map(c=>c.grp||''))].map(g=>`${g?`<div class="libgrp">${esc(g)}</div>`:''}<div class="libgrid">${isl.filter(c=>(c.grp||'')===g).map(tile).join('')}</div>`).join(''):`<div class="libgrid">${isl.map(tile).join('')}</div>`}
    <details class="libexam"><summary>A szóbeli vizsga 45 fogalma</summary>
     <p class="tiny">A vizsgán ebből hármat húzol. A 45. a JOKER: azt te választod. A fogalmak akkor nyílnak meg, amikor órán sorra kerülnek.</p>
