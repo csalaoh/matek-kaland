@@ -1,0 +1,18 @@
+MATEK-KALAND v2.1 – Rozsdátlanító és Csorba Kupa
+
+A fájlok 2027. január 1-jén felkerültek. A diákoknál minden 2027. január 18-án kapcsol be magától
+(index.html: V21_FROM). Addig csak a „Tanuló” fiók és az előnézet látja.
+
+TEENDŐ január 18. előtt
+- Supabase, SQL Editor: supabase/v2.1-rozsda-fogado.sql (egyszer kell, de újra is futtatható).
+  Bármikor lefuttatható, a diákok nem vesznek észre belőle semmit.
+  Nélküle a Fogadó üres, és a tanári Hirdetőfal, a jelzések, a bepótlás és a Kapitány megnyitása nem működik.
+
+KIPRÓBÁLÁS
+- „Tanuló” fiókkal belépve, telefonon is.
+- index.html?elozetes=1&most=16:00   nappal, kitalált osztálytársakkal a Fogadóban
+- index.html?elozetes=1&most=22:00   éjszakai állapot
+
+TANÁRI FELÜLET, ELSŐ TEENDŐK
+- Kezelés: ellenőrizd a matekórák idejét.
+- Hirdetőfal: tedd ki az első hírt.

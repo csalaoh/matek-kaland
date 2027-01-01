@@ -232,20 +232,22 @@ async function loadStats(){V.stats=V.cls?await rpc('teacher_class_stats',{p_clas
   if(V.stats){try{const a=await rpc('teacher_activity',{p_class:V.cls});V.stats.students.forEach(s=>{const x=a&&a[s.id];if(x){s.last_ans=x.last_ans;s.n_today=x.n_today;s.min_today=x.min_today}})}catch(e){}}
   /* all: minden fiók (Kezelés, Tanulói részletek); students: csak akik beszámítanak a kimutatásokba (teszt-/vendégfiók nélkül) */
   if(V.stats){V.stats.all=V.stats.students;V.stats.students=V.stats.all.filter(s=>s.in_stats!==false)}
-  await loadFeedback()}
+  V.sig=null;if(V.cls)try{V.sig=await rpc('teacher_signals',{p_class:V.cls})}catch(e){}   // v2.1 (régi SQL: nincs jelzés)
+  await loadWall();await loadFeedback()}
 async function loadFeedback(){V.fb=null;if(!V.cls)return;const q=x=>api('feedback?class_id=eq.'+V.cls+'&select=id,nick,kind,body,app_version,screen,device,status,created_at'+x+'&order=created_at.desc&limit=500');
   try{V.fb=await q(',read_at,reward_gold,reward_xp,note,notified_at,student_seen_at');V.fbV16=true}   // v1.6 oszlopok
   catch(e){V.fbV16=false;try{V.fb=await q('')}catch(e2){V.fb=null;V.fbErr=e2.message}}}
 async function refresh(){try{await loadStats()}catch(e){toast('Hiba: '+e.message)}await loadPolls();await loadForge();await loadBoss();render()}
 
 /* ---------- belépés ---------- */
+const COPYR='Matek-kaland © 2026 Csányi László. Minden jog fenntartva.';
 function loginView(msg){
   $('app').innerHTML=`<form class="loginwrap" id="lf"><h2>Matek-kaland · tanári felület</h2>
    ${SB.url?'':'<p class="err">Hiányzik a Supabase-beállítás (SB.url, SB.key) a tanar.html elején.</p>'}
    <label>E-mail<input id="le" type="email" autocomplete="username" required></label>
    <label>Jelszó<input id="lp" type="password" autocomplete="current-password" required></label>
    <p class="err" id="lerr">${msg||''}</p><button class="btn" style="width:100%;padding:11px">Belépés</button>
-   <p class="small muted">A fiókot a Supabase-ben, az Authentication → Users menüben hozod létre.</p></form>`;
+   <p class="small muted">A fiókot a Supabase-ben, az Authentication → Users menüben hozod létre.</p><p class="small muted">${COPYR}</p></form>`;
   $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';
     try{await authCall('password',{email:$('le').value,password:$('lp').value});await rpc('teacher_hello',{p_name:''});boot()}
     catch(x){$('lerr').textContent=/Invalid login/i.test(x.message)?'Hibás e-mail vagy jelszó.':x.message}};
@@ -260,24 +262,24 @@ async function boot(){
 
 /* ---------- keret ---------- */
 function render(){
-  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['heroes','Hősök'],['boss','😈 Főgonosz'],['cap','⚓ Kapitány'],['fuzet','📓 Füzetek'],['hazi','📜 Házi'],['zaro','🏁 Szigetzáró'],['polls','Szavazás'],['forge','Kovácsműhely'],['manage','Kezelés']];
+  const tabs=[['overview','Áttekintés'],['errors','Hibatérkép'],['student','Tanulók'],['feedback','Visszajelzések'],['library','Könyvtár'],['heroes','Hősök'],['boss','😈 Főgonosz'],['cap','⚓ Kapitány'],['fuzet','📓 Füzetek'],['hazi','📜 Házi'],['zaro','🏁 Szigetzáró'],['wall','📌 Hirdetőfal'],['polls','Szavazás'],['forge','Kovácsműhely'],['manage','Kezelés']];
   $('app').innerHTML=`<header><h1>Matek-kaland<small>Tanári felület · ${esc(SESS.email||'')}</small></h1><div class="sp"></div>
     ${V.classes.length?`<select class="hsel" id="selCls">${V.classes.map(c=>`<option value="${c.id}" ${c.id===V.cls?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <select class="hsel" id="selPer">${[[7,'Utolsó 7 nap'],[30,'Utolsó 30 nap'],[120,'Utolsó 4 hónap'],[365,'Egész tanév']].map(([d,n])=>`<option value="${d}" ${+d===V.period?'selected':''}>${n}</option>`).join('')}</select>`:''}
     ${V.cls?'<button class="hbtn" id="btnChest" title="Óranyitó láda a kivetítőre">🧰 Napi láda</button><button class="hbtn" data-bv="open" title="Közös Főgonosz a kivetítőre, sorsolás a táblához">😈 Főgonosz</button>':''}<button class="hbtn" id="btnRef" title="Frissítés">⟳</button><button class="hbtn" id="btnOut">Kilépés</button></header>
-   <nav>${tabs.map(([k,n])=>`<button data-tab="${k}" class="${V.tab===k?'on':''}">${n}${k==='manage'&&V.stats&&V.stats.coupons.length?` <span class="pill y">${V.stats.coupons.length}</span>`:''}${k==='fuzet'&&nbPending()?` <span class="pill r" title="ellenőrzésre vár">${nbPending()}</span>`:''}${k==='hazi'&&hwPending()?` <span class="pill r" title="füzetfotó vár ellenőrzésre">${hwPending()}</span>`:''}${k==='forge'&&forgePending()?` <span class="pill y" title="jóváhagyásra vár">${forgePending()}</span>`:''}${k==='polls'&&pollPending()?` <span class="pill y" title="jóváhagyásra vár">${pollPending()}</span>`:''}${k==='feedback'&&(fbUnread()||fbNew())?` <span class="pill r" title="${fbUnread()?'olvasatlan':'új'}">${fbUnread()||fbNew()}</span>`:''}</button>`).join('')}</nav>
-   <main id="main"></main>`;
+   <nav>${tabs.map(([k,n])=>`<button data-tab="${k}" class="${V.tab===k?'on':''}">${n}${k==='manage'&&V.stats&&V.stats.coupons.length?` <span class="pill y">${V.stats.coupons.length}</span>`:''}${k==='fuzet'&&nbPending()?` <span class="pill r" title="ellenőrzésre vár">${nbPending()}</span>`:''}${k==='hazi'&&hwPending()?` <span class="pill r" title="füzetfotó vár ellenőrzésre">${hwPending()}</span>`:''}${k==='forge'&&forgePending()?` <span class="pill y" title="jóváhagyásra vár">${forgePending()}</span>`:''}${k==='wall'&&wallPending()?` <span class="pill y" title="diákhír vár jóváhagyásra">${wallPending()}</span>`:''}${k==='polls'&&pollPending()?` <span class="pill y" title="jóváhagyásra vár">${pollPending()}</span>`:''}${k==='feedback'&&(fbUnread()||fbNew())?` <span class="pill r" title="${fbUnread()?'olvasatlan':'új'}">${fbUnread()||fbNew()}</span>`:''}</button>`).join('')}</nav>
+   <main id="main"></main><p class="small muted" style="text-align:center;margin:18px 0">${COPYR}</p>`;
   const m=$('main');
   if(!V.classes.length&&V.tab!=='manage')V.tab='manage';
-  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():V.tab==='forge'?forgeHTML():V.tab==='heroes'?heroesHTML():V.tab==='boss'?bossTabHTML():V.tab==='cap'?capTabHTML():V.tab==='fuzet'?nbTabHTML():V.tab==='hazi'?hwTabHTML():V.tab==='zaro'?zaroHTML():manageHTML();
+  m.innerHTML=V.tab==='overview'?overviewHTML():V.tab==='errors'?errorsHTML():V.tab==='student'?studentHTML():V.tab==='feedback'?feedbackHTML():V.tab==='library'?libraryHTML():V.tab==='polls'?pollsHTML():V.tab==='forge'?forgeHTML():V.tab==='heroes'?heroesHTML():V.tab==='boss'?bossTabHTML():V.tab==='cap'?capTabHTML():V.tab==='fuzet'?nbTabHTML():V.tab==='hazi'?hwTabHTML():V.tab==='zaro'?zaroHTML():V.tab==='wall'?wallHTML():manageHTML();
   if(V.tab==='hazi')hwAfter();
-  if($('selCls'))$('selCls').onchange=async e=>{V.cls=e.target.value;localStorage.setItem('mk-t-cls',V.cls);V.student=null;V.detail=null;V.newPins=null;V.privDraft=null;HWT=null;HWU.hw=HWU.sel=null;await refresh();if(V.tab==='hazi')hwLoad().then(render)};
+  if($('selCls'))$('selCls').onchange=async e=>{V.cls=e.target.value;localStorage.setItem('mk-t-cls',V.cls);V.student=null;V.detail=null;V.newPins=null;V.privDraft=null;V.lesDraft=null;V.wallDraft=null;HWT=null;HWU.hw=HWU.sel=null;await refresh();if(V.tab==='hazi')hwLoad().then(render)};
   if($('selPer'))$('selPer').onchange=async e=>{V.period=+e.target.value;V.detail=null;await refresh();if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnRef').onclick=async()=>{await loadClasses();await refresh();if(V.tab==='hazi'){await hwLoad();render()}if(V.tab==='student'&&V.student)openStudent(V.student)};
   $('btnOut').onclick=logout;
   if($('btnChest'))$('btnChest').onclick=chestOpen;
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='boss')loadBoss().then(render);if(V.tab==='cap')loadCap().then(render);if(V.tab==='fuzet')loadNb().then(()=>{render();nbLoadPhotos()});if(V.tab==='hazi')hwLoad().then(render);if(V.tab==='zaro')loadZaro().then(render);if(V.tab==='library')loadStamps().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='boss')loadBoss().then(render);if(V.tab==='cap')loadCap().then(render);if(V.tab==='fuzet')loadNb().then(()=>{render();nbLoadPhotos()});if(V.tab==='hazi')hwLoad().then(render);if(V.tab==='zaro')loadZaro().then(render);if(V.tab==='wall')loadWall().then(render);if(V.tab==='library')loadStamps().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
 
 /* ---------- Áttekintés ---------- */
 function topicMax(s,tp){const p=s.prog&&s.prog[tp];return p?p.max:null}
@@ -293,6 +295,7 @@ function overviewHTML(){
     <div class="kpi"><b>${pct(ok,tot)}%</b><span>helyes válasz</span></div>
     <div class="kpi"><b>${S.reduce((a,s)=>a+effGrades(s).length,0)}</b><span>próbán szerzett jegy (altémánként egy)${(()=>{const n=S.reduce((a,s)=>a+effGrades(s).filter(g=>gradeFlags(g).length).length,0);return n?` · <b style="color:#b45309">⚠ ${n} gyanús</b>`:''})()}</span></div>
     <div class="kpi"><b>${st.coupons.length}</b><span>beváltásra váró kupon</span></div></div>
+   ${signalHTML()}
    ${N?`<div class="tw"><table id="ovt"><thead><tr>${cols.map(([k,n])=>`<th data-sort="${k}">${n}${V.sort===k?(V.sortDir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>
    ${rows.map(s=>`<tr class="click ${s.n?'':'idle'}" data-stu="${s.id}"><td><b>${esc(s.nick)}</b>${s.active?'':' <span class="pill r">letiltva</span>'}${s.locked?' <span class="pill y">zárolva</span>':''}</td>
      <td title="${s.last_ans!==undefined?`Utolsó megoldott feladat: ${s.last_ans?new Date(s.last_ans).toLocaleString('hu-HU'):'még nincs'} · ma ${s.n_today||0} feladat, kb. ${s.min_today||0} perc aktív (két válasz között legfeljebb 3 perc számít) · app megnyitva: ${ago(s.last_seen)}`:''}">${s.last_ans!==undefined?`${ago(s.last_ans)}${s.n_today?`<div class="small">ma ${s.n_today} f. · ${s.min_today} p</div>`:''}`:ago(s.last_seen)}</td><td>${s.days}</td><td>${s.n}</td>
@@ -309,6 +312,76 @@ document.addEventListener('click',e=>{
   const gt=e.target.closest('[data-trial]');if(gt){V.tab='student';V.openTrial=gt.dataset.trial;openStudent(gt.dataset.gstu);return}
   const tr=e.target.closest('[data-stu]');if(tr){V.tab='student';V.openTrial=null;openStudent(tr.dataset.stu)}
 });
+
+/* ---------- v2.1: jelzések, egyéni bepótlás ---------- */
+function signalHTML(){
+  if(!V.sig)return '';const low=V.sig.filter(x=>x.low),idle=V.sig.filter(x=>x.idle);
+  if(!low.length&&!idle.length)return '<div class="box small">✓ Nincs jelzés: mindenki gyakorolt az elmúlt héten, és senki sem ragadt az első két szinten.</div>';
+  const b=(x,t)=>`<button class="chip" data-stu="${x.id}">${esc(x.nick)} <span class="small muted">${t}</span></button>`;
+  return `<div class="box"><b>🔔 Akikre érdemes ránézni</b>
+    ${low.length?`<p style="margin:8px 0 4px">Legalább két hete az 1–2. szinten (${low.length}):</p><div class="chips" style="margin:0">${low.map(x=>b(x,`${x.clvl}. szint`)).join('')}</div>`:''}
+    ${idle.length?`<p style="margin:8px 0 4px">Egy hete nem gyakorolt (${idle.length}):</p><div class="chips" style="margin:0">${idle.map(x=>b(x,x.last?`utoljára ${ago(x.last)}`:'még nem kezdte el')).join('')}</div>`:''}
+    <p class="small muted" style="margin:8px 0 0">A tanítási szünet nem számít bele. Aki lemaradt, annak a lapján megnyithatod a lezárt szigetet (Bepótlás).</p></div>`}
+function bepHTML(s,d){
+  const c=curClass(),L=ISLANDS_T.filter(i=>islandStateT(c,i.id)==='archive');if(!L.length)return '';
+  if(!d.catchup)return '<p class="small muted">A bepótláshoz futtasd le a <code>supabase/v2.1-rozsda-fogado.sql</code>-t.</p>';
+  return `<div class="box" style="margin-top:12px"><b>🔑 Bepótlás</b><p class="small muted" style="margin:4px 0 8px">Csak ennek a diáknak nyitja meg a lezárt szigetet: a gyakorlásért és az Arénáért XP és arany jár neki, jegyet ott nem szerezhet.</p>
+    ${L.map(i=>{const on=!!d.catchup[i.id];return `<div>${esc(i.name)}: <button class="chip ${on?'on':''}" data-bep="${s.id}:${i.id}:1">Nyitva neki</button> <button class="chip ${on?'':'on'}" data-bep="${s.id}:${i.id}:0">Lezárva</button></div>`}).join('')}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bep]');if(!b)return;const [sid,isl,on]=b.dataset.bep.split(':');
+  try{V.detail.catchup=await rpc('teacher_catchup',{p_student:sid,p_island:isl,p_on:on==='1'});render();toast(on==='1'?'Megnyitva: a következő szinkronnál (kb. 20 mp) látja':'Lezárva')}catch(x){toast('Hiba: '+x.message)}});
+
+/* ---------- v2.1: Hirdetőfal ---------- */
+async function loadWall(){V.wall=null;if(!V.cls)return;try{V.wall=await rpc('teacher_news_list',{p_class:V.cls})}catch(e){V.wall={err:e.message}}}
+const wallPending=()=>V.wall&&V.wall.items?V.wall.items.filter(x=>x.status==='pending').length:0;
+const fmtDay=d=>d?new Date(d+'T12:00:00').toLocaleDateString('hu-HU',{month:'short',day:'numeric',weekday:'short'}):'';
+function wallHTML(){
+  const w=V.wall;if(!w)return '<p class="muted">Betöltés…</p>';
+  if(w.err)return `<h2>📌 Hirdetőfal</h2><p class="err">Nem érhető el: ${esc(w.err)}. Lefuttattad a <b>supabase/v2.1-rozsda-fogado.sql</b> fájlt?</p>`;
+  const P=w.items.filter(x=>x.status==='pending'),R=w.items.filter(x=>x.status!=='pending'),bd=w.board||{},wk=bd.week||{};
+  const today=new Date().toLocaleDateString('sv'),live=x=>x.kind==='mester'?(bd.news||[]).some(n=>n.id===x.id):x.kind==='dolgozat'?(bd.tests||[]).some(n=>n.id===x.id):(bd.kids||[]).some(n=>n.id===x.id);
+  const D=V.wallDraft=V.wallDraft||{};
+  return `<h2>📌 Hirdetőfal</h2>${new Date().toLocaleDateString('sv')<'2027-01-18'?'<p class="small"><b>A diákoknál január 18-án kapcsol be.</b> Addig csak a Tanuló fiók látja.</p>':''}<p class="small muted">A Csorba Kupában látják a diákok. A heti összesítést, a „Lendületben” hírt és a „Tudtad?” lapot a gép írja. Név szerint csak pozitív hír kerül ki.</p>
+   ${P.length?`<h3>Jóváhagyásra vár (${P.length})</h3><table><tbody>${P.map(x=>`<tr><td><b>${esc(x.nick)}</b><div class="small muted">${fmtDT(x.created_at)}</div></td><td>${esc(x.body)}</td><td style="white-space:nowrap"><button class="btn sm" data-wall="ok:${x.id}">Kikerülhet</button> <button class="btn sm ghost" data-wall="no:${x.id}">Nem</button></td></tr>`).join('')}</tbody></table>`:''}
+   <div class="grid2"><div class="box"><h3 style="margin-top:0">📜 Saját hír</h3><textarea id="wBody" data-wd="body" rows="3" maxlength="400" style="width:100%;box-sizing:border-box" placeholder="Pl. Csütörtökön hozzatok körzőt!">${esc(D.body||'')}</textarea>
+     <p style="margin:6px 0"><label class="small">Eddig látszik: <input type="date" id="wUntil" data-wd="until" min="${today}" value="${D.until||''}"></label> <span class="small muted">(üresen két hétig)</span></p><button class="btn" data-wall="news">Kiteszem</button></div>
+    <div class="box"><h3 style="margin-top:0">📝 Dolgozat</h3><p style="margin:0 0 6px"><input id="wTest" data-wd="test" maxlength="200" style="width:100%;box-sizing:border-box" placeholder="Miből? Pl. Nevezetes vonalak" value="${esc(D.test||'')}"></p>
+     <p style="margin:0 0 6px"><label class="small">Mikor: <input type="date" id="wDay" data-wd="day" min="${today}" value="${D.day||''}"></label></p><button class="btn" data-wall="test">Kiteszem</button>
+     <p class="small muted">A dolgozat előtti napra a Kezelés fülön kikapcsolhatod a napi időkorlátot.</p></div></div>
+   <p class="small"><b>A gép most ezt írja:</b> ${wk.tasks?`a héten ${wk.heroes} hős gyakorolt, ${wk.tasks} feladat, ${wk.pct}% jó`:'a héten még nem gyakorolt senki'}${bd.up?` · Lendületben: ${esc(bd.up)}`:''}</p>
+   <h3>Korábbi hírek</h3>${R.length?`<table><tbody>${R.map(x=>`<tr><td class="small">${fmtDT(x.created_at)}</td><td>${x.kind==='mester'?'📜 Mester':x.kind==='dolgozat'?`📝 ${fmtDay(x.day)}`:`✏️ ${esc(x.nick)}`}</td><td>${esc(x.body)}</td><td>${x.status==='no'?'<span class="pill r">elutasítva</span>':live(x)?'<span class="pill g">kint van</span>':'<span class="pill">lejárt</span>'}</td>
+     <td><button class="btn sm ghost" data-wall="del:${x.id}">Törlés</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted small">Még nincs.</p>'}`}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.wd;if(k)(V.wallDraft=V.wallDraft||{})[k]=e.target.value});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-wall]');if(!b)return;const [a,id]=b.dataset.wall.split(':'),D=V.wallDraft||{};
+  try{
+    if(a==='news'){if(!(D.body||'').trim()){toast('Írd be a hírt!');return}b.disabled=true;V.wall=await rpc('teacher_news_add',{p_class:V.cls,p_kind:'mester',p_body:D.body,p_day:D.until||null});V.wallDraft={...D,body:'',until:''};toast('Kikerült a falra')}
+    else if(a==='test'){if(!(D.test||'').trim()||!D.day){toast('A téma és a nap is kell.');return}b.disabled=true;V.wall=await rpc('teacher_news_add',{p_class:V.cls,p_kind:'dolgozat',p_body:D.test,p_day:D.day});V.wallDraft={...D,test:'',day:''};toast('Kikerült a falra')}
+    else if(a==='ok'||a==='no'){V.wall=await rpc('teacher_news_review',{p_id:+id,p_ok:a==='ok'});toast(a==='ok'?'Kikerült a falra':'Elutasítva')}
+    else if(a==='del'){if(!confirm('Törlöd ezt a hírt?'))return;V.wall=await rpc('teacher_news_del',{p_id:+id})}
+    render()
+  }catch(x){b.disabled=false;toast('Hiba: '+x.message)}});
+
+/* ---------- v2.1: napi időkorlát, matekórák ---------- */
+const LESSON_DEF_T=[[1,'12:40','13:20'],[3,'10:00','10:40'],[3,'12:40','13:20'],[4,'9:10','9:50']],DAY_N=['','Hétfő','Kedd','Szerda','Csütörtök','Péntek','Szombat','Vasárnap'];
+const lessonsT=c=>c.config&&Array.isArray(c.config.lesson_times)?c.config.lesson_times:LESSON_DEF_T;
+const dayT=n=>new Date(Date.now()+n*864e5).toLocaleDateString('sv');
+function timeHTML(c){
+  const off=(c.config&&c.config.limit_off)||[],L=V.lesDraft||(V.lesDraft=lessonsT(c).map(l=>[...l])),hh=t=>String(t).padStart(5,'0');
+  const row=(n,d)=>`<div style="margin:4px 0">${n} (${fmtDay(d)}): <button class="chip ${off.includes(d)?'':'on'}" data-lim="${d}:0">Van korlát</button> <button class="chip ${off.includes(d)?'on':''}" data-lim="${d}:1">Nincs korlát</button></div>`;
+  return `<div class="grid2"><div class="box"><h3 style="margin-top:0">⏳ Napi időkorlát</h3>${new Date().toLocaleDateString('sv')<'2027-01-18'?'<p class="small"><b>A diákoknál január 18-án kapcsol be.</b> Addig csak a Tanuló fiók látja.</p>':''}<p class="small muted">30 percig teljes, 60 percig fél jutalom, utána nincs (gyakorolni lehet). A matekóra, a házi, a Könyvtár, a Rozsdátlanító és a Próba nem számít bele. Dolgozat előtt itt kapcsolhatod ki egy napra.</p>
+     ${row('Ma',dayT(0))}${row('Holnap',dayT(1))}<p class="small muted">Éjszakai csend 21:30 és 6:30 között: csak a falu, a Könyvtár és az üres Csorba Kupa van nyitva.</p></div>
+    <div class="box"><h3 style="margin-top:0">🕘 Matekórák</h3><p class="small muted">Ezekben a sávokban a játék ideje nem számít bele a napi keretbe, senkinél.</p>
+     ${L.map((l,i)=>`<div style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap"><select data-les="${i}:0">${DAY_N.slice(1,8).map((n,k)=>`<option value="${k+1}" ${+l[0]===k+1?'selected':''}>${n}</option>`).join('')}</select><input type="time" data-les="${i}:1" value="${hh(l[1])}">–<input type="time" data-les="${i}:2" value="${hh(l[2])}"><button class="btn sm ghost" data-lesdel="${i}" title="Törlés">✕</button></div>`).join('')}
+     <p style="display:flex;gap:8px;margin:8px 0 0"><button class="btn ghost sm" data-lesadd="1">+ Óra</button><button class="btn sm" data-lessave="1">Mentés</button></p></div></div>`}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.les;if(!k)return;const [i,j]=k.split(':');V.lesDraft[+i][+j]=+j?e.target.value:+e.target.value});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-lim],[data-lesdel],[data-lesadd],[data-lessave]');if(!b)return;
+  try{
+    if(b.dataset.lim){const [d,on]=b.dataset.lim.split(':'),old=((curClass().config||{}).limit_off||[]).filter(x=>x!==d&&x>=dayT(0));await saveConfig({limit_off:on==='1'?[...old,d].sort():old});toast(on==='1'?'Aznap nincs időkorlát':'Aznap él az időkorlát')}
+    else if(b.dataset.lesdel)V.lesDraft.splice(+b.dataset.lesdel,1);
+    else if(b.dataset.lesadd)V.lesDraft.push([1,'08:00','08:40']);
+    else{if(V.lesDraft.some(l=>!/^\d{1,2}:\d\d$/.test(l[1])||!/^\d{1,2}:\d\d$/.test(l[2])||l[1].padStart(5,'0')>=l[2].padStart(5,'0'))){toast('Minden órának legyen kezdete és későbbi vége.');return}
+      const L=V.lesDraft.map(l=>[+l[0],l[1],l[2]]).sort((x,y)=>x[0]-y[0]||x[1].padStart(5,'0').localeCompare(y[1].padStart(5,'0')));await saveConfig({lesson_times:L});V.lesDraft=null;toast('Matekórák mentve')}
+    render()
+  }catch(x){toast('Hiba: '+x.message)}});
 
 /* ---------- Hibatérkép ---------- */
 function errorsHTML(){
@@ -364,7 +437,8 @@ async function openStudent(id){
       api(`trials?student_id=eq.${id}&order=started_at.desc&limit=60`)]);
     V.detail={ev,tr};
     try{V.detail.msgs=await api(`messages?student_id=eq.${id}&order=created_at.desc&limit=30`)}catch(e){V.detail.msgs=null}
-    try{const r=await api(`students?id=eq.${id}&select=state`);V.detail.state=r&&r[0]?r[0].state:null}catch(e){V.detail.state=null}   // v1.7.1 (ha még nem futott az SQL: null)
+    try{const r=await api(`students?id=eq.${id}&select=state`);V.detail.state=r&&r[0]?r[0].state:null}catch(e){V.detail.state=null}
+    try{const r=await api(`students?id=eq.${id}&select=catchup`);V.detail.catchup=r&&r[0]?r[0].catchup||{}:null}catch(e){V.detail.catchup=null}   // v2.1 bepótlás; v1.7.1 (ha még nem futott az SQL: null)
   }catch(e){V.detail={err:e.message}}
   if(V.tab==='student')render();
   if(V.openTrial)setTimeout(()=>{const r=document.getElementById('tr-'+V.openTrial);if(r)r.scrollIntoView({behavior:'smooth',block:'center'})},60);
@@ -384,12 +458,12 @@ function studentHTML(){
   const errs={};ev.filter(e=>e.status!=='correct'&&e.err).forEach(e=>{errs[e.err]=(errs[e.err]||0)+1});
   const el=Object.entries(errs).sort((a,b)=>b[1]-a[1]);
   const res=e=>e.status==='correct'?`<span class="pill g">jó${e.half?' (félúton)':''}</span>`:e.status==='partial'?`<span class="pill y">részben</span> ${esc(e.err)}`:`<span class="pill r">${esc(e.err||'rossz')}</span>`;
-  const modeN={practice:'Gyak.',arena:'Aréna',trial:'Próba'};
+  const modeN={practice:'Gyak.',arena:'Aréna',trial:'Próba',gate:'Küszöbőr',rozsda:'Rozsdátl.',lib:'Könyvtár'};
   return `<h2>${esc(s.nick)} ${s.active?'':'<span class="pill r">letiltva</span>'}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${sel}<button class="btn ghost" data-pin="${s.id}">🔑 Új PIN</button></div>
    <div class="kpis" style="margin-top:14px"><div class="kpi"><b>${n}</b><span>feladat az időszakban</span></div><div class="kpi"><b>${pct(ok,n)}%</b><span>helyes</span></div>
     <div class="kpi"><b>${s.days}</b><span>aktív nap</span></div><div class="kpi"><b>${s.clvl||1}. szint</b><span>${s.xp??0} XP · ${s.gold??0} arany${s.cls?' · '+CLS_NAME[s.cls]:''}</span></div>
     <div class="kpi"><b class="stars" style="font-size:1.1rem">${stars(topicMax(s,'betus'))} / ${stars(topicMax(s,'zk'))}</b><span>Összevonás / Zárójel – legjobb fokozat</span></div></div>
-   ${d.state?`<h3>🦸 A hőse</h3><div class="hero-big">${heroCardT(s.nick,d.state)}<div><h3 style="margin-top:0">Társai</h3><p style="display:flex;gap:6px;flex-wrap:wrap;margin:0">${petsHTML(s)}</p></div></div>`:`<h3>Társai</h3><p style="display:flex;gap:6px;flex-wrap:wrap;margin:0">${petsHTML(s)}</p>`}${msgHTML(s,d)}
+   ${d.state?`<h3>🦸 A hőse</h3><div class="hero-big">${heroCardT(s.nick,d.state)}<div><h3 style="margin-top:0">Társai</h3><p style="display:flex;gap:6px;flex-wrap:wrap;margin:0">${petsHTML(s)}</p></div></div>`:`<h3>Társai</h3><p style="display:flex;gap:6px;flex-wrap:wrap;margin:0">${petsHTML(s)}</p>`}${bepHTML(s,d)}${msgHTML(s,d)}
    <div class="grid2"><div><h3>Napi aktivitás (utolsó ${days} nap)</h3><div class="days">${arr.map(a=>`<div title="${a.k}: ${a.ok} jó, ${a.bad} hibás"><i style="height:${a.ok/mx*84}px"></i><i class="w" style="height:${a.bad/mx*84}px"></i></div>`).join('')}</div>
      <div class="dlbl"><span>${arr[0].dt.toLocaleDateString('hu-HU',{month:'short',day:'numeric'})}</span><span>ma</span></div><p class="small muted">Zöld: jó válasz, piros: rossz vagy részben jó.</p></div>
     <div><h3>Hibái</h3>${el.length?el.map(([k,v])=>`<div class="errrow" style="grid-template-columns:1fr 1fr 40px"><b class="small">${esc(k)}</b><div class="bar"><i style="width:${v/el[0][1]*100}%"></i></div><span class="small">${v}×</span></div>`).join(''):'<p class="muted small">Nincs hibája az időszakban.</p>'}</div></div>
@@ -399,7 +473,7 @@ function studentHTML(){
      <td class="small">${t.won?(()=>{const g=(s.grades||[]).find(x=>x.id===t.id),fl=g?gradeFlags(g):[];return g&&g.log_n!==undefined?(fl.length?`<span class="pill y">⚠ ${esc(fl.join('; '))}</span>`:'<span class="pill g">rendben</span>'):'–'})():'–'}</td>
      <td>${Array.isArray(t.log)&&t.log.length?`<details class="tlog"${t.id===V.openTrial?' open':''}><summary>${t.log.length} válasz</summary><table>${t.log.map(l=>`<tr><td class="small">${'★'.repeat(l.level||0)}</td><td class="small">${esc(l.task)}</td><td class="small"><code>${esc(l.answer)}</code></td><td>${res(l)}</td></tr>`).join('')}</table></details>`:'–'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted small">Még nem próbázott.</p>'}
    <h3>Feladatnapló (legutóbbi ${Math.min(n,300)})</h3>${n?`<div class="tw"><table><thead><tr><th>Mikor</th><th>Hol</th><th>Feladat</th><th>Válasza</th><th>Eredmény</th><th>Tipp</th></tr></thead><tbody>
-    ${ev.slice(0,300).map(e=>`<tr><td class="small">${fmtDT(e.ts)}</td><td class="small">${modeN[e.mode]||esc(e.mode)} · ${e.topic==='nv'?(e.kind==='gyors'?'Geometria – gyors':'Szerkesztőasztal'):e.topic==='zk'?(e.kind==='ki'?'Kiemelés':'Bontás'):'Összevonás'} ${'★'.repeat(e.level||0)}</td>
+    ${ev.slice(0,300).map(e=>`<tr><td class="small">${fmtDT(e.ts)}</td><td class="small">${modeN[e.mode]||esc(e.mode)} · ${e.topic==='lib'?'Fogalom':e.topic==='nv'?(e.kind==='gyors'?'Geometria – gyors':'Szerkesztőasztal'):e.topic==='zk'?(e.kind==='ki'?'Kiemelés':'Bontás'):'Összevonás'} ${'★'.repeat(e.level||0)}</td>
      <td class="small">${esc(e.task)}</td><td class="small"><code>${esc(e.answer)}</code></td><td class="small">${res(e)}</td><td class="small">${e.hint?'💡'.repeat(e.hint):''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted small">Nincs feladat az időszakban.</p>'}`;
 }
 
@@ -450,6 +524,7 @@ function manageHTML(){
     ${fz?`<p><span class="pill y">BEFAGYASZTVA</span> ${fz.since?'– '+fmtDT(fz.since)+' óta':''}</p><p class="small muted">A diákok most nem szerezhetnek jegyet, XP-t, aranyat, AP-t és kupont: zárva a Gyakorlás, az Aréna, a Próba, a Bolt, a céh és a Városkapu; a Könyvtárban csak olvasni lehet, a napi láda és a pálca szünetel. A szerver is őrzi, a régi, gyorsítótárból futó appokra is hat. A <b>Tanuló</b> tesztfiókra nem vonatkozik.</p>
      <p><button class="btn" id="btnFreezeOff">Feloldás – indul a játék</button></p><p class="small muted">Feloldás előtt: a Szigetek táblázatban nyisd meg az új szigetet, és állítsd az Alkimisták szigetét „Lezárva – csak gyakorlás” állásba; nézd át a Jegy a Próbán oszlopot.</p>`
     :`<p class="small muted">Témazárás után (pl. a téli szünetre) befagyaszthatod a játékot: senki nem szerezhet jegyet, XP-t, aranyat, AP-t, amíg kézzel fel nem oldod. A haladás, a tárgyak és a kuponok megmaradnak. Ha éppen fut közös Főgonosz, azt előtte zárd le.</p><p><button class="btn" id="btnFreezeOn">Befagyasztás most</button></p>`}</div>
+   ${timeHTML(c)}
    ${st&&st.coupons.length?`<h3>Beváltásra váró kuponok (${st.coupons.filter(k=>!['k8','k9'].includes(k.priv_id)).length})</h3><p class="small muted">A diák az órán a „Most használom” gombbal kéri, ilyenkor itt felugrik egy ablak. A kuponok 3 hét után lejárnak és eltűnnek innen (a tanítási szünetek nem számítanak bele). Egy diáknál egyszerre legfeljebb 3 kupon lehet; a fölöttieket a diák visszaválthatja AP-ra vagy az Osztálykasszába. A 3D-s társ és a hősmatrica a Főgonosz fülön, a Nyomtatási sorban van.</p><table><thead><tr><th>Diák</th><th>Kiváltság</th><th>Kód</th><th>Mikor</th><th></th></tr></thead><tbody>
     ${st.coupons.filter(k=>!['k8','k9'].includes(k.priv_id)).map(k=>`<tr><td>${esc(k.nick)}</td><td>${k.extra?'✨ ':''}${esc(k.name)}${k.is_test?' <span class="pill y">dolgozat</span>':''}${k.use_req_at?' <span class="pill y">most kéri</span>':''}</td><td><code><b>${esc(k.code)}</b></code></td><td class="small">${fmtDT(k.created_at)} · lejár ${new Date(cExpT(Date.parse(k.created_at))).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})}</td>
      <td><button class="btn sm" data-redeem="${k.student_id}|${esc(k.cid)}">Beváltva</button></td></tr>`).join('')}</tbody></table>`:''}
@@ -1017,6 +1092,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-nbt]
   }catch(x){toast('Hiba: '+x.message)}});
 document.addEventListener('input',e=>{const i=e.target.closest&&e.target.closest('[data-nbmsg]');if(i)NBMSG[i.dataset.nbmsg]=i.value});
 
+/* v2.1: a feladatok száma és az idő a megnyitásnál írható át; az alapérték szigetenként (most: 8 feladat, 25 perc) */
+const CAPSET={n:8,m:25};
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.capset;if(!k)return;const [a,b]=k==='n'?[1,8]:[5,90];CAPSET[k]=Math.max(a,Math.min(b,Math.round(+e.target.value)||(k==='n'?8:25)));e.target.value=CAPSET[k]});
 async function loadCap(){if(!V.cls)return;try{CAPT=await rpc('teacher_cap_state',{p_class:V.cls});CAPT.err=null}catch(e){CAPT={err:e.message}}}
 const capGrade=(s,m)=>{if(!m)return '–';const p=s/m;return p>=.86?5:p>=.70?4:p>=.51?3:p>=.35?2:1};
 function capTabHTML(){
@@ -1027,12 +1105,12 @@ function capTabHTML(){
   const avg=done.length?done.reduce((a,s)=>a+ +s.attempt.score/s.attempt.max,0)/done.length:0;
   const st=s=>{const a=s.attempt;if(!a)return '<span class="muted">nem kezdte el</span>';
     if(!a.finished_at){const m=Math.floor((Date.parse(CAPT.now)-Date.parse(a.started_at))/60000);return `<span class="pill y">⏳ folyamatban · ${m}. perc</span>`}
-    return `<span class="pill g">beadta ${fmtDT(a.finished_at)}</span>${a.late?' <span class="pill r" title="A 25 perc + 2 perc után adta be">késve</span>':''}`};
+    return `<span class="pill g">beadta ${fmtDT(a.finished_at)}</span>${a.late?' <span class="pill r" title="A megadott idő + 2 perc után adta be">késve</span>':''}`};
   return `<h2>⚓ A Kapitány próbája</h2>
-   <p class="small muted">Szöveges feladatok: 8 feladat, 16 pont (felírás, összevonás, zárójelbontás, kiemelés, behelyettesítés). Te nyitod meg; a diák a Kikötőben (vagy a felugró ablakban) kezdi el, egyszer csinálhatja meg, a kezdéstől 25 perce van. A pontot a diák gépe számolja, a válaszokat itt mind látod. A jegyről te döntesz – a javasolt jegy a témazáró ponthatárai szerint (86/70/51/35%). Továbbvitt hiba: ha a rossz kifejezésébe jól helyettesített, az érték pontot ér.</p>
+   <p class="small muted">Szöveges feladatok, feladatonként 2 pont (felírás, összevonás, zárójelbontás, kiemelés, behelyettesítés). Te nyitod meg; a diák a Kikötőben (vagy a felugró ablakban) kezdi el, egyszer csinálhatja meg, a kezdéstől a beállított ideje van. A pontot a diák gépe számolja, a válaszokat itt mind látod. A jegyről te döntesz – a javasolt jegy a témazáró ponthatárai szerint (86/70/51/35%). Továbbvitt hiba: ha a rossz kifejezésébe jól helyettesített, az érték pontot ér.</p>
    <div class="box" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    ${open?`<b>🟢 Nyitva</b> <span class="small">· ${fmtDT(t.closes_at)}-ig lehet elkezdeni</span> <button class="btn" data-capt="close">Lezárom (új kezdés nem lehet)</button>`
-      :`<b>⚪ Zárva</b> ${t?`<span class="small muted">· utoljára: ${fmtDT(t.opened_at)}</span>`:''} <button class="btn" data-capt="open">Megnyitom most (45 percig lehet elkezdeni)</button>`}
+    ${open?`<b>🟢 Nyitva</b> <span class="small">· ${t.tasks||8} feladat, ${t.minutes} perc · ${fmtDT(t.closes_at)}-ig lehet elkezdeni</span> <button class="btn" data-capt="close">Lezárom (új kezdés nem lehet)</button>`
+      :`<b>⚪ Zárva</b> ${t?`<span class="small muted">· utoljára: ${fmtDT(t.opened_at)}</span>`:''} <label class="small">Feladat: <input type="number" id="capN" data-capset="n" min="1" max="8" style="width:4em" value="${CAPSET.n}"></label> <label class="small">Idő (perc): <input type="number" id="capM" data-capset="m" min="5" max="90" style="width:4.5em" value="${CAPSET.m}"></label> <button class="btn" data-capt="open">Megnyitom most (45 percig lehet elkezdeni)</button>`}
     <button class="btn ghost" data-capt="ref">⟳ Frissítés</button></div>
    <div class="kpis"><div class="kpi"><b>${done.length}</b><span>beadta</span></div><div class="kpi"><b>${run.length}</b><span>most dolgozik</span></div>
     <div class="kpi"><b>${L.length-done.length-run.length}</b><span>nem kezdte el</span></div><div class="kpi"><b>${done.length?Math.round(avg*100)+'%':'–'}</b><span>átlag</span></div></div>
@@ -1053,7 +1131,7 @@ function capItemsHTML(done){const rows=[];
   return `<table>${list.map(r=>`<tr><td><b>${esc(r.h)}</b> <span class="small">${esc(r.l)}</span></td><td>${r.ok} / ${r.n} jó (${Math.round(r.ok/r.n*100)}%)</td></tr>`).join('')}</table><p class="small muted">A legnehezebb van legfelül.</p>`}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-capt]');if(!t)return;const [a,id]=t.dataset.capt.split(':');
   try{
-    if(a==='open'){if(!confirm('Megnyitod A Kapitány próbáját? 45 percig lehet elkezdeni, mindenkinek 25 perce lesz a saját kezdésétől.'))return;CAPT=await rpc('teacher_cap_open',{p_class:V.cls,p_minutes:25,p_window:45});toast('⚓ A próba nyitva – a diákoknál a következő szinkronnál (kb. 20 mp) jelenik meg');render();return}
+    if(a==='open'){if(!confirm(`Megnyitod A Kapitány próbáját? ${CAPSET.n} feladat, 45 percig lehet elkezdeni, mindenkinek ${CAPSET.m} perce lesz a saját kezdésétől.`))return;CAPT=await rpc('teacher_cap_open',{p_class:V.cls,p_minutes:CAPSET.m,p_window:45,p_tasks:CAPSET.n});toast('⚓ A próba nyitva – a diákoknál a következő szinkronnál (kb. 20 mp) jelenik meg');render();return}
     if(a==='close'){if(!confirm('Lezárod? Aki már elkezdte, még beadhatja; új kezdés nem lehet.'))return;CAPT=await rpc('teacher_cap_close',{p_class:V.cls});render();return}
     if(a==='ref'){await loadCap();render();return}
     if(a==='show'){CAPOPEN[id]=!CAPOPEN[id];render();return}

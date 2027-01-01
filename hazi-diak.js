@@ -30,6 +30,7 @@ function hwHeroHTML(){if(!HWL||!HWL.length)return '';const f=TESTER()?HAZI.fokoz
 function hwOv(){let o=document.getElementById('hwOv');if(!o){o=document.createElement('div');o.id='hwOv';o.className='nbov';document.body.appendChild(o)}return o}
 function hwClose(){hwFlush();HWV=null;const o=document.getElementById('hwOv');if(o)o.remove();hwBannerUpdate();hwFetch(true)}
 async function hwOpen(id){
+  if(typeof NIGHT==='function'&&NIGHT()){banner(`🌙 Éjszakai csend: a házi reggel ${NIGHT_TO}-kor nyit újra.`);return}   // v2.1
   HAZI.css();if(!id){HWV={id:null};hwRender();return}
   HWV={id,ans:{},at:0,msg:null,busy:true,vals:{}};hwRender();
   try{let h=hwItem(id);

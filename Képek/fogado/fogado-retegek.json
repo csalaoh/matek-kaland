@@ -1,0 +1,1145 @@
+{
+ "kepmeret": [
+  1920,
+  1073
+ ],
+ "hatter": "fogado-nappal-hatter.webp",
+ "sorrend": "előbb az elol=false rétegek talp_y szerint növekvőben, utána az elol=true rétegek talp_y szerint; a csapos a hátsó sorral együtt",
+ "helyek": [
+  {
+   "id": 1,
+   "nev": "galeria1",
+   "elol": false
+  },
+  {
+   "id": 2,
+   "nev": "galeria2",
+   "elol": false
+  },
+  {
+   "id": 3,
+   "nev": "galeria3",
+   "elol": false
+  },
+  {
+   "id": 4,
+   "nev": "galeria4",
+   "elol": false
+  },
+  {
+   "id": 5,
+   "nev": "falitabla1",
+   "elol": false
+  },
+  {
+   "id": 6,
+   "nev": "falitabla2",
+   "elol": false
+  },
+  {
+   "id": 7,
+   "nev": "falitabla3",
+   "elol": false
+  },
+  {
+   "id": 8,
+   "nev": "lepcso_fent",
+   "elol": false
+  },
+  {
+   "id": 9,
+   "nev": "lepcso_lent",
+   "elol": false
+  },
+  {
+   "id": 10,
+   "nev": "hatso_asztal_bal",
+   "elol": false
+  },
+  {
+   "id": 11,
+   "nev": "hatso_asztal_jobb",
+   "elol": false
+  },
+  {
+   "id": 12,
+   "nev": "kandallo_bogres",
+   "elol": true
+  },
+  {
+   "id": 13,
+   "nev": "kandallo_bal",
+   "elol": false
+  },
+  {
+   "id": 14,
+   "nev": "kandallo_hatso",
+   "elol": false
+  },
+  {
+   "id": 15,
+   "nev": "kandallo_elso_szek",
+   "elol": true
+  },
+  {
+   "id": 16,
+   "nev": "kandallo_jobb",
+   "elol": true
+  },
+  {
+   "id": 17,
+   "nev": "kozep_elol",
+   "elol": true
+  },
+  {
+   "id": 18,
+   "nev": "kozep_beszelo",
+   "elol": true
+  },
+  {
+   "id": 19,
+   "nev": "kozep_botos",
+   "elol": true
+  },
+  {
+   "id": 20,
+   "nev": "bar_ivo",
+   "elol": false
+  },
+  {
+   "id": 21,
+   "nev": "bar_pult",
+   "elol": false
+  }
+ ],
+ "retegek": {
+  "harcos-fiu": {
+   "1": {
+    "fajl": "harcos-fiu/01-galeria1.webp",
+    "x": 845,
+    "y": 42,
+    "w": 61,
+    "h": 156,
+    "talp_y": 197
+   },
+   "2": {
+    "fajl": "harcos-fiu/02-galeria2.webp",
+    "x": 917,
+    "y": 36,
+    "w": 74,
+    "h": 162,
+    "talp_y": 197
+   },
+   "3": {
+    "fajl": "harcos-fiu/03-galeria3.webp",
+    "x": 1270,
+    "y": 39,
+    "w": 66,
+    "h": 159,
+    "talp_y": 197
+   },
+   "4": {
+    "fajl": "harcos-fiu/04-galeria4.webp",
+    "x": 1340,
+    "y": 40,
+    "w": 64,
+    "h": 157,
+    "talp_y": 196
+   },
+   "5": {
+    "fajl": "harcos-fiu/05-falitabla1.webp",
+    "x": 777,
+    "y": 378,
+    "w": 149,
+    "h": 265,
+    "talp_y": 642
+   },
+   "6": {
+    "fajl": "harcos-fiu/06-falitabla2.webp",
+    "x": 927,
+    "y": 380,
+    "w": 106,
+    "h": 249,
+    "talp_y": 628
+   },
+   "7": {
+    "fajl": "harcos-fiu/07-falitabla3.webp",
+    "x": 1027,
+    "y": 381,
+    "w": 101,
+    "h": 238,
+    "talp_y": 618
+   },
+   "8": {
+    "fajl": "harcos-fiu/08-lepcso-fent.webp",
+    "x": 1303,
+    "y": 264,
+    "w": 112,
+    "h": 183,
+    "talp_y": 446
+   },
+   "9": {
+    "fajl": "harcos-fiu/09-lepcso-lent.webp",
+    "x": 1187,
+    "y": 363,
+    "w": 97,
+    "h": 205,
+    "talp_y": 566
+   },
+   "10": {
+    "fajl": "harcos-fiu/10-hatso-asztal-bal.webp",
+    "x": 524,
+    "y": 433,
+    "w": 121,
+    "h": 229,
+    "talp_y": 661
+   },
+   "11": {
+    "fajl": "harcos-fiu/11-hatso-asztal-jobb.webp",
+    "x": 620,
+    "y": 450,
+    "w": 166,
+    "h": 364,
+    "talp_y": 812
+   },
+   "12": {
+    "fajl": "harcos-fiu/12-kandallo-bogres.webp",
+    "x": 14,
+    "y": 659,
+    "w": 253,
+    "h": 344,
+    "talp_y": 1001
+   },
+   "13": {
+    "fajl": "harcos-fiu/13-kandallo-bal.webp",
+    "x": 0,
+    "y": 243,
+    "w": 269,
+    "h": 640,
+    "talp_y": 882
+   },
+   "14": {
+    "fajl": "harcos-fiu/14-kandallo-hatso.webp",
+    "x": 243,
+    "y": 528,
+    "w": 344,
+    "h": 423,
+    "talp_y": 950
+   },
+   "15": {
+    "fajl": "harcos-fiu/15-kandallo-elso-szek.webp",
+    "x": 368,
+    "y": 574,
+    "w": 164,
+    "h": 355,
+    "talp_y": 928
+   },
+   "16": {
+    "fajl": "harcos-fiu/16-kandallo-jobb.webp",
+    "x": 497,
+    "y": 521,
+    "w": 114,
+    "h": 201,
+    "talp_y": 720
+   },
+   "17": {
+    "fajl": "harcos-fiu/17-kozep-elol.webp",
+    "x": 650,
+    "y": 529,
+    "w": 282,
+    "h": 519,
+    "talp_y": 1047
+   },
+   "18": {
+    "fajl": "harcos-fiu/18-kozep-beszelo.webp",
+    "x": 952,
+    "y": 502,
+    "w": 200,
+    "h": 387,
+    "talp_y": 888
+   },
+   "19": {
+    "fajl": "harcos-fiu/19-kozep-botos.webp",
+    "x": 1141,
+    "y": 517,
+    "w": 159,
+    "h": 386,
+    "talp_y": 902
+   },
+   "20": {
+    "fajl": "harcos-fiu/20-bar-ivo.webp",
+    "x": 1358,
+    "y": 463,
+    "w": 179,
+    "h": 316,
+    "talp_y": 777
+   },
+   "21": {
+    "fajl": "harcos-fiu/21-bar-pult.webp",
+    "x": 1482,
+    "y": 514,
+    "w": 267,
+    "h": 402,
+    "talp_y": 914
+   }
+  },
+  "harcos-lany": {
+   "1": {
+    "fajl": "harcos-lany/01-galeria1.webp",
+    "x": 845,
+    "y": 42,
+    "w": 61,
+    "h": 156,
+    "talp_y": 197
+   },
+   "2": {
+    "fajl": "harcos-lany/02-galeria2.webp",
+    "x": 917,
+    "y": 36,
+    "w": 74,
+    "h": 162,
+    "talp_y": 197
+   },
+   "3": {
+    "fajl": "harcos-lany/03-galeria3.webp",
+    "x": 1270,
+    "y": 39,
+    "w": 66,
+    "h": 159,
+    "talp_y": 197
+   },
+   "4": {
+    "fajl": "harcos-lany/04-galeria4.webp",
+    "x": 1340,
+    "y": 39,
+    "w": 66,
+    "h": 158,
+    "talp_y": 196
+   },
+   "5": {
+    "fajl": "harcos-lany/05-falitabla1.webp",
+    "x": 777,
+    "y": 378,
+    "w": 149,
+    "h": 241,
+    "talp_y": 618
+   },
+   "6": {
+    "fajl": "harcos-lany/06-falitabla2.webp",
+    "x": 927,
+    "y": 378,
+    "w": 106,
+    "h": 252,
+    "talp_y": 628
+   },
+   "7": {
+    "fajl": "harcos-lany/07-falitabla3.webp",
+    "x": 1027,
+    "y": 381,
+    "w": 101,
+    "h": 241,
+    "talp_y": 621
+   },
+   "8": {
+    "fajl": "harcos-lany/08-lepcso-fent.webp",
+    "x": 1303,
+    "y": 264,
+    "w": 112,
+    "h": 184,
+    "talp_y": 446
+   },
+   "9": {
+    "fajl": "harcos-lany/09-lepcso-lent.webp",
+    "x": 1192,
+    "y": 362,
+    "w": 96,
+    "h": 208,
+    "talp_y": 569
+   },
+   "10": {
+    "fajl": "harcos-lany/10-hatso-asztal-bal.webp",
+    "x": 512,
+    "y": 432,
+    "w": 128,
+    "h": 224,
+    "talp_y": 655
+   },
+   "11": {
+    "fajl": "harcos-lany/11-hatso-asztal-jobb.webp",
+    "x": 620,
+    "y": 449,
+    "w": 166,
+    "h": 364,
+    "talp_y": 812
+   },
+   "12": {
+    "fajl": "harcos-lany/12-kandallo-bogres.webp",
+    "x": 14,
+    "y": 659,
+    "w": 253,
+    "h": 344,
+    "talp_y": 1001
+   },
+   "13": {
+    "fajl": "harcos-lany/13-kandallo-bal.webp",
+    "x": 0,
+    "y": 262,
+    "w": 269,
+    "h": 617,
+    "talp_y": 878
+   },
+   "14": {
+    "fajl": "harcos-lany/14-kandallo-hatso.webp",
+    "x": 243,
+    "y": 527,
+    "w": 343,
+    "h": 425,
+    "talp_y": 951
+   },
+   "15": {
+    "fajl": "harcos-lany/15-kandallo-elso-szek.webp",
+    "x": 356,
+    "y": 574,
+    "w": 175,
+    "h": 357,
+    "talp_y": 929
+   },
+   "16": {
+    "fajl": "harcos-lany/16-kandallo-jobb.webp",
+    "x": 497,
+    "y": 522,
+    "w": 113,
+    "h": 200,
+    "talp_y": 720
+   },
+   "17": {
+    "fajl": "harcos-lany/17-kozep-elol.webp",
+    "x": 650,
+    "y": 529,
+    "w": 285,
+    "h": 519,
+    "talp_y": 1047
+   },
+   "18": {
+    "fajl": "harcos-lany/18-kozep-beszelo.webp",
+    "x": 952,
+    "y": 502,
+    "w": 200,
+    "h": 387,
+    "talp_y": 888
+   },
+   "19": {
+    "fajl": "harcos-lany/19-kozep-botos.webp",
+    "x": 1141,
+    "y": 517,
+    "w": 159,
+    "h": 386,
+    "talp_y": 902
+   },
+   "20": {
+    "fajl": "harcos-lany/20-bar-ivo.webp",
+    "x": 1354,
+    "y": 462,
+    "w": 183,
+    "h": 316,
+    "talp_y": 777
+   },
+   "21": {
+    "fajl": "harcos-lany/21-bar-pult.webp",
+    "x": 1482,
+    "y": 525,
+    "w": 267,
+    "h": 391,
+    "talp_y": 915
+   }
+  },
+  "magus-fiu": {
+   "1": {
+    "fajl": "magus-fiu/01-galeria1.webp",
+    "x": 844,
+    "y": 42,
+    "w": 62,
+    "h": 154,
+    "talp_y": 195
+   },
+   "2": {
+    "fajl": "magus-fiu/02-galeria2.webp",
+    "x": 917,
+    "y": 35,
+    "w": 74,
+    "h": 163,
+    "talp_y": 197
+   },
+   "3": {
+    "fajl": "magus-fiu/03-galeria3.webp",
+    "x": 1271,
+    "y": 38,
+    "w": 65,
+    "h": 159,
+    "talp_y": 196
+   },
+   "4": {
+    "fajl": "magus-fiu/04-galeria4.webp",
+    "x": 1340,
+    "y": 38,
+    "w": 63,
+    "h": 159,
+    "talp_y": 195
+   },
+   "5": {
+    "fajl": "magus-fiu/05-falitabla1.webp",
+    "x": 777,
+    "y": 378,
+    "w": 149,
+    "h": 252,
+    "talp_y": 629
+   },
+   "6": {
+    "fajl": "magus-fiu/06-falitabla2.webp",
+    "x": 927,
+    "y": 379,
+    "w": 106,
+    "h": 249,
+    "talp_y": 627
+   },
+   "7": {
+    "fajl": "magus-fiu/07-falitabla3.webp",
+    "x": 1027,
+    "y": 382,
+    "w": 99,
+    "h": 237,
+    "talp_y": 618
+   },
+   "8": {
+    "fajl": "magus-fiu/08-lepcso-fent.webp",
+    "x": 1304,
+    "y": 263,
+    "w": 83,
+    "h": 185,
+    "talp_y": 446
+   },
+   "9": {
+    "fajl": "magus-fiu/09-lepcso-lent.webp",
+    "x": 1187,
+    "y": 362,
+    "w": 98,
+    "h": 161,
+    "talp_y": 522
+   },
+   "10": {
+    "fajl": "magus-fiu/10-hatso-asztal-bal.webp",
+    "x": 507,
+    "y": 432,
+    "w": 133,
+    "h": 215,
+    "talp_y": 645
+   },
+   "11": {
+    "fajl": "magus-fiu/11-hatso-asztal-jobb.webp",
+    "x": 620,
+    "y": 449,
+    "w": 150,
+    "h": 367,
+    "talp_y": 815
+   },
+   "12": {
+    "fajl": "magus-fiu/12-kandallo-bogres.webp",
+    "x": 14,
+    "y": 659,
+    "w": 223,
+    "h": 334,
+    "talp_y": 992
+   },
+   "13": {
+    "fajl": "magus-fiu/13-kandallo-bal.webp",
+    "x": 0,
+    "y": 262,
+    "w": 269,
+    "h": 624,
+    "talp_y": 884
+   },
+   "14": {
+    "fajl": "magus-fiu/14-kandallo-hatso.webp",
+    "x": 243,
+    "y": 527,
+    "w": 343,
+    "h": 426,
+    "talp_y": 952
+   },
+   "15": {
+    "fajl": "magus-fiu/15-kandallo-elso-szek.webp",
+    "x": 368,
+    "y": 574,
+    "w": 163,
+    "h": 353,
+    "talp_y": 926
+   },
+   "16": {
+    "fajl": "magus-fiu/16-kandallo-jobb.webp",
+    "x": 497,
+    "y": 522,
+    "w": 112,
+    "h": 195,
+    "talp_y": 715
+   },
+   "17": {
+    "fajl": "magus-fiu/17-kozep-elol.webp",
+    "x": 651,
+    "y": 529,
+    "w": 287,
+    "h": 519,
+    "talp_y": 1047
+   },
+   "18": {
+    "fajl": "magus-fiu/18-kozep-beszelo.webp",
+    "x": 951,
+    "y": 502,
+    "w": 201,
+    "h": 387,
+    "talp_y": 888
+   },
+   "19": {
+    "fajl": "magus-fiu/19-kozep-botos.webp",
+    "x": 1141,
+    "y": 516,
+    "w": 158,
+    "h": 386,
+    "talp_y": 901
+   },
+   "20": {
+    "fajl": "magus-fiu/20-bar-ivo.webp",
+    "x": 1358,
+    "y": 462,
+    "w": 182,
+    "h": 319,
+    "talp_y": 780
+   },
+   "21": {
+    "fajl": "magus-fiu/21-bar-pult.webp",
+    "x": 1556,
+    "y": 532,
+    "w": 193,
+    "h": 384,
+    "talp_y": 915
+   }
+  },
+  "magus-lany": {
+   "1": {
+    "fajl": "magus-lany/01-galeria1.webp",
+    "x": 845,
+    "y": 42,
+    "w": 61,
+    "h": 153,
+    "talp_y": 194
+   },
+   "2": {
+    "fajl": "magus-lany/02-galeria2.webp",
+    "x": 917,
+    "y": 36,
+    "w": 75,
+    "h": 162,
+    "talp_y": 197
+   },
+   "3": {
+    "fajl": "magus-lany/03-galeria3.webp",
+    "x": 1271,
+    "y": 39,
+    "w": 65,
+    "h": 158,
+    "talp_y": 196
+   },
+   "4": {
+    "fajl": "magus-lany/04-galeria4.webp",
+    "x": 1340,
+    "y": 39,
+    "w": 63,
+    "h": 158,
+    "talp_y": 195
+   },
+   "5": {
+    "fajl": "magus-lany/05-falitabla1.webp",
+    "x": 777,
+    "y": 378,
+    "w": 149,
+    "h": 298,
+    "talp_y": 675
+   },
+   "6": {
+    "fajl": "magus-lany/06-falitabla2.webp",
+    "x": 927,
+    "y": 378,
+    "w": 106,
+    "h": 250,
+    "talp_y": 627
+   },
+   "7": {
+    "fajl": "magus-lany/07-falitabla3.webp",
+    "x": 1027,
+    "y": 381,
+    "w": 101,
+    "h": 240,
+    "talp_y": 620
+   },
+   "8": {
+    "fajl": "magus-lany/08-lepcso-fent.webp",
+    "x": 1305,
+    "y": 264,
+    "w": 110,
+    "h": 183,
+    "talp_y": 446
+   },
+   "9": {
+    "fajl": "magus-lany/09-lepcso-lent.webp",
+    "x": 1179,
+    "y": 361,
+    "w": 107,
+    "h": 190,
+    "talp_y": 550
+   },
+   "10": {
+    "fajl": "magus-lany/10-hatso-asztal-bal.webp",
+    "x": 506,
+    "y": 432,
+    "w": 134,
+    "h": 267,
+    "talp_y": 698
+   },
+   "11": {
+    "fajl": "magus-lany/11-hatso-asztal-jobb.webp",
+    "x": 620,
+    "y": 449,
+    "w": 166,
+    "h": 375,
+    "talp_y": 822
+   },
+   "12": {
+    "fajl": "magus-lany/12-kandallo-bogres.webp",
+    "x": 14,
+    "y": 659,
+    "w": 253,
+    "h": 344,
+    "talp_y": 1001
+   },
+   "13": {
+    "fajl": "magus-lany/13-kandallo-bal.webp",
+    "x": 0,
+    "y": 262,
+    "w": 269,
+    "h": 621,
+    "talp_y": 882
+   },
+   "14": {
+    "fajl": "magus-lany/14-kandallo-hatso.webp",
+    "x": 243,
+    "y": 527,
+    "w": 343,
+    "h": 429,
+    "talp_y": 954
+   },
+   "15": {
+    "fajl": "magus-lany/15-kandallo-elso-szek.webp",
+    "x": 368,
+    "y": 574,
+    "w": 163,
+    "h": 355,
+    "talp_y": 928
+   },
+   "16": {
+    "fajl": "magus-lany/16-kandallo-jobb.webp",
+    "x": 497,
+    "y": 522,
+    "w": 112,
+    "h": 200,
+    "talp_y": 720
+   },
+   "17": {
+    "fajl": "magus-lany/17-kozep-elol.webp",
+    "x": 651,
+    "y": 532,
+    "w": 292,
+    "h": 517,
+    "talp_y": 1048
+   },
+   "18": {
+    "fajl": "magus-lany/18-kozep-beszelo.webp",
+    "x": 952,
+    "y": 502,
+    "w": 200,
+    "h": 387,
+    "talp_y": 888
+   },
+   "19": {
+    "fajl": "magus-lany/19-kozep-botos.webp",
+    "x": 1141,
+    "y": 517,
+    "w": 159,
+    "h": 385,
+    "talp_y": 901
+   },
+   "20": {
+    "fajl": "magus-lany/20-bar-ivo.webp",
+    "x": 1359,
+    "y": 462,
+    "w": 182,
+    "h": 321,
+    "talp_y": 782
+   },
+   "21": {
+    "fajl": "magus-lany/21-bar-pult.webp",
+    "x": 1556,
+    "y": 534,
+    "w": 193,
+    "h": 382,
+    "talp_y": 915
+   }
+  },
+  "gyogyito-fiu": {
+   "1": {
+    "fajl": "gyogyito-fiu/01-galeria1.webp",
+    "x": 844,
+    "y": 42,
+    "w": 62,
+    "h": 154,
+    "talp_y": 195
+   },
+   "2": {
+    "fajl": "gyogyito-fiu/02-galeria2.webp",
+    "x": 917,
+    "y": 36,
+    "w": 75,
+    "h": 162,
+    "talp_y": 197
+   },
+   "3": {
+    "fajl": "gyogyito-fiu/03-galeria3.webp",
+    "x": 1271,
+    "y": 39,
+    "w": 65,
+    "h": 158,
+    "talp_y": 196
+   },
+   "4": {
+    "fajl": "gyogyito-fiu/04-galeria4.webp",
+    "x": 1340,
+    "y": 39,
+    "w": 63,
+    "h": 158,
+    "talp_y": 195
+   },
+   "5": {
+    "fajl": "gyogyito-fiu/05-falitabla1.webp",
+    "x": 777,
+    "y": 378,
+    "w": 149,
+    "h": 241,
+    "talp_y": 618
+   },
+   "6": {
+    "fajl": "gyogyito-fiu/06-falitabla2.webp",
+    "x": 921,
+    "y": 380,
+    "w": 112,
+    "h": 247,
+    "talp_y": 626
+   },
+   "7": {
+    "fajl": "gyogyito-fiu/07-falitabla3.webp",
+    "x": 1027,
+    "y": 382,
+    "w": 101,
+    "h": 238,
+    "talp_y": 619
+   },
+   "8": {
+    "fajl": "gyogyito-fiu/08-lepcso-fent.webp",
+    "x": 1305,
+    "y": 264,
+    "w": 111,
+    "h": 182,
+    "talp_y": 445
+   },
+   "9": {
+    "fajl": "gyogyito-fiu/09-lepcso-lent.webp",
+    "x": 1179,
+    "y": 362,
+    "w": 105,
+    "h": 182,
+    "talp_y": 543
+   },
+   "10": {
+    "fajl": "gyogyito-fiu/10-hatso-asztal-bal.webp",
+    "x": 512,
+    "y": 432,
+    "w": 128,
+    "h": 222,
+    "talp_y": 653
+   },
+   "11": {
+    "fajl": "gyogyito-fiu/11-hatso-asztal-jobb.webp",
+    "x": 620,
+    "y": 449,
+    "w": 166,
+    "h": 365,
+    "talp_y": 813
+   },
+   "12": {
+    "fajl": "gyogyito-fiu/12-kandallo-bogres.webp",
+    "x": 14,
+    "y": 659,
+    "w": 253,
+    "h": 344,
+    "talp_y": 1001
+   },
+   "13": {
+    "fajl": "gyogyito-fiu/13-kandallo-bal.webp",
+    "x": 0,
+    "y": 263,
+    "w": 269,
+    "h": 637,
+    "talp_y": 899
+   },
+   "14": {
+    "fajl": "gyogyito-fiu/14-kandallo-hatso.webp",
+    "x": 243,
+    "y": 527,
+    "w": 343,
+    "h": 441,
+    "talp_y": 966
+   },
+   "15": {
+    "fajl": "gyogyito-fiu/15-kandallo-elso-szek.webp",
+    "x": 369,
+    "y": 574,
+    "w": 162,
+    "h": 354,
+    "talp_y": 927
+   },
+   "16": {
+    "fajl": "gyogyito-fiu/16-kandallo-jobb.webp",
+    "x": 497,
+    "y": 522,
+    "w": 112,
+    "h": 200,
+    "talp_y": 721
+   },
+   "17": {
+    "fajl": "gyogyito-fiu/17-kozep-elol.webp",
+    "x": 651,
+    "y": 528,
+    "w": 285,
+    "h": 521,
+    "talp_y": 1048
+   },
+   "18": {
+    "fajl": "gyogyito-fiu/18-kozep-beszelo.webp",
+    "x": 952,
+    "y": 502,
+    "w": 200,
+    "h": 387,
+    "talp_y": 888
+   },
+   "19": {
+    "fajl": "gyogyito-fiu/19-kozep-botos.webp",
+    "x": 1141,
+    "y": 516,
+    "w": 159,
+    "h": 386,
+    "talp_y": 901
+   },
+   "20": {
+    "fajl": "gyogyito-fiu/20-bar-ivo.webp",
+    "x": 1360,
+    "y": 462,
+    "w": 179,
+    "h": 321,
+    "talp_y": 782
+   },
+   "21": {
+    "fajl": "gyogyito-fiu/21-bar-pult.webp",
+    "x": 1556,
+    "y": 531,
+    "w": 193,
+    "h": 385,
+    "talp_y": 915
+   }
+  },
+  "gyogyito-lany": {
+   "1": {
+    "fajl": "gyogyito-lany/01-galeria1.webp",
+    "x": 844,
+    "y": 42,
+    "w": 62,
+    "h": 153,
+    "talp_y": 194
+   },
+   "2": {
+    "fajl": "gyogyito-lany/02-galeria2.webp",
+    "x": 917,
+    "y": 36,
+    "w": 75,
+    "h": 162,
+    "talp_y": 197
+   },
+   "3": {
+    "fajl": "gyogyito-lany/03-galeria3.webp",
+    "x": 1271,
+    "y": 39,
+    "w": 65,
+    "h": 158,
+    "talp_y": 196
+   },
+   "4": {
+    "fajl": "gyogyito-lany/04-galeria4.webp",
+    "x": 1340,
+    "y": 39,
+    "w": 63,
+    "h": 158,
+    "talp_y": 195
+   },
+   "5": {
+    "fajl": "gyogyito-lany/05-falitabla1.webp",
+    "x": 777,
+    "y": 379,
+    "w": 149,
+    "h": 267,
+    "talp_y": 645
+   },
+   "6": {
+    "fajl": "gyogyito-lany/06-falitabla2.webp",
+    "x": 927,
+    "y": 382,
+    "w": 106,
+    "h": 247,
+    "talp_y": 628
+   },
+   "7": {
+    "fajl": "gyogyito-lany/07-falitabla3.webp",
+    "x": 1027,
+    "y": 382,
+    "w": 101,
+    "h": 240,
+    "talp_y": 621
+   },
+   "8": {
+    "fajl": "gyogyito-lany/08-lepcso-fent.webp",
+    "x": 1305,
+    "y": 264,
+    "w": 110,
+    "h": 182,
+    "talp_y": 445
+   },
+   "9": {
+    "fajl": "gyogyito-lany/09-lepcso-lent.webp",
+    "x": 1179,
+    "y": 363,
+    "w": 106,
+    "h": 181,
+    "talp_y": 543
+   },
+   "10": {
+    "fajl": "gyogyito-lany/10-hatso-asztal-bal.webp",
+    "x": 506,
+    "y": 432,
+    "w": 134,
+    "h": 262,
+    "talp_y": 693
+   },
+   "11": {
+    "fajl": "gyogyito-lany/11-hatso-asztal-jobb.webp",
+    "x": 620,
+    "y": 449,
+    "w": 166,
+    "h": 364,
+    "talp_y": 812
+   },
+   "12": {
+    "fajl": "gyogyito-lany/12-kandallo-bogres.webp",
+    "x": 14,
+    "y": 659,
+    "w": 253,
+    "h": 344,
+    "talp_y": 1001
+   },
+   "13": {
+    "fajl": "gyogyito-lany/13-kandallo-bal.webp",
+    "x": 0,
+    "y": 287,
+    "w": 269,
+    "h": 598,
+    "talp_y": 884
+   },
+   "14": {
+    "fajl": "gyogyito-lany/14-kandallo-hatso.webp",
+    "x": 243,
+    "y": 527,
+    "w": 343,
+    "h": 424,
+    "talp_y": 950
+   },
+   "15": {
+    "fajl": "gyogyito-lany/15-kandallo-elso-szek.webp",
+    "x": 369,
+    "y": 574,
+    "w": 164,
+    "h": 352,
+    "talp_y": 924
+   },
+   "16": {
+    "fajl": "gyogyito-lany/16-kandallo-jobb.webp",
+    "x": 497,
+    "y": 522,
+    "w": 111,
+    "h": 200,
+    "talp_y": 720
+   },
+   "17": {
+    "fajl": "gyogyito-lany/17-kozep-elol.webp",
+    "x": 651,
+    "y": 532,
+    "w": 285,
+    "h": 517,
+    "talp_y": 1048
+   },
+   "18": {
+    "fajl": "gyogyito-lany/18-kozep-beszelo.webp",
+    "x": 952,
+    "y": 502,
+    "w": 200,
+    "h": 387,
+    "talp_y": 888
+   },
+   "19": {
+    "fajl": "gyogyito-lany/19-kozep-botos.webp",
+    "x": 1141,
+    "y": 517,
+    "w": 158,
+    "h": 385,
+    "talp_y": 901
+   },
+   "20": {
+    "fajl": "gyogyito-lany/20-bar-ivo.webp",
+    "x": 1360,
+    "y": 462,
+    "w": 177,
+    "h": 312,
+    "talp_y": 773
+   },
+   "21": {
+    "fajl": "gyogyito-lany/21-bar-pult.webp",
+    "x": 1480,
+    "y": 525,
+    "w": 269,
+    "h": 391,
+    "talp_y": 915
+   }
+  }
+ },
+ "csapos": {
+  "fajl": "csapos.webp",
+  "x": 1676,
+  "y": 415,
+  "w": 150,
+  "h": 214,
+  "talp_y": 628
+ }
+}

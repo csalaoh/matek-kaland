@@ -25,7 +25,7 @@ function capStatusHTML(){
   if(!ACC)return `<p class="tiny">Vendégként kipróbálhatod – ez nem számít, és nem megy a Mesterhez.</p><p><button class="btn" data-cap="guest">⚓ Kipróbálom a próbát</button></p>`;
   if(me&&me.finished_at)return `<p>⚓ A próbát beadtad: <b>${fmtPt(me.score)} / ${me.max} pont</b>.</p><p><button class="btn ghost" data-cap="result">Megnézem a válaszaimat</button></p>`;
   if(me&&!me.finished_at)return `<p>⏳ A próbád folyamatban van.</p><p><button class="btn" data-cap="go">Folytatom</button></p>`;
-  if(CAP&&CAP.open)return `<p><b>⚓ A Kapitány próbája nyitva!</b> ${CAP.minutes||25} perced lesz rá, és csak egyszer csinálhatod meg.</p><p><button class="btn" data-cap="start">Kezdés</button></p>`;
+  if(CAP&&CAP.open)return `<p><b>⚓ A Kapitány próbája nyitva!</b> ${CAP.tasks||8} feladat, ${CAP.minutes||25} perced lesz rá, és csak egyszer csinálhatod meg.</p><p><button class="btn" data-cap="start">Kezdés</button></p>`;
   return `<p class="tiny">🔒 A Kapitány próbáját a Mester nyitja meg az órán.</p>`;
 }
 function comicRender(){
@@ -302,10 +302,10 @@ function capLoad(){try{return JSON.parse(localStorage.getItem(capKey())||'null')
 function capSave(){try{localStorage.setItem(capKey(),JSON.stringify(CV.answers))}catch(e){}}
 function capBegin(guest){
   const me=CAP&&CAP.me;
-  let seed,deadline;
+  let seed,deadline;const nT=Math.max(1,Math.min(8,guest?8:me.tasks||8));   // v2.1: 1–8 feladat, a tanár választja
   if(guest){seed=Math.floor(Math.random()*2e9);deadline=Date.now()+25*60000}
   else{seed=me.seed;const skew=Date.now()-Date.parse(me.now||new Date().toISOString());deadline=Date.parse(me.started_at)+(me.minutes||25)*60000+skew}
-  CV={tasks:capTasks(seed),answers:[],i:0,deadline,guest};
+  CV={tasks:capTasks(seed).slice(0,nT),answers:[],i:0,deadline,guest};
   const saved=capLoad();CV.answers=Array.isArray(saved)?saved:CV.tasks.map(t=>t.f.map(()=>''));
   const c=document.getElementById('comicov');if(c)c.remove();
   capRender();clearInterval(capBegin.t);capBegin.t=setInterval(capTick,1000);
@@ -398,7 +398,7 @@ document.addEventListener('click',async e=>{
   if(a==='close'){const o=document.getElementById('capov');if(o)o.remove();CV=null;if(typeof render==='function')render();return}
   if(a==='go'){if(CAP&&CAP.me&&!CAP.me.finished_at)capBegin(false);return}
   if(a==='start'){
-    if(!confirm(`A Kapitány próbája: 8 feladat, ${CAP&&CAP.minutes||25} perc. Csak egyszer csinálhatod meg, és a beadás után nem lehet javítani. Kezded?`))return;
+    if(!confirm(`A Kapitány próbája: ${CAP&&CAP.tasks||8} feladat, ${CAP&&CAP.minutes||25} perc. Csak egyszer csinálhatod meg, és a beadás után nem lehet javítani. Kezded?`))return;
     b.disabled=true;
     try{CAP=await rpc('student_cap_start',{p_token:ACC.token});capBegin(false)}
     catch(x){b.disabled=false;banner(/cap_closed/.test(x.message||'')?'A próba most nincs nyitva – a Mester nyitja meg az órán.':'Nem sikerült elindítani: '+(x.message||x))}
@@ -414,7 +414,7 @@ function capApply(d){
     const me=CAP&&CAP.me;if(me&&!me.finished_at&&!document.getElementById('capov')&&!capApply.asked){capApply.asked=true;
       const left=Date.parse(me.started_at)+(me.minutes||25)*60000-Date.parse(me.now||new Date().toISOString());
       if(left>0)setTimeout(()=>{if(!document.getElementById('capov'))capBegin(false)},300);
-      else if(Array.isArray(capLoadFor(me.id))){CV={tasks:capTasks(me.seed),answers:capLoadFor(me.id),i:0,deadline:0,guest:false};capFinish(true)}}}
+      else if(Array.isArray(capLoadFor(me.id))){CV={tasks:capTasks(me.seed).slice(0,Math.max(1,Math.min(8,me.tasks||8))),answers:capLoadFor(me.id),i:0,deadline:0,guest:false};capFinish(true)}}}
   if('stamps' in d)STAMPS=d.stamps||{};
 }
 function capLoadFor(id){try{return JSON.parse(localStorage.getItem('mk-cap-'+id)||'null')}catch(e){return null}}
