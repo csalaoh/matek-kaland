@@ -14,7 +14,7 @@ const lrnApply=cfg=>{LRN_CFG=cfg.szerk&&typeof cfg.szerk==='object'?cfg.szerk:nu
 const lrnSzOpen=id=>islOpen(3)&&(LRN_CFG?LRN_CFG[LRN_SZK[id]]==='open':!ACC||TESTER());
 const lrnLibLap=id=>!LRN_ON()?'':id==='K5'?'<p><button type="button" class="btn" data-lrn="lap">🗺 Térképlap</button></p>':LRN_LIB[id]&&lrnSzOpen(LRN_LIB[id])?`<p><button type="button" class="btn" data-lrn="sz:${LRN_LIB[id]}">🗺 Térképlap</button></p>`:'';
 function lrnNvLap(){const o=nvKinds(),id=LRN_NV[o.length===1?o[0]:S.ndir];return LRN_ON()&&id&&lrnSzOpen(id)?`<p style="margin:8px 0 0"><button type="button" class="btn ghost" data-lrn="sz:${id}">🗺 Térképlap</button></p>`:''}
-const lrnSzHTML=()=>`<section class="ltp"><h4>Szerkesztések</h4><div class="lszl">${TLS.MAPS.map(m=>lrnSzOpen(m.id)?`<button type="button" class="btn" data-lrn="sz:${m.id}">🗺 ${m.cim}</button>`:`<button type="button" class="btn ghost" disabled title="A tanár nyitja meg, amikor órán sorra kerül">🔒 ${m.cim}</button>`).join('')}</div></section>`;
+const lrnSzHTML=()=>`<section class="ltp"><h4>Térképlapok a szerkesztésekhez</h4><div class="lszl">${TLS.MAPS.map(m=>lrnSzOpen(m.id)?`<button type="button" class="btn" data-lrn="sz:${m.id}">🗺 ${m.cim}</button>`:`<button type="button" class="btn ghost" disabled title="A tanár nyitja meg, amikor órán sorra kerül">🔒 ${m.cim}</button>`).join('')}</div></section>`;
 /* a szerkesztés lapja saját elemben él, hogy egy háttérszinkron ne törölje a beírt mérést */
 function lrnRender(v){
   if(LRN.view!=='sz'||!lrnSzOpen(LRN.sz)){if(LRN.view==='sz')LRN.view='home';v.innerHTML=learnHTML();return}
@@ -43,7 +43,9 @@ function lrnTopics(isl){if(isl===2)return LRN_TOPICS;
   return [...new Set(cs.map(c=>c.grp))].map(g=>({isl,n:g.replace(/^\d+\.\s*/,''),ids:cs.filter(c=>c.grp===g).map(c=>c.id),go:/^2\./.test(g)?['nv']:null}))}
 function learnHTML(){
   if(LRN.view==='lap')return lrnLapHTML();
-  return `<div class="lrn"><h2 class="lt1">Tanulás</h2><p>Válassz témát. Itt nincs csata és nincs tét.</p>`+[2,3].filter(islOpen).map(isl=>`<h3>${islById(isl).name}</h3>${isl===3?lrnSzHTML():''}`+lrnTopics(isl).map((t,i)=>{
+  /* szigetenként külön fül (Laci, jan. 1.); az a sziget nyílik meg, amelyiken a diák jár */
+  const op=[2,3].filter(islOpen),cur=op.includes(LRN.isl)?LRN.isl:op.includes(+S.island)?+S.island:op[0];
+  return `<div class="lrn"><h2 class="lt1">Tanulás</h2>${op.length>1?`<div class="ltabs" role="group" aria-label="Melyik sziget?">${op.map(i=>`<button type="button" data-lrn="isl:${i}" aria-pressed="${i===cur}">${islById(i).name}</button>`).join('')}</div>`:`<h3>${islById(cur).name}</h3>`}<p>Válassz témát. Itt nincs csata és nincs tét.</p>`+[cur].map(isl=>(isl===3?lrnSzHTML():'')+lrnTopics(isl).map((t,i)=>{
     const libs=t.ids.map(id=>`<button type="button" class="btn ghost" data-lrn="lib:${id}">${t.ids.length>1?LIB_BY_ID[id].title:'Fogalom'}</button>`).join('');
     return `<section class="ltp"><h4>${t.n}</h4><div class="lbt">${t.lap?'<button type="button" class="btn" data-lrn="lap">🗺 Térképlap</button>':''}${t.go?`<button type="button" class="btn ${t.lap?'ghost':''}" data-lrn="go:${isl}:${t.go.join(':')}">Gyakorlás</button>`:''}${t.ids.length>1?'':libs}</div>${t.ids.length>1?`<details><summary>Fogalmak (${t.ids.length})</summary><div class="lbt">${libs}</div></details>`:''}</section>`}).join('')).join('')+
    `<p class="tiny">A szóbelire a Könyvtárban készülsz: ott van a Könyvtáros kikérdezése és a pecsét.</p></div>`}
@@ -85,15 +87,16 @@ function lrnGoLap(){LRN.view='lap';LRN.sel=null;lrnNew();S.battle=null;S.mode='l
 /* másik sziget témájánál csak a megjelenített sziget vált (az S.island csak hajózáskor); kilépéskor visszaáll */
 function lrnLeave(){LRN.from=false;if(+CUR_ISLAND===(+S.island||2))return;islFix();const ts=islandTopics();if(ts.length&&!ts.includes(S.topic))setTopic(ts[0])}
 document.addEventListener('click',e=>{
-  const mt=e.target.closest('[data-m],[data-fq],[data-fb]');if(mt&&LRN.from)lrnLeave();if(mt&&mt.dataset.m==='learn')LRN.view='home';
+  const mt=e.target.closest('[data-m],[data-fq],[data-fb]');if(mt&&LRN.from)lrnLeave();if(mt&&mt.dataset.m==='learn'){LRN.view='home';LRN.isl=null}
   const el=e.target.closest('[data-lrn]');if(!el)return;const [a,x,...r]=el.dataset.lrn.split(':');
   if(a==='home'){LRN.view='home';lrnLeave();S.mode='learn';render();scrollTo(0,0)}
-  else if(a==='lap')lrnGoLap();
-  else if(a==='sz'){LRN.view='sz';LRN.sz=x;LRN.node=null;S.battle=null;S.mode='learn';render();scrollTo(0,0)}
+  else if(a==='isl'){LRN.isl=+x;renderMode();const b=document.querySelector(`[data-lrn="isl:${x}"]`);if(b)b.focus({preventScroll:true})}
+  else if(a==='lap'){LRN.isl=2;lrnGoLap()}
+  else if(a==='sz'){LRN.isl=3;LRN.view='sz';LRN.sz=x;LRN.node=null;S.battle=null;S.mode='learn';render();scrollTo(0,0)}
   else if(a==='vid'){vtOpen('szerkesztes');const o=$('vtOv');if(o)o._vissza=+x}
   else if(a==='lib'){const c=LIB_BY_ID[x];if(!libIsOpen(x)){banner('Ezt a fogalmat a tanár nyitja meg, amikor órán sorra kerül.');return}
-    if(c.island!==CUR_ISLAND)CUR_ISLAND=c.island;LRN.from=true;Object.assign(LIBV,{view:'card',id:x,tab:'lap',qs:null,deck:null});S.mode='lib';render();scrollTo(0,0)}
-  else if(a==='go'){if(+x!==CUR_ISLAND)CUR_ISLAND=+x;LRN.from=true;S.battle=null;setTopic(r[0],r[1]);S.mode='practice';render();scrollTo(0,0)}
+    LRN.isl=c.island;if(c.island!==CUR_ISLAND)CUR_ISLAND=c.island;LRN.from=true;Object.assign(LIBV,{view:'card',id:x,tab:'lap',qs:null,deck:null});S.mode='lib';render();scrollTo(0,0)}
+  else if(a==='go'){LRN.isl=+x;if(+x!==CUR_ISLAND)CUR_ISLAND=+x;LRN.from=true;S.battle=null;setTopic(r[0],r[1]);S.mode='practice';render();scrollTo(0,0)}
   else if(a==='mon'){LRN.sel=x;const v=$('lrnA').value;renderMode();$('lrnA').value=v}
   else if(a==='lvl'){LRN.lvl=+x;lrnNew();$('lrnChk').innerHTML=lrnChkHTML()}
   else if(a==='new'){lrnNew();$('lrnChk').innerHTML=lrnChkHTML()}

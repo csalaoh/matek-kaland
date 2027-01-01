@@ -173,7 +173,7 @@ const show=t=>t.e==='°'?Math.round(t.val)+'°':cm(t.val)+' cm';
 /* ---- a lap a képernyőn: TLS.mount(elem, {id, img:{kód:url}, extra:html}) ---- */
 function mount(el,o){
   const m=MAPS.find(x=>x.id===o.id),st={v:0,n:0,t:null,miss:0,fb:'',done:false,i:''};st.n=m.v[0].s.length;const nt=()=>{st.t=task(m.id,st.v);st.miss=0;st.fb='';st.done=false;st.i=''};nt();
-  const draw=()=>{const v=m.v[st.v],N=v.s.length;el.innerHTML=`<div class="tl"><h2 class="tl-h">${m.cim}</h2><p>${m.kulcs}</p>
+  const draw=()=>{const v=m.v[st.v],N=v.s.length;el.innerHTML=`<div class="tlap"><h2 class="tl-h">${m.cim}</h2><p>${m.kulcs}</p>
    ${m.v.length>1?`<div class="tl-ch" role="group" aria-label="Melyik eset?">${m.v.map((x,i)=>`<button type="button" data-tl="v:${i}" aria-pressed="${i===st.v}">${x.n}</button>`).join('')}</div>`:''}
    ${v.ad?`<p class="tl-ad">Adott: <b>${v.ad}</b></p>`:''}
    <div class="tl-fig">${figure(v,st.n,{label:m.cim+(v.n?', '+v.n:'')+', '+st.n+'. lépés'})}</div>
