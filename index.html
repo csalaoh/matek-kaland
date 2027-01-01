@@ -1589,9 +1589,9 @@ const hmMin=t=>{const m=/^(\d{1,2}):(\d\d)$/.exec(t||'');return m?+m[1]*60+ +m[2
 const nowMin=()=>{const d=nowD();return d.getHours()*60+d.getMinutes()};
 const NIGHT_FROM='21:30',NIGHT_TO='6:30';
 /* A v2.1 kódja már jan. 1-jén felkerült, a diákoknál V21_FROM napján kapcsol be. Előtte csak a Tanuló és az elozetes=1 vendég látja. */
-const V21_FROM='2027-01-18';
+const V21_FROM='2027-01-04';   // Laci, jan. 1.: ez is hétfőn jön (eredetileg jan. 18. volt)
 const V21=()=>isoDay()>=V21_FROM||TESTER()||(!ACC&&/[?&]elozetes=1/.test(location.search));
-/* Laci, jan. 1.: a Csorba Kupa és a Látókő az új szigettel együtt, jan. 4-én jön; a Rozsdátlanító, az időkeret és az éjszakai csend marad V21_FROM napján */
+/* A Csorba Kupa és a Látókő külön dátumot is kaphat; most minden ugyanazon a napon, jan. 4-én jön */
 const INN_FROM='2027-01-04';
 const INN_ON=()=>V21()||isoDay()>=INN_FROM;
 const NIGHT=()=>V21()&&!(TESTER()&&!CLOCK)&&(nowMin()>=hmMin(NIGHT_FROM)||nowMin()<hmMin(NIGHT_TO));
@@ -4826,12 +4826,12 @@ boot();
 <script>
 /* ================= VERZIÓ, SÚGÓ, VISSZAJELZÉS (v1.0) ================= */
 const APP_VERSION='2.1';
-const APP_BUILD='2.1.2';   // v1.12: a pontos kiadás a Súgó alján (Laci: így látszik, melyik változat fut a telefonon)   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
+const APP_BUILD='2.1.3';   // v1.12: a pontos kiadás a Súgó alján (Laci: így látszik, melyik változat fut a telefonon)   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
 /* Új kiadásnál: APP_VERSION + a sw.js VERSION-je + egy új bejegyzés a lista ELEJÉRE.
    by: a diák beceneve, ha az ő ötlete volt (a Súgóban és az Újdonságok ablakban megjelenik). */
 const CHANGELOG=[
   /* v2.0: a szám az aktuális sziget sorszáma (1 = Alkimisták, 2 = Tervezők, 3 = Óriások…). A v1.11 és a v1.13 bejegyzése ide olvadt; a részletek: more. */
-  {v:'2.1',date:'2027. január 18.',title:'Rozsdátlanító és napi időkeret',show:()=>V21()&&islOpen(3),items:[
+  {v:'2.1',date:'2027. január 4.',title:'Rozsdátlanító és napi időkeret',show:()=>V21()&&islOpen(3),items:[
     {t:'🔧 Rozsdátlanító: naponta egyszer 5 rövid feladat a régi szigetről, teljes XP-ért, kb. 6 perc. A faluban indítod. Ha kihagyod, nem történik semmi.'},
     {t:'⚔️ Visszavágó: a legyőzött szörny egy hét múlva visszatérhet a Rozsdátlanítóban. Ha jól válaszolsz, végleg legyőzted. Ha nem, feltámad.'},
     {t:'⏳ Napi időkeret: 30 percig teljes, 60 percig fél jutalom jár. Utána gyakorolhatsz, de jutalom aznap már nincs. A matekóra, a házi, a Könyvtár, a Rozsdátlanító és a Próba nem számít bele.'},
