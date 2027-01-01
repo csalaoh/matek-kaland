@@ -511,10 +511,14 @@ document.addEventListener('click',async e=>{
 function lessonState(c,k){const l=LESSONS.find(x=>x.key===k);return (c.config&&c.config.lessons&&c.config.lessons[k])||l.def}
 /* v2.1.2: szerkesztésenkénti nyitás (config.szerk) – alapból mind zárva */
 const SZERK_T=[['fm','Felezőmerőleges'],['sf','Szögfelező'],['mb','Merőleges, magasság'],['tri','Háromszög vonalai']];
+/* A Térképlapok közül háromnak nincs Szerkesztőasztal-fajtája, ezeknek saját kapcsolójuk van (ugyanabban a config.szerk-ben) */
+const SZLAP_T=[['l_szakasz','Adott hosszúságú szakasz'],['l_szog','Nevezetes szögek (60°, 30°, 90°, 45°, 120°, 180°)'],['l_haromszog','Háromszög szerkesztése']];
 const szerkT=c=>(c.config&&c.config.szerk)||{};
 function szerkHTML(c){const s=szerkT(c),n=SZERK_T.filter(([k])=>s[k]==='open').length,tor=lessonState(c,'nv')==='open',isl=islandStateT(c,3)==='open';
   return `<h3>Szerkesztések a Körzőtoronyban</h3><p class="small muted">Egyenként nyithatod meg, ahogy órán sorra kerülnek. A diákok csak a nyitottakat gyakorolhatják, és az Aréna is csak ezekről kérdez. A Próba akkor nyílik meg, ha mind a négy nyitva van. A házi feladat témáját ettől függetlenül te választod.</p>
    <table>${SZERK_T.map(([k,nev])=>`<tr><td>${nev}</td><td style="white-space:nowrap"><button class="chip ${s[k]==='open'?'on':''}" data-szerk="${k}:open">Nyitva</button> <button class="chip ${s[k]!=='open'?'on':''}" data-szerk="${k}:soon">Zárva</button></td></tr>`).join('')}</table>
+   <h4>Térképlapok a szerkesztésekhez</h4><p class="small muted">A diák a Tanulás gombról nyitja meg. A felezőmerőleges, a szögfelező, a két merőleges és a magasság lapja a fenti kapcsolókkal együtt nyílik. Ez a három külön: <a href="Terkeplapok/szerkesztesek-A4.pdf" target="_blank" rel="noopener">Nyomtatható változat, 8 lap (PDF)</a></p>
+   <table>${SZLAP_T.map(([k,nev])=>`<tr><td>${nev}</td><td style="white-space:nowrap"><button class="chip ${s[k]==='open'?'on':''}" data-szerk="${k}:open">Nyitva</button> <button class="chip ${s[k]!=='open'?'on':''}" data-szerk="${k}:soon">Zárva</button></td></tr>`).join('')}</table>
    ${n&&!(tor&&isl)?`<p class="small"><b>A diákok még nem látják:</b> ${[tor?'':'a Helyszínek táblázatban a Körzőtorony',isl?'':'a Szigetek táblázatban a Tervezők szigete'].filter(Boolean).join(', és ')} zárva van.</p>`:!n&&tor?'<p class="small"><b>A Körzőtorony addig zárva marad a diákoknál, amíg legalább egy szerkesztést meg nem nyitsz.</b></p>':''}`}
 function manageHTML(){
   const c=curClass(),st=V.stats;

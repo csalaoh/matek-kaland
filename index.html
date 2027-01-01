@@ -694,6 +694,32 @@ button.step{font-family:inherit;cursor:pointer;background:transparent}
 .hwh3{margin:16px 0 4px;font-size:1.1rem}.nbbox.hwx{max-width:640px}
 .nbpick{display:inline-block;cursor:pointer}.nbprev img{max-width:100%;max-height:50vh;border-radius:10px;margin-top:8px;border:1px solid #ccc}.nbfig{display:block;margin:8px auto;border:1px solid #e3d9c0;border-radius:8px}
 .btn.sm{padding:4px 10px;font-size:.8rem}
+/* TANULÁS (tanulas.js) */
+body.mode-learn main{grid-template-columns:minmax(0,1fr);max-width:620px}body.mode-learn aside,body.mode-learn #goldName,body.mode-learn .chip:has(#gold){display:none}
+.lrn p{margin:6px 0}.lrn h3{margin:18px 0 6px;font-size:1.05rem}.lt1{font-family:var(--head);color:var(--accent2);margin:8px 0 0;font-size:1.6rem}
+.lrn i,.lm,.lq{font-family:Georgia,'Times New Roman',serif}.lm{white-space:nowrap}
+.lrn svg{display:block;width:100%;max-width:400px;margin:auto;height:auto}.lrn svg text{font:600 30px Georgia,serif;fill:var(--ink);text-anchor:middle}.lrn svg .r{fill:var(--accent2)}.lrn svg path{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.lst{list-style:none;margin:0;padding:0}.lst li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--line);font-size:.95rem}.lst .lm{font-size:1.1rem}
+.ltp{background:rgba(255,255,255,.55);border-radius:12px;padding:12px;margin-top:10px}.ltp h4{margin:0 0 8px;font-size:1.05rem}.ltp h3{margin-top:0}.ltp summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--accent2)}
+.lbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lbt .btn{flex:1 1 auto;min-height:44px;padding:6px 10px}.lrn .btn.ghost{color:var(--accent2)}
+.lmon{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.lmon button{border:2px solid transparent;border-radius:12px;background:none;padding:4px 2px;font:600 13px/1.15 Nunito,sans-serif;color:var(--ink);cursor:pointer}.lmon button[aria-pressed=true]{border-color:var(--accent);background:rgba(255,255,255,.5)}.lmon img{display:block;height:74px;width:100%;object-fit:contain}
+.lbox{background:rgba(255,255,255,.6);border-radius:12px;padding:6px 12px;margin-top:6px}.lbad{color:var(--bad);font-weight:800;display:block}b.lbad{display:inline}.lok{color:var(--ok)}.lx .lm{text-decoration:line-through}
+.l2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.lq{font-size:1.5rem;font-weight:600;margin:12px 0 4px}
+#lrnA{width:100%;min-height:48px;font:20px Georgia,serif;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;color:#2b2218}#lrnF:not(:empty){margin-top:10px}.lhit{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;align-items:center}.lhit img{width:60px}
+/* Térképlapok a szerkesztésekhez (terkeplap-szerk.js) */
+.tl{--r:#7a3e1d;--g:#b8862b;--l:#d8c7a3;color:#2b2218;font-size:16px;line-height:1.4}.tl *{box-sizing:border-box;min-width:0}
+.tl p{margin:6px 0}.tl h3{font-size:17px;line-height:1.2;margin:18px 0 6px}.tl-h{font:800 26px/1.15 Cinzel,Georgia,serif;color:var(--r);margin:0}
+.tl button{font:600 15px/1.2 Nunito,system-ui,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--g);background:#fffdf6;color:#2b2218;padding:6px 12px;cursor:pointer}
+.tl button:disabled{opacity:.4;cursor:default}.tl button:focus-visible,.tl input:focus-visible{outline:3px solid #2b6fb3;outline-offset:2px}
+.tl-ch{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tl .tl-ch button{flex:1 1 27%}.tl .tl-ch button[aria-pressed=true],.tl button.go{background:var(--r);border-color:var(--r);color:#fff}
+.tl-fig{background:#fffaf0;border-radius:12px;padding:6px;margin-top:8px;scroll-margin-top:70px}.tl-fig svg{display:block;width:100%;height:auto;max-height:62vh}
+.tl-c{font-size:13px;color:#66563f;text-align:center}.tl-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;font-weight:600}
+.tl-s{list-style:none;margin:0;padding:0}.tl-s li{border-top:1px solid var(--l)}.tl .tl-s button{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px;width:100%;text-align:left;font-weight:400;font-size:16px;line-height:1.35;border:0;border-radius:8px;background:none;padding:8px 6px}
+.tl .tl-s .on button{background:#fffaf0;box-shadow:inset 0 0 0 2px var(--g)}.tl-s .off span{color:#66563f}
+.tl-m{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}.tl-m p{margin:1px 0}.tl-m img{width:62px;height:70px;object-fit:contain}.tl-m small{color:#66563f;font-size:13px}.tl-x{font:800 34px/1 Georgia,serif;color:#a3261b;text-align:center}
+.tl-b{color:#a3261b}.tl-ok{color:#2f7d32}.tl-t{background:#fffaf0;border-radius:12px;padding:12px;margin-top:18px}.tl-t h3{margin-top:0}
+.tl-in{display:grid;grid-template-columns:minmax(70px,1fr) auto auto;gap:8px;align-items:center;margin:8px 0}.tl-in input{width:100%;min-height:46px;font:20px Georgia,serif;border:2px solid var(--l);border-radius:10px;padding:0 10px;background:#fff;color:#2b2218}.tl-f:not(:empty){margin:8px 0}
+.lszl{display:grid;gap:6px}.lrn .lszl .btn{text-align:left;min-height:44px}#lrnSz{background:rgba(255,255,255,.35);border-radius:12px;padding:12px;margin-top:8px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c2a22">
@@ -735,7 +761,7 @@ button.step{font-family:inherit;cursor:pointer;background:transparent}
 <nav class="tabs" id="tabs">
   <button data-m="falu">Falu</button>
   <button data-m="map">Térkép</button>
-  <button data-m="practice"><span class="tl">Gyakorlás</span><span class="ts">Gyakorlás</span></button>
+  <button data-m="practice"><span class="tl">Gyakorlás</span><span class="ts">Gyakorlás</span></button><button data-m="learn" style="display:none">Tanulás</button>
   <button data-m="arena">Aréna</button>
   <button data-m="trial">Próba</button>
   <button data-m="shop">Bolt</button>
@@ -780,6 +806,8 @@ button.step{font-family:inherit;cursor:pointer;background:transparent}
 
 <script src="esemenyek.js"></script>
 <script src="konyvtar.js"></script>
+<script src="terkeplap-szerk.js"></script>
+<script src="tanulas.js"></script>
 <script src="videotar.js"></script>
 <script src="geo.js"></script>
 <script src="hazi.js"></script>
@@ -1647,13 +1675,13 @@ function render(){
   else if(ARCH()&&(S.mode==='arena'||S.mode==='trial')&&!(S.battle&&!S.battle.over)){CLOSED_WHY={why:'arch',from:S.mode};S.battle=null;S.mode='closed'}
   else if(ARCHR()&&S.mode==='trial'&&!(S.battle&&!S.battle.over)){CLOSED_WHY={why:'arch',from:S.mode};S.battle=null;S.mode='closed'}   // bepótláskor is: jegy nem jár
   else if(NIGHT()&&NIGHT_MODES.includes(S.mode)&&!inBattle()&&!(S.mode==='rozsda'&&rzRunning())){CLOSED_WHY={why:'night',from:S.mode};S.battle=null;S.mode='closed'}   // v2.1: éjszakai csend (a megkezdett harc és kör befejezhető)
-  const th=T();document.body.className=S.theme+(S.mode==='falu'||(S.mode==='map'&&islandOK())?' mode-falu':'');
+  const th=T();document.body.className=S.theme+(S.mode==='falu'||(S.mode==='map'&&islandOK())?' mode-falu':'')+(S.mode==='learn'?' mode-learn':'');
   const nvW=S.topic==='nv'||CUR_ISLAND===3&&S.topic!=='betus'&&S.topic!=='zk'||CUR_ISLAND===3&&!['practice'].includes(S.mode);$('worldName').textContent=nvW?'Tervezők szigete':th.world;$('worldSub').textContent=nvW?'2. sziget · Geometria':S.topic==='zk'?th.sub.replace(TOPICS.betus,TOPICS.zk):th.sub;
   $('emblem').innerHTML=th.emblem;$('goldIcon').innerHTML=th.icon;
   $('gold').textContent=S.gold;$('goldName').textContent=th.cur;renderHeroBtn();
   $('tFantasy').classList.toggle('on',S.theme==='fantasy');$('tScifi').classList.toggle('on',S.theme==='scifi');
   $('themeSwitch').style.display=THEMES_ON.length>1?'':'none';$('tScifi').style.display=THEMES_ON.includes('scifi')?'':'none';
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+  document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.m===(LRN_ON()&&(S.mode==='practice'||LRN.from)?'learn':S.mode));if(b.dataset.m==='learn')b.style.display=LRN_ON()?'':'none';if(b.dataset.m==='practice')b.style.display=LRN_ON()?'none':''});
   renderNotice();renderChar();renderMode();renderTask();S.anim=null;S.petAnim=null;save();
 }
 /* szörnyképek: ha a fájl megvan, festett kép, különben a régi rajz */
@@ -1687,16 +1715,17 @@ function renderMode(){
   const th=T(),v=$('modeView'),f=$('modeFoot');
   if(S.mode==='closed'){if(!CLOSED_WHY||CLOSED_WHY.why==='freeze'&&!FROZEN()||CLOSED_WHY.why==='night'&&!NIGHT()||CLOSED_WHY.why==='arch'&&!(CLOSED_WHY.from==='trial'?ARCHR():ARCH())){S.mode=CLOSED_WHY&&CLOSED_WHY.from||'falu';CLOSED_WHY=null;render();return}
     v.innerHTML=hwBan()+closedHTML();if(f)f.innerHTML='';return}
+  if(S.mode==='learn'){lrnRender(v);if(f)f.innerHTML='';return}
   if(S.mode==='lib'){libRender();return}
   if(S.mode==='rozsda'){v.innerHTML=rzHTML();if(f)f.innerHTML='';return}
   if(S.mode==='inn'){innRender();return}
   if(S.mode==='falu'){v.innerHTML=faluHTML();if(f)f.innerHTML='';requestAnimationFrame(faluAfter);return}
   if(S.mode==='map'&&islandOK()){v.innerHTML=islandHTML();if(f)f.innerHTML='';requestAnimationFrame(islandAfter);return}
   if(S.mode==='map'){v.innerHTML=`${hwBan()}${evCardHTML()}<div class="lvl story-l">${th.mapTitle}</div><p class="introbox">${th.mapIntro}</p><div class="mapwrap">${mapSVG()}</div><p class="maphint">← Húzd oldalra a térképet →</p>`;f.innerHTML=`<p class="rules" id="mapMsg">Kattints a nyitott helyszínre az induláshoz!</p><p class="rules" style="display:flex;gap:6px;flex-wrap:wrap">${ACC?'':'<button class="btn ghost" data-act="ev-next" style="padding:4px 10px;font-size:.8rem">Tesztgomb: másik napi esemény</button>'}</p>`;return}
-  if(S.mode==='practice'&&S.topic==='nv'){v.innerHTML=nvPracticeHTML();f.innerHTML=nvRulesHTML();nbFetch();return}
+  if(S.mode==='practice'&&S.topic==='nv'){v.innerHTML=lrnBack()+nvPracticeHTML()+lrnNvLap();f.innerHTML=nvRulesHTML();nbFetch();return}
   if(S.mode==='practice'){
     const zk=S.topic==='zk',chips=[['betus','','Összevonás'],...(zkOpen()?[['zk','fel','Zárójelbontás'],['zk','ki','Kiemelés'],['zk','mix','Oda-vissza']]:[])];
-    v.innerHTML=`${BEP()?'<p class="introbox">🔑 <b>Bepótlás:</b> a Mester megnyitotta neked ezt a szigetet. XP és arany jár, jegyet itt már nem szerezhetsz.</p>':''}${ARCH()?'<p class="introbox">🏝️ <b>Lezárt sziget:</b> az Alkimisták szigetén már csak gyakorolsz – XP, arany és jegy nem jár. Az új kalandok, a Küszöbőrök és a Próbák a Tervezők szigetén várnak.</p>':''}${evCardHTML()}${chips.length>1?`<div class="topics">${chips.map(([tp,d,n])=>`<button type="button" class="tchip ${S.topic===tp&&(!d||S.dir===d)?'on':''}" data-act="topic-${tp}${d?'-'+d:''}">${n}</button>`).join('')}</div>`:''}
+    v.innerHTML=lrnBack()+`${BEP()?'<p class="introbox">🔑 <b>Bepótlás:</b> a Mester megnyitotta neked ezt a szigetet. XP és arany jár, jegyet itt már nem szerezhetsz.</p>':''}${ARCH()?'<p class="introbox">🏝️ <b>Lezárt sziget:</b> az Alkimisták szigetén már csak gyakorolsz – XP, arany és jegy nem jár. Az új kalandok, a Küszöbőrök és a Próbák a Tervezők szigetén várnak.</p>':''}${evCardHTML()}${chips.length>1?`<div class="topics">${chips.map(([tp,d,n])=>`<button type="button" class="tchip ${S.topic===tp&&(!d||S.dir===d)?'on':''}" data-act="topic-${tp}${d?'-'+d:''}">${n}</button>`).join('')}</div>`:''}
      <div class="lvl story-l">${zk?TOPICS.zk+' · ':''}${S.level}. fokozat · ${th.tiers[S.level-1]}</div><p class="introbox">${(zk?th.zkStory:th.story)[S.level-1]}${zk?` <b>Most: ${S.dir==='fel'?'zárójelbontás':S.dir==='ki'?'kiemelés':'oda-vissza – hol bontani, hol kiemelni kell'}.</b>`:''}</p>
      <div class="track">${[1,2,3].map(l=>`<button type="button" class="step ${l===S.level?'cur':l<=S.max?'done':''}" data-act="tier-${l}">${l}. ${th.tiers[l-1]}<span class="rw">${ARCH()?'csak gyakorlás':`${reward(l)} ${th.cur} · ${Math.round(XPB[l]*decay(l))} XP`}</span></button>`).join('')}</div><p class="tiny" style="margin:2px 0 0">Bármelyik fokozaton kezdhetsz – kattints rá!</p>
      <div class="meters"><span>Sorozat <span class="dots">${Array.from({length:upNeed()},(_,i)=>`<span class="dot ${i<S.streak?'g':''}"></span>`).join('')}</span></span>
@@ -2076,7 +2105,7 @@ function nvDir(l,d){const o=nvKinds();if(!o.length||o.length===NV_ALL.length||o.
   const b=o.filter(k=>k!=='tri');return pick(l<3&&b.length?b:o)}   // „Vegyes” vagy zárt irány: a nyitottak közül sorsol
 const nvAsztal=(l,d)=>GEO.genAsztal(l,nvDir(l,d),nvBase());
 function nvTaskOk(t){const o=nvKinds(),d=NV_DIR[t.sub]||(t.g&&t.g.tri?{fm:'fm',sf:'sf',m:'mb'}[t.g.tri.k]:null);return !d||o.includes(d)||t.sub==='tri'&&o.includes('tri')}
-function nvApply(cfg){const k=cfg.szerk&&typeof cfg.szerk==='object'?NV_ALL.filter(x=>cfg.szerk[x]==='open'):null;
+function nvApply(cfg){lrnApply(cfg);const k=cfg.szerk&&typeof cfg.szerk==='object'?NV_ALL.filter(x=>cfg.szerk[x]==='open'):null;
   NV_KIND=k;
   if(!nvKinds().length)ISLANDS.find(i=>i.id===3).lessons.forEach(l=>{if(l.play==='nv')l.st='soon'});   // amíg egy szerkesztés sincs nyitva, a Körzőtorony is zárva
   if(S.ndir&&S.ndir!=='mix'&&!nvKinds().includes(S.ndir))S.ndir='mix';
@@ -2419,7 +2448,7 @@ function defeatSummary(b){
   return `<div class="fb show info" style="margin-top:12px"><b class="big">Mi ment rosszul?</b><br>
     ${errs.length?errs.map(([k,n])=>`${k}: <b>${n}×</b>`).join(' · '):'Ebben a harcban nem volt rossz válaszod – csak kifogytál az életerőből.'}<br>
     ${b.kind==='gate'?(b.mercy?`Legközelebb ${b.name} gyengébb lesz (−10% életerő). `:'')+`Az XP-d megvan, nem veszett el semmi. `:''}${b.kind!=='trial'?`${fixOf(b)?'':`Javaslat: gyakorolj a <b>${rec}. fokozaton</b>. `}Minden jó válasz +${HEAL_OK} HP – kb. ${Math.ceil(hpMax()/HEAL_OK)} jó válasz, és újra harcképes vagy.
-    <p style="margin:8px 0 0">${fixOf(b)?`<button class="btn" data-act="go-fix">🎯 Gyakorold, ami nem ment: ${fixName(fixOf(b))}, ${fixOf(b).level}. fokozat</button>`:`<button class="btn" data-act="go-practice-${rec}">Irány gyakorolni</button>`}</p>`:`A próbát ${triesWhen(b.key)} még ${triesLeft(b.topic||'betus',b.key)}× megpróbálhatod.${fixOf(b)?`<p style="margin:8px 0 0"><button class="btn" data-act="go-fix">🎯 Gyakorold, ami nem ment: ${fixName(fixOf(b))}, ${fixOf(b).level}. fokozat</button></p>`:''}`}</div>`;
+    <p style="margin:8px 0 0">${fixOf(b)?`<button class="btn" data-act="go-fix">🎯 Gyakorold, ami nem ment: ${fixName(fixOf(b))}, ${fixOf(b).level}. fokozat</button>${LRN_ON()&&fixOf(b).topic==='zk'&&fixOf(b).kind==='fel'?' <button class="btn ghost" data-lrn="lap">🗺 Térképlap</button>':''}`:`<button class="btn" data-act="go-practice-${rec}">Irány gyakorolni</button>`}</p>`:`A próbát ${triesWhen(b.key)} még ${triesLeft(b.topic||'betus',b.key)}× megpróbálhatod.${fixOf(b)?`<p style="margin:8px 0 0"><button class="btn" data-act="go-fix">🎯 Gyakorold, ami nem ment: ${fixName(fixOf(b))}, ${fixOf(b).level}. fokozat</button></p>`:''}`}</div>`;
 }
 function endBattle(win){
   const th=T(),b=S.battle;b.over=true;if(b.kind!=='gate'||!win)sfx(win?'win':'lose');
@@ -3869,7 +3898,7 @@ function faluHTML(){
    <div class="flbl ${bd?'badge':''}" data-bd="${bd}" id="fl-${b.k}" style="left:${b.lbl[0]}%;top:${b.lbl[1]}%"><i>${b.ic}</i><span>${b.fn}<small>${fName(b)}</small></span></div>`}).join('')}
    <div class="flib" style="left:${FP(1479,1389)[0]}%;top:${FP(1479,1389)[1]}%"><img src="Karakterek/konyvtaros.webp" alt=""></div>${wandHTML()}<div class="fwalker" id="fhero" title="A hősöd – kattints rá!"><span class="fme">${CL()?clsName():T().hero} · ${S.clvl}. szint · ${rankName(S.clvl)}${petPending()?' · 🐾 új társ!':''}</span><div class="finner" id="fheroIn">${avatarSVG(S.theme,{...EQ(),cls:S.cls})}</div></div>
   </div></div>
-  <div class="fquick"><button data-fq="hos"><b>🧝</b>Hős<kbd>H</kbd></button>${faluB().map(b=>`<button data-fq="${b.k}"><b>${b.ic}</b>${b.fn}<kbd>${b.key}</kbd></button>`).join('')}</div>`;
+  <div class="fquick"><button data-fq="hos"><b>🧝</b>Hős<kbd>H</kbd></button>${LRN_ON()?'<button data-m="learn"><b>🎓</b>Tanulás</button>':''}${faluB().map(b=>`<button data-fq="${b.k}"><b>${b.ic}</b>${b.fn}<kbd>${b.key}</kbd></button>`).join('')}</div>`;
 }
 function fPlace(p){const h=$('fhero');if(!h)return;h.style.left=p[0]+'%';h.style.top=p[1]+'%';h.style.zIndex=Math.round(p[1]*10)}
 function faluAfter(){
@@ -4207,6 +4236,7 @@ function libCardHTML(){
   let body='';
   if(LIBV.tab==='lap')body=`<div class="liblap">
      ${c.defs.map(d=>`<div class="libdef ${d.own?'own':''}"><span class="ldl">${d.own?'Meghatározás':'📕 Tankönyvi meghatározás'}</span>${esc(d.t)}</div>`).join('')}
+     ${lrnLibLap(c.id)}
      ${c.fig?`<div class="libfig">${c.fig}</div>`:''}
      <p><b>Magyarázat.</b> ${c.expl}</p>
      <p><b>Példa:</b></p><ul>${c.ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
@@ -4289,7 +4319,7 @@ function libFinish(){
   save();
 }
 function libRender(){const v=$('modeView');if(v&&S.mode==='rozsda'){renderMode();return}if(!v||S.mode!=='lib')return;
-  v.innerHTML=!libReady()?'<p>A Könyvtár nem töltődött be. Frissítsd az oldalt!</p>':LIBV.view==='card'?libCardHTML():libShelfHTML();
+  v.innerHTML=!libReady()?'<p>A Könyvtár nem töltődött be. Frissítsd az oldalt!</p>':LIBV.view==='card'?lrnBack()+libCardHTML():libShelfHTML();
   const f=$('modeFoot');if(f)f.innerHTML='';
   const inp=$('libin0');if(inp&&!inp.disabled&&window.matchMedia('(pointer:fine)').matches)inp.focus();
 }
@@ -4839,6 +4869,7 @@ const CHANGELOG=[
   {v:'2.0',date:'2027. január',title:'Megnyílt a Tervezők szigete',show:()=>islOpen(3),items:[
     {t:'📐 Új sziget, új tudomány: szerkesztés körzővel és vonalzóval, a telefonodon és a füzetedben. A térkép tetején koppints a sziget fülére, és a hajó átvisz.'},
     {t:'🗼 A Körzőtoronyban a szerkesztések egymás után nyílnak meg, ahogy órán sorra kerülnek.'},
+    {show:()=>INN_ON(),t:'🗺 Tanulás gomb a Gyakorlás helyén: innen nyílik a gyakorlás is, a fogalmak is, és az új Térképlapok. Egy lap egy téma: a lényeg, a lépések kirajzolva és a tipikus hibák. Itt nincs csata és nincs tét.'},
     {show:()=>INN_ON(),t:'🔮 Látókő a Könyvtárban: magyarázó videó a szerkesztésekhez, fejezetekkel és felirattal. Bármikor megállíthatod és újranézheted.'},
     {show:()=>INN_ON(),t:'🍺 Megnyílt a Csorba Kupa: itt pihennek az osztály hősei két kaland között.'},
     {show:()=>INN_ON(),t:'📌 Hirdetőfal a Csorba Kupában: a Mester hírei, a dolgozatok ideje, a heti eredményetek. Te is küldhetsz hírt (legfeljebb 160 karakter, hetente háromszor), a Mester nézi át.'},
