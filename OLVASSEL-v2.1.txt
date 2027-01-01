@@ -3,6 +3,11 @@ MATEK-KALAND v2.1 – Rozsdátlanító és Csorba Kupa
 A fájlok 2027. január 1-jén felkerültek. A diákoknál minden 2027. január 18-án kapcsol be magától
 (index.html: V21_FROM). Addig csak a „Tanuló” fiók és az előnézet látja.
 
+v2.1.2 (2027. január 1.): a Csorba Kupa, a Hirdetőfal és a Látókő már január 4-től él a nyitott
+Tervezők szigetén (index.html: INN_FROM, videotar.js: tol). A Rozsdátlanító, az időkeret és az éjszakai
+csend marad január 18-án.
+A szerkesztéseket egyenként nyitod: Kezelés → Szerkesztések a Körzőtoronyban. Alapból mind zárva.
+
 TEENDŐ január 18. előtt
 - Supabase, SQL Editor: supabase/v2.1-rozsda-fogado.sql (egyszer kell, de újra is futtatható).
   Bármikor lefuttatható, a diákok nem vesznek észre belőle semmit.

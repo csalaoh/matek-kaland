@@ -340,7 +340,7 @@ function wallHTML(){
   const P=w.items.filter(x=>x.status==='pending'),R=w.items.filter(x=>x.status!=='pending'),bd=w.board||{},wk=bd.week||{};
   const today=new Date().toLocaleDateString('sv'),live=x=>x.kind==='mester'?(bd.news||[]).some(n=>n.id===x.id):x.kind==='dolgozat'?(bd.tests||[]).some(n=>n.id===x.id):(bd.kids||[]).some(n=>n.id===x.id);
   const D=V.wallDraft=V.wallDraft||{};
-  return `<h2>📌 Hirdetőfal</h2>${new Date().toLocaleDateString('sv')<'2027-01-18'?'<p class="small"><b>A diákoknál január 18-án kapcsol be.</b> Addig csak a Tanuló fiók látja.</p>':''}<p class="small muted">A Csorba Kupában látják a diákok. A heti összesítést, a „Lendületben” hírt és a „Tudtad?” lapot a gép írja. Név szerint csak pozitív hír kerül ki.</p>
+  return `<h2>📌 Hirdetőfal</h2>${new Date().toLocaleDateString('sv')<'2027-01-04'?'<p class="small"><b>A diákoknál január 4-én kapcsol be, a nyitott Tervezők szigetén.</b> Addig csak a Tanuló fiók látja.</p>':''}<p class="small muted">A Csorba Kupában látják a diákok. A heti összesítést, a „Lendületben” hírt és a „Tudtad?” lapot a gép írja. Név szerint csak pozitív hír kerül ki.</p>
    ${P.length?`<h3>Jóváhagyásra vár (${P.length})</h3><table><tbody>${P.map(x=>`<tr><td><b>${esc(x.nick)}</b><div class="small muted">${fmtDT(x.created_at)}</div></td><td>${esc(x.body)}</td><td style="white-space:nowrap"><button class="btn sm" data-wall="ok:${x.id}">Kikerülhet</button> <button class="btn sm ghost" data-wall="no:${x.id}">Nem</button></td></tr>`).join('')}</tbody></table>`:''}
    <div class="grid2"><div class="box"><h3 style="margin-top:0">📜 Saját hír</h3><textarea id="wBody" data-wd="body" rows="3" maxlength="400" style="width:100%;box-sizing:border-box" placeholder="Pl. Csütörtökön hozzatok körzőt!">${esc(D.body||'')}</textarea>
      <p style="margin:6px 0"><label class="small">Eddig látszik: <input type="date" id="wUntil" data-wd="until" min="${today}" value="${D.until||''}"></label> <span class="small muted">(üresen két hétig)</span></p><button class="btn" data-wall="news">Kiteszem</button></div>
@@ -509,6 +509,13 @@ document.addEventListener('click',async e=>{
 
 /* ---------- Kezelés ---------- */
 function lessonState(c,k){const l=LESSONS.find(x=>x.key===k);return (c.config&&c.config.lessons&&c.config.lessons[k])||l.def}
+/* v2.1.2: szerkesztésenkénti nyitás (config.szerk) – alapból mind zárva */
+const SZERK_T=[['fm','Felezőmerőleges'],['sf','Szögfelező'],['mb','Merőleges, magasság'],['tri','Háromszög vonalai']];
+const szerkT=c=>(c.config&&c.config.szerk)||{};
+function szerkHTML(c){const s=szerkT(c),n=SZERK_T.filter(([k])=>s[k]==='open').length,tor=lessonState(c,'nv')==='open',isl=islandStateT(c,3)==='open';
+  return `<h3>Szerkesztések a Körzőtoronyban</h3><p class="small muted">Egyenként nyithatod meg, ahogy órán sorra kerülnek. A diákok csak a nyitottakat gyakorolhatják, és az Aréna is csak ezekről kérdez. A Próba akkor nyílik meg, ha mind a négy nyitva van. A házi feladat témáját ettől függetlenül te választod.</p>
+   <table>${SZERK_T.map(([k,nev])=>`<tr><td>${nev}</td><td style="white-space:nowrap"><button class="chip ${s[k]==='open'?'on':''}" data-szerk="${k}:open">Nyitva</button> <button class="chip ${s[k]!=='open'?'on':''}" data-szerk="${k}:soon">Zárva</button></td></tr>`).join('')}</table>
+   ${n&&!(tor&&isl)?`<p class="small"><b>A diákok még nem látják:</b> ${[tor?'':'a Helyszínek táblázatban a Körzőtorony',isl?'':'a Szigetek táblázatban a Tervezők szigete'].filter(Boolean).join(', és ')} zárva van.</p>`:!n&&tor?'<p class="small"><b>A Körzőtorony addig zárva marad a diákoknál, amíg legalább egy szerkesztést meg nem nyitsz.</b></p>':''}`}
 function manageHTML(){
   const c=curClass(),st=V.stats;
   const classBox=`<div class="box"><b>Osztályok:</b> ${V.classes.map(x=>esc(x.name)).join(', ')||'még nincs'}
@@ -538,6 +545,7 @@ function manageHTML(){
       <td style="white-space:nowrap"><button class="chip ${s==='open'?'on':''}" data-lesson="${l.key}:open" ${l.ready?'':'disabled'}>Nyitva</button> <button class="chip ${s!=='open'?'on':''}" data-lesson="${l.key}:soon">Zárva</button></td>
       <td style="white-space:nowrap"><button class="chip ${tg?'on':''}" data-tgrade="${l.key}:1" ${l.ready?'':'disabled'}>Igen</button> <button class="chip ${tg?'':'on'}" data-tgrade="${l.key}:0" ${l.ready?'':'disabled'}>Nem</button></td></tr>`}).join('')}</table>
      <p class="small muted">Jegy a Próbán: altémánként egy jegy (4-es vagy 5-ös). A 4-es után még megszerezhető az 5-ös, az a 4-es helyére kerül.</p>
+     ${szerkHTML(c)}
      <h3>Szigetek</h3><p class="small muted">Amikor megnyitsz egy szigetet, a diákok a térképre lépve egy hajóúttal érkeznek oda (nyitány). A korábbi szigetekre a fülekkel bármikor visszahajózhatnak.</p>
      <table>${ISLANDS_T.map(i=>{const st=islandStateT(c,i.id);return `<tr><td>${i.ch} ${esc(i.name)}${i.ready?'':' <span class="pill">még nincs kész</span>'}</td>
       <td style="white-space:nowrap">${i.id===2?`<button class="chip ${st!=='archive'?'on':''}" data-island="2:open">Nyitva</button> <button class="chip ${st==='archive'?'on':''}" data-island="2:archive" title="A diákok visszahajózhatnak gyakorolni, de XP, arany, jegy nem jár; az Aréna és a Próba itt zárva">Lezárva – csak gyakorlás</button>`:`<button class="chip ${st==='open'?'on':''}" data-island="${i.id}:open" ${i.ready?'':'disabled'}>Nyitva</button> <button class="chip ${st!=='open'?'on':''}" data-island="${i.id}:soon">Zárva</button>`}</td></tr>`}).join('')}</table>
@@ -597,6 +605,7 @@ document.addEventListener('click',async e=>{
     if(t.id==='btnFreezeOn'){if(!confirm('Befagyasztod a játékot? A diákok a következő szinkronnál (legfeljebb fél perc) már semmit nem szerezhetnek, amíg fel nem oldod.'))return;await saveConfig({freeze:{on:true,since:new Date().toISOString()}});render();toast('❄️ Befagyasztva');return}
     if(t.id==='btnFreezeOff'){if(!confirm('Feloldod a befagyasztást? Utána a diákok újra szerezhetnek jegyet, XP-t, aranyat, AP-t.'))return;const c=curClass();await saveConfig({freeze:{on:false,since:(freezeT(c)||{}).since||null,until:new Date().toISOString()}});render();toast('Feloldva – indul a játék');return}
     if(t.dataset.island){const [k,v]=t.dataset.island.split(':');const c=curClass();await saveConfig({islands:{...((c.config||{}).islands||{}),[k]:v}});render();toast('Mentve – a diákoknál a következő szinkronnál frissül');return}
+    if(t.dataset.szerk){const [k,v]=t.dataset.szerk.split(':');const c=curClass();await saveConfig({szerk:{...szerkT(c),[k]:v}});render();toast('Mentve – a diákoknál a következő szinkronnál frissül');return}
     if(t.dataset.lesson){const [k,v]=t.dataset.lesson.split(':');const c=curClass();await saveConfig({lessons:{...((c.config||{}).lessons||{}),[k]:v}});render();toast('Mentve – a diákoknál a következő szinkronnál frissül');return}
     if(t.id==='btnPAdd'){V.privDraft.push({id:'p'+Date.now(),name:'Új kiváltság',desc:'',lvl:2,ap:10,limit:'none',cls:'',test:false,on:true});render();return}
     if(t.dataset.pdel){V.privDraft.splice(+t.dataset.pdel,1);render();return}

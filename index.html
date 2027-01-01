@@ -1552,13 +1552,13 @@ const HEAL_OK=20,HEAL_PART=10;
 function regenHP(){const d=isoDay();if(S.hp==null||S.hpDay!==d){S.hp=hpMax();S.hpDay=d}S.hp=Math.min(S.hp,hpMax())}
 function healHP(n){if(S.hp>=hpMax())return 0;const h=Math.min(n,hpMax()-S.hp);S.hp+=h;return h}
 const exhausted=()=>S.hp<=0;
-function gen(l,tp=S.topic,dir){if(tp==='nv')return GEO.genAsztal(l,dir||S.ndir||'mix');const t=tp==='zk'?genZK(l,dir):l===1?genL1():l===2?genL2():genL3();t.done=false;t.hint=0;t.fb=null;t.input='';return t}
-const genB=(l,tp,dir)=>tp==='nv'?GEO.genQuick(l):gen(l,tp,dir);   // v1.11: harcban (Aréna, Küszöbőr) a geometriából gyors feladat jön
+function gen(l,tp=S.topic,dir){if(tp==='nv')return nvAsztal(l,dir||S.ndir||'mix');const t=tp==='zk'?genZK(l,dir):l===1?genL1():l===2?genL2():genL3();t.done=false;t.hint=0;t.fb=null;t.input='';return t}
+const genB=(l,tp,dir)=>tp==='nv'?GEO.genQuick(l,null,nvKinds().length?nvKinds():null):gen(l,tp,dir);   // v1.11: harcban (Aréna, Küszöbőr) a geometriából gyors feladat jön
 const inBattle=()=>S.battle&&((S.mode==='arena'&&(S.battle.kind==='arena'||S.battle.kind==='gate'))||(S.mode==='trial'&&S.battle.kind==='trial'));
 const islandTopics=()=>{const isl=ISLANDS.find(i=>i.id===CUR_ISLAND),open=Array.isArray(isl&&isl.lessons)?[...new Set(isl.lessons.filter(l=>typeof l==='object'&&l.play&&l.st==='open').map(l=>l.play))]:[];
   return open.length?open:['betus',...(zkOpen()?['zk']:[])]};   // az aktuális sziget nyitott leckéi (v1.11: ha még egy sincs nyitva, az Alkimista-sziget)
 const PRAC=()=>S.mode==='practice'||S.mode==='rozsda';   // v2.1: a Rozsdátlanító feladatlapja olyan, mint a Gyakorlásé
-const cur=()=>S.mode==='practice'?S.ptask:S.mode==='rozsda'?rzCur():(inBattle()?S.battle.task:null);
+const cur=()=>S.mode==='practice'?(S.topic==='nv'&&!nvKinds().length?null:S.ptask):S.mode==='rozsda'?rzCur():(inBattle()?S.battle.task:null);
 
 
 /* --- mentés ebben a böngészőben --- */
@@ -1591,6 +1591,9 @@ const NIGHT_FROM='21:30',NIGHT_TO='6:30';
 /* A v2.1 kódja már jan. 1-jén felkerült, a diákoknál V21_FROM napján kapcsol be. Előtte csak a Tanuló és az elozetes=1 vendég látja. */
 const V21_FROM='2027-01-18';
 const V21=()=>isoDay()>=V21_FROM||TESTER()||(!ACC&&/[?&]elozetes=1/.test(location.search));
+/* Laci, jan. 1.: a Csorba Kupa és a Látókő az új szigettel együtt, jan. 4-én jön; a Rozsdátlanító, az időkeret és az éjszakai csend marad V21_FROM napján */
+const INN_FROM='2027-01-04';
+const INN_ON=()=>V21()||isoDay()>=INN_FROM;
 const NIGHT=()=>V21()&&!(TESTER()&&!CLOCK)&&(nowMin()>=hmMin(NIGHT_FROM)||nowMin()<hmMin(NIGHT_TO));
 const QUIET=()=>FROZEN()||NIGHT();
 const NIGHT_MODES=[...FROZEN_MODES,'rozsda'];
@@ -2061,6 +2064,23 @@ const NV_STORY=[
   'A Körzőtoronyban csak két szerszám van: körző és vonalzó. Itt kész ábrán gyakorlod az alapszerkesztéseket. Ha elakadsz, a Segítség megmutatja a következő lépéshez szükséges pontokat – akkor fél jutalom jár.',
   'A Mérnök háromszögeket vésett a torony padlójára. Szerkeszd meg a kért nevezetes vonalat – hegyesszögű és tompaszögű háromszögben is. Itt már nincs Segítség.',
   'Mesterfok: semmit nem kapsz készen. Az adatokból te veszed fel az ábrát (pont, félegyenes, körzővel felmért hossz), utána jöhet a szerkesztés.'];
+/* v2.1.2 (Laci, jan. 1.): a szerkesztéseket a tanár egyenként nyitja meg (config.szerk: {fm:'open',sf:'open',mb:'open',tri:'open'}), alapból mind zárva.
+   Ez szűri a Szerkesztőasztalt és a gyors feladatokat (Aréna, Küszöbőr); a Próba akkor nyílik, ha mind a négy nyitva van. A házi témáját a tanár külön választja.
+   null = nincs szűrés (vendég/előnézet; a Tanuló is, amíg a tanár semmit sem állított be). */
+const NV_ALL=['fm','sf','mb','tri'];
+let NV_KIND=null;
+const nvKinds=()=>NV_KIND||(ACC&&!TESTER()?[]:NV_ALL);
+const nvBase=()=>{const b=nvKinds().filter(k=>k!=='tri');return b.length?b:['fm','sf','mb']};   // ha csak a háromszög van nyitva, mindhárom vonal jöhet benne
+const nvFull=()=>nvKinds().length===NV_ALL.length;
+function nvDir(l,d){const o=nvKinds();if(!o.length||o.length===NV_ALL.length||o.includes(d))return d;
+  const b=o.filter(k=>k!=='tri');return pick(l<3&&b.length?b:o)}   // „Vegyes” vagy zárt irány: a nyitottak közül sorsol
+const nvAsztal=(l,d)=>GEO.genAsztal(l,nvDir(l,d),nvBase());
+function nvTaskOk(t){const o=nvKinds(),d=NV_DIR[t.sub]||(t.g&&t.g.tri?{fm:'fm',sf:'sf',m:'mb'}[t.g.tri.k]:null);return !d||o.includes(d)||t.sub==='tri'&&o.includes('tri')}
+function nvApply(cfg){const k=cfg.szerk&&typeof cfg.szerk==='object'?NV_ALL.filter(x=>cfg.szerk[x]==='open'):null;
+  NV_KIND=k;
+  if(!nvKinds().length)ISLANDS.find(i=>i.id===3).lessons.forEach(l=>{if(l.play==='nv')l.st='soon'});   // amíg egy szerkesztés sincs nyitva, a Körzőtorony is zárva
+  if(S.ndir&&S.ndir!=='mix'&&!nvKinds().includes(S.ndir))S.ndir='mix';
+  const t=S.ptask;if(t&&t.topic==='nv'&&!t.done&&nvKinds().length&&!nvTaskOk(t))S.ptask=gen(S.level)}
 let NVB=null;   // az éppen látható rajzlap
 function nvBox(){let b=$('geoBox');if(!b){b=document.createElement('div');b.id='geoBox';$('expr').parentNode.insertBefore(b,$('expr'))}return b}
 function nvShow(on){['expr','pens','subst','form','kp','kpToggle'].forEach(id=>{const e=$(id);if(e)e.classList.toggle('nvhide',!!on)});const b=$('geoBox');if(b)b.style.display=on?'':'none';if(!on)NVB=null}
@@ -2123,8 +2143,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nv],[data-
   if(b.dataset.nv==='giveup'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Biztos? Kattints újra';return}nvGiveUp(t);return}
   if(b.dataset.gq==='num'){nvQuickAnswer(t,($('gqNum')||{}).value||'');return}
   if(b.dataset.gq!=null&&t.quick&&t.quick.opts)nvQuickAnswer(t,t.quick.opts[+b.dataset.gq])});
-function nvPracticeHTML(){const th=T(),d=S.ndir||'mix';
-  return `${evCardHTML()}<div class="topics">${Object.entries(GEO.DIRS).map(([k,n])=>`<button type="button" class="tchip ${d===k?'on':''}" data-act="topic-nv-${k}">${n}</button>`).join('')}</div>
+function nvPracticeHTML(){const th=T(),o=nvKinds(),d=o.length===1?o[0]:S.ndir||'mix';
+  if(!o.length)return `${evCardHTML()}<div class="lvl story-l">Körzőtorony</div><p class="introbox">🔒 A Mester még nem nyitott meg egy szerkesztést sem. Amint órán sorra kerül az első, itt gyakorolhatod.</p><p><button class="btn" data-m="map">🧭 Térkép</button></p>`;
+  return `${evCardHTML()}<div class="topics">${Object.entries(GEO.DIRS).filter(([k])=>k!=='mix'||o.length>1).map(([k,n])=>k==='mix'||o.includes(k)?`<button type="button" class="tchip ${d===k?'on':''}" data-act="topic-nv-${k}">${n}</button>`:`<button type="button" class="tchip" disabled style="opacity:.5;cursor:default" title="A Mester nyitja meg, amikor órán sorra kerül">🔒 ${n}</button>`).join('')}</div>
    <div class="lvl story-l">Körzőtorony · ${S.level}. fokozat · ${th.tiers[S.level-1]}</div><p class="introbox">${NV_STORY[S.level-1]}</p>
    <div class="track">${[1,2,3].map(l=>`<button type="button" class="step ${l===S.level?'cur':l<=S.max?'done':''}" data-act="tier-${l}">${l}. ${th.tiers[l-1]}<span class="rw">${ARCH()?'csak gyakorlás':`${reward(l)} ${th.cur} · ${Math.round(XPB[l]*decay(l))} XP`}</span></button>`).join('')}</div><p class="tiny" style="margin:2px 0 0">Bármelyik fokozaton kezdhetsz – kattints rá!</p>
    <div class="meters"><span>Sorozat <span class="dots">${Array.from({length:upNeed()},(_,i)=>`<span class="dot ${i<S.streak?'g':''}"></span>`).join('')}</span></span>
@@ -2461,7 +2482,7 @@ const NV_DIR={bis:'fm',ang:'sf',perp:'mb',tri1:'tri',dfm:'fm',d60:'sf',dall:'mb'
 const taskSig=t=>t.topic==='nv'?(t.g?t.g.plain+JSON.stringify(t.g.data||0):''):t.parts?partsHTML(t.parts):exprHTML(t.terms);
 function genLike(t){const tp=t.topic||'betus',trap=TRAP[t.err];let c=null;
   for(let i=0;i<120;i++){
-    if(tp==='nv'){const d=NV_DIR[t.sub]||(t.g&&t.g.tri?{fm:'fm',sf:'sf',m:'mb'}[t.g.tri.k]:null)||S.ndir||'mix';c=GEO.genAsztal(t.level,d);
+    if(tp==='nv'){const d=NV_DIR[t.sub]||(t.g&&t.g.tri?{fm:'fm',sf:'sf',m:'mb'}[t.g.tri.k]:null)||S.ndir||'mix';c=nvAsztal(t.level,d);
       const k=t.g&&t.g.data&&t.g.data.kind;if(k&&!(c.g.data&&c.g.data.kind===k))continue;if(c.g.data&&c.g.data.k!=='60'&&taskSig(c)===t.sig)continue;return c}
     c=gen(t.level,tp,tp==='zk'?t.kind:undefined);
     if((!trap||trap(c))&&(!t.sig||taskSig(c)!==t.sig))return c}
@@ -3811,7 +3832,7 @@ const FALU=[   // v1.6: új falutérkép (Képek/falu2.webp), koordináták a 25
  {k:'terkep',m:'map',ic:'🧭',name:'Városkapu',fn:'Térkép',key:'4',rect:[2209,328,2576,852],lbl:FP(2368,356),door:FP(2368,739),path:[FP(1573,749),FP(2153,753)]},
  {k:'bolt',m:'shop',ic:'🧪',name:'Alkimista bolt',fn:'Bolt',key:'5',rect:[318,721,899,1292],lbl:FP(562,749),door:FP(796,1217),path:[FP(964,880),FP(880,1123)]},
  {k:'cehaz',m:'guild',ic:'📜',name:'Varázslócéh',fn:'Kiváltságok',key:'6',rect:[1573,683,2181,1310],lbl:FP(1872,711),door:FP(1694,1310),path:[FP(1479,899),FP(1535,1236)]},
- {k:'fogado',m:'inn',isl:3,get closed(){return !V21()},ic:'🍺',name:'Csorba Kupa',fn:'Fogadó',key:'8',rect:[2189,945,2550,1395],lbl:FP(2368,975),door:FP(2262,1348),path:[FP(1479,899),FP(1535,1236),FP(1720,1392),FP(2110,1418)]},
+ {k:'fogado',m:'inn',isl:3,get closed(){return !INN_ON()},ic:'🍺',name:'Csorba Kupa',fn:'Fogadó',key:'8',rect:[2189,945,2550,1395],lbl:FP(2368,975),door:FP(2262,1348),path:[FP(1479,899),FP(1535,1236),FP(1720,1392),FP(2110,1418)]},
  {k:'konyvtar',m:'lib',ic:'📚',name:'Bölcsességek Könyvtára',fn:'Könyvtár',key:'7',rect:[1039,917,1385,1438],lbl:FP(1142,1095),door:FP(1310,1400),path:[FP(1432,899),FP(1442,1310)]},
 ];
 /* v1.10.5 TÉLI ÁLOM és lezárt sziget: a zárt helyszín helyett ez a lap jelenik meg */
@@ -3834,7 +3855,7 @@ function closedHTML(){
 }
 let fPos=null,fBusy=false,fClsAsked=false;
 function faluBadge(k){
-  if(k==='fogado'&&!V21())return '🔒';
+  if(k==='fogado'&&!INN_ON())return '🔒';
   if(FROZEN()&&k!=='konyvtar'&&k!=='fogado')return '❄';
   if(NIGHT()&&k!=='konyvtar')return '🌙';
   if(k==='cehaz'){const n=S.coupons.filter(c=>cLive(c)&&!PHYS_PRIVS.includes(c.pid)).length;return n?String(n):''}
@@ -4132,7 +4153,7 @@ document.addEventListener('click',e=>{
 });
 /* a jegyes altémák egy adott szigeten (a tanár nyitja: config.trial_topics) */
 function trialTopicsFor(id){if(ISL_CFG[id]==='archive')return [];   // v1.10.5: lezárt szigeten nincs Próba
-  const isl=ISLANDS.find(i=>i.id===id);const plays=id===2?['betus','zk']:Array.isArray(isl.lessons)?isl.lessons.filter(l=>typeof l==='object'&&l.play&&l.st==='open').map(l=>l.play):[];
+  const isl=ISLANDS.find(i=>i.id===id);const plays=id===2?['betus','zk']:Array.isArray(isl.lessons)?isl.lessons.filter(l=>typeof l==='object'&&l.play&&l.st==='open'&&(l.play!=='nv'||nvFull())).map(l=>l.play):[];   // a geometria-próba mind a négy szerkesztésből kérdez
   const open=plays.filter(tp=>tp==='betus'||tp==='zk'?ISLANDS.find(i=>i.id===2).lessons.some(l=>typeof l==='object'&&l.play===tp&&l.st==='open'):true);
   return TRIAL_TOPICS?open.filter(t=>TRIAL_TOPICS.includes(t)):open}
 
@@ -4607,6 +4628,7 @@ function applyConfig(cfg){
   ISL_CFG=cfg.islands&&typeof cfg.islands==='object'?{...cfg.islands}:{};
   if(cfg.lessons)ISLANDS.forEach(i=>Array.isArray(i.lessons)&&i.lessons.forEach(l=>{if(typeof l==='object'&&l.play&&cfg.lessons[l.play])l.st=cfg.lessons[l.play]}));
   if(TESTER()){ISL_CFG[3]='open';ISLANDS.find(i=>i.id===3).lessons.forEach(l=>{if(l.play)l.st='open'});if(TRIAL_TOPICS&&!TRIAL_TOPICS.includes('nv'))TRIAL_TOPICS.push('nv')}   // v1.11: tesztfiók
+  nvApply(cfg);
   islFix();   // v1.10.1: szigetek
   if(wasF&&!FROZEN()&&started&&typeof dayFetch==='function')setTimeout(dayFetch,800);   // feloldás után újra jön a napi láda
   if(Array.isArray(cfg.privs)&&cfg.privs.length){S.privs=migPrivs(cfg.privs,cfg.privs_v).map(p=>({...p}));
@@ -4804,20 +4826,22 @@ boot();
 <script>
 /* ================= VERZIÓ, SÚGÓ, VISSZAJELZÉS (v1.0) ================= */
 const APP_VERSION='2.1';
-const APP_BUILD='2.1';   // v1.12: a pontos kiadás a Súgó alján (Laci: így látszik, melyik változat fut a telefonon)   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
+const APP_BUILD='2.1.2';   // v1.12: a pontos kiadás a Súgó alján (Laci: így látszik, melyik változat fut a telefonon)   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
 /* Új kiadásnál: APP_VERSION + a sw.js VERSION-je + egy új bejegyzés a lista ELEJÉRE.
    by: a diák beceneve, ha az ő ötlete volt (a Súgóban és az Újdonságok ablakban megjelenik). */
 const CHANGELOG=[
   /* v2.0: a szám az aktuális sziget sorszáma (1 = Alkimisták, 2 = Tervezők, 3 = Óriások…). A v1.11 és a v1.13 bejegyzése ide olvadt; a részletek: more. */
-  {v:'2.1',date:'2027. január 18.',title:'Rozsdátlanító és Csorba Kupa',show:()=>V21()&&islOpen(3),items:[
+  {v:'2.1',date:'2027. január 18.',title:'Rozsdátlanító és napi időkeret',show:()=>V21()&&islOpen(3),items:[
     {t:'🔧 Rozsdátlanító: naponta egyszer 5 rövid feladat a régi szigetről, teljes XP-ért, kb. 6 perc. A faluban indítod. Ha kihagyod, nem történik semmi.'},
     {t:'⚔️ Visszavágó: a legyőzött szörny egy hét múlva visszatérhet a Rozsdátlanítóban. Ha jól válaszolsz, végleg legyőzted. Ha nem, feltámad.'},
-    {t:'🍺 Megnyílt a Csorba Kupa: itt pihennek az osztály hősei két kaland között.'},
-    {t:'📌 Hirdetőfal a Csorba Kupában: a Mester hírei, a dolgozatok ideje, a heti eredményetek. Te is küldhetsz hírt (legfeljebb 160 karakter, hetente háromszor), a Mester nézi át.'},
     {t:'⏳ Napi időkeret: 30 percig teljes, 60 percig fél jutalom jár. Utána gyakorolhatsz, de jutalom aznap már nincs. A matekóra, a házi, a Könyvtár, a Rozsdátlanító és a Próba nem számít bele.'},
     {t:'🌙 Éjszakai csend: 21:30 és 6:30 között alszik a falu. A Könyvtárban ilyenkor is olvashatsz.'}]},
   {v:'2.0',date:'2027. január',title:'Megnyílt a Tervezők szigete',show:()=>islOpen(3),items:[
     {t:'📐 Új sziget, új tudomány: szerkesztés körzővel és vonalzóval, a telefonodon és a füzetedben. A térkép tetején koppints a sziget fülére, és a hajó átvisz.'},
+    {t:'🗼 A Körzőtoronyban a szerkesztések egymás után nyílnak meg, ahogy órán sorra kerülnek.'},
+    {show:()=>INN_ON(),t:'🔮 Látókő a Könyvtárban: magyarázó videó a szerkesztésekhez, fejezetekkel és felirattal. Bármikor megállíthatod és újranézheted.'},
+    {show:()=>INN_ON(),t:'🍺 Megnyílt a Csorba Kupa: itt pihennek az osztály hősei két kaland között.'},
+    {show:()=>INN_ON(),t:'📌 Hirdetőfal a Csorba Kupában: a Mester hírei, a dolgozatok ideje, a heti eredményetek. Te is küldhetsz hírt (legfeljebb 160 karakter, hetente háromszor), a Mester nézi át.'},
     {t:'📜 Házi feladat: ha a Mester házit ad, szalag jelzi a falu tetején, mennyi időd van. Mindenki a saját szintjén kapja.'},
     {t:'🎯 Második esély: ha a Gyakorlásban elrontasz egy feladatot, ugyanilyen jön más számokkal. Ha az sem megy, ingyen kapsz segítséget. Vesztes csata után egy gombbal azt gyakorolhatod, ami nem ment.'},
     {t:'🔮 Az AP-t mostantól a hősöd szerzi meg: napi 5 megoldott feladat után jár, hétvégén is, hetente legfeljebb 5 napon. Ami eddig összegyűlt, az a tiéd marad.'},
@@ -4985,7 +5009,7 @@ function hlpOpen(html){hlpClose();const o=document.createElement('div');o.id='hl
 function hlpClose(){const o=document.getElementById('hlpov');if(o)o.remove()}
 const visLog=()=>CHANGELOG.filter(r=>!r.show||r.show());   // v1.11: rejtett bejegyzés, amíg nem aktuális
 function changelogHTML(n){return visLog().slice(0,n||CHANGELOG.length).map(r=>`<div style="margin:6px 0 12px"><div><span class="vtag">v${r.v}</span><b>${hlpEsc(r.title)}</b> <span class="tiny">${hlpEsc(r.date)}</span></div>
-  <ul>${r.items.map(i=>`<li>${hlpEsc(i.t)}${i.by?` <span class="by">– ${hlpEsc(i.by)} ötlete alapján</span>`:''}</li>`).join('')}</ul>${r.more?`<details class="tiny"><summary>Részletek a szigetről és a háziról</summary><ul>${r.more.map(i=>`<li>${hlpEsc(i.t)}</li>`).join('')}</ul></details>`:''}</div>`).join('')}
+  <ul>${r.items.filter(i=>!i.show||i.show()).map(i=>`<li>${hlpEsc(i.t)}${i.by?` <span class="by">– ${hlpEsc(i.by)} ötlete alapján</span>`:''}</li>`).join('')}</ul>${r.more?`<details class="tiny"><summary>Részletek a szigetről és a háziról</summary><ul>${r.more.map(i=>`<li>${hlpEsc(i.t)}</li>`).join('')}</ul></details>`:''}</div>`).join('')}
 
 function helpPanel(open){
   const th=T(),cur=th.cur,ev=activeEvents();
@@ -5057,8 +5081,8 @@ function helpPanel(open){
      <li>Naponta egyszer 5 rövid feladat: 4 a régi szigetről, 1 fogalom a Könyvtárból. A Tervezők falujában, a térkép fölött indítod.</li>
      <li>Csak olyat kérdez, amit már gyakoroltál. Előbb az élő szörnyeid feladatai jönnek, aztán az, ami a legkevésbé ment.</li>
      <li>Teljes XP és arany jár, jegy és zsákmány nem. Két hiba után könnyebb feladat jön. Beleszámít az AP-hez kellő napi ${AP_TASKS} feladatba.</li>
-     <li><b>Visszavágó:</b> a legyőzött szörny legalább ${RZ_REMATCH} nap múlva visszatérhet. Ha jól, segítség nélkül válaszolsz, végleg legyőzted (👑). Ha elrontod, feltámad.</li></ul>`)
-   +sec('inn','🍺 Csorba Kupa és Hirdetőfal',`<ul>
+     <li><b>Visszavágó:</b> a legyőzött szörny legalább ${RZ_REMATCH} nap múlva visszatérhet. Ha jól, segítség nélkül válaszolsz, végleg legyőzted (👑). Ha elrontod, feltámad.</li></ul>`):''}
+   ${INN_ON()&&(CUR_ISLAND===3||islOpen(3))?sec('inn','🍺 Csorba Kupa és Hirdetőfal',`<ul>
      <li>Itt pihennek az osztály hősei. Koppints valakire, és látod a becenevét és a szintjét. Aki éppen gyakorol, az nincs bent.</li>
      <li>A Hirdetőfalon a Mester hírei, a dolgozatok ideje és az osztály heti eredménye van.</li>
      <li>Te is küldhetsz hírt: legfeljebb 160 karakter, hetente háromszor. A Mester nézi át, utána kerül ki, a beceneveddel.</li></ul>`):''}

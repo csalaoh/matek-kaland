@@ -3,10 +3,10 @@
    1. a videó (720p mp4, legfeljebb 95 MB) és a borítóképe (webp) a Videok/ mappába kerül;
    2. a feliratfájl (Videok/<azonosító>.js) a VIDEO_FELIRAT-ba tölti a feliratot – ez elhagyható;
    3. egy új sor az alábbi VIDEOK listába.
-   sziget: csak akkor látszik, ha az a sziget nyitva van (0 = mindig). A név egyetlen helyen cserélhető: VT_NEV. */
+   sziget: csak akkor látszik, ha az a sziget nyitva van (0 = mindig). tol: ettől a naptól látják a diákok (elhagyható). A név egyetlen helyen cserélhető: VT_NEV. */
 const VT_NEV='Látókő';
 const VIDEOK=[
- {id:'szerkesztes',sziget:3,cim:'Szerkesztés körzővel és vonalzóval',leiras:'A Szerkesztőasztal eszközeitől a füzetig, lépésről lépésre.',
+ {id:'szerkesztes',sziget:3,tol:'2027-01-04',cim:'Szerkesztés körzővel és vonalzóval',leiras:'A Szerkesztőasztal eszközeitől a füzetig, lépésről lépésre.',
   src:'Videok/szerkesztes.mp4',kep:'Videok/szerkesztes.webp',felirat:'Videok/szerkesztes.js',hossz:551,fejezetek:[[0.0,"Bevezető"],[20.9,"Mit jelent szerkeszteni?"],[55.1,"Hol találod?"],[82.2,"A körző"],[120.2,"Egyenes és metszéspontok"],[165.8,"Felezőmerőleges"],[198.5,"Két gyakori hiba"],[220.7,"Szögfelező"],[253.1,"Merőleges egyenes"],[289.5,"Szerkesztés háromszögben"],[328.0,"Csak adatokból: szakasz"],[368.0,"Háromszög és 60°"],[412.3,"A szerkesztés menete"],[438.5,"Csillagok, Segítség, Próba"],[471.9,"Szerkesztés a füzetben"],[507.1,"Füzet-küldetés"],[529.0,"Ha elakadsz"]]},
 ];
 const VIDEO_FELIRAT=window.VIDEO_FELIRAT=window.VIDEO_FELIRAT||{};
@@ -15,7 +15,7 @@ const vtT=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%6
 const vtKey=()=>'mk-video-'+(typeof ACC!=='undefined'&&ACC?ACC.id:'g');
 function vtGet(){try{return JSON.parse(localStorage.getItem(vtKey())||'{}')||{}}catch(e){return {}}}
 function vtSet(id,p){const a=vtGet();a[id]={...a[id],...p};try{localStorage.setItem(vtKey(),JSON.stringify(a))}catch(e){}}
-const vtLista=()=>VIDEOK.filter(v=>!v.sziget||v.sziget===CUR_ISLAND&&islOpen(v.sziget));
+const vtLista=()=>VIDEOK.filter(v=>(!v.tol||isoDay()>=v.tol||V21())&&(!v.sziget||v.sziget===CUR_ISLAND&&islOpen(v.sziget)));
 function vtShelfHTML(){
   const L=vtLista();if(!L.length)return '';const st=vtGet();
   return `<h4 class="libh">🔮 ${VT_NEV} <span class="vtsub">magyarázó videók</span></h4><div class="vtgrid">${L.map(v=>{const s=st[v.id]||{};

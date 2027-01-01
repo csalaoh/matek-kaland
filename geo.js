@@ -66,16 +66,18 @@ function randTri(opt={}){
    ===================================================================== */
 const DIRS={fm:'Felezőmerőleges',sf:'Szögfelező',mb:'Merőleges, magasság',tri:'Háromszög vonalai',mix:'Vegyes'};
 function mkTask(g,level,sub){return {topic:'nv',kind:'asztal',level,sub,g:{...g,objs:[]},uid:uid(),done:false,hint:0,fb:null,input:''}}
-function genAsztal(level,dir){
+/* kinds: a tanár által megnyitott alapszerkesztések (['fm','sf','mb'] része) – a háromszöges feladat csak ezekből kér vonalat; nélküle mindhárom jöhet */
+function genAsztal(level,dir,kinds){
   dir=DIRS[dir]?dir:'mix';
+  const kt=kinds&&kinds.length?kinds.map(k=>k==='mb'?'m':k):null;
   if(level===1){
     const k=dir==='fm'?'bis':dir==='sf'?'ang':dir==='mb'?'perp':dir==='tri'?'tri1':pk(['bis','ang','perp']);
-    return mkTask(k==='tri1'?gTri({acute:true}):k==='bis'?gBis():k==='ang'?gAng():gPerp(),1,k);
+    return mkTask(k==='tri1'?gTri({acute:true,kinds:kt}):k==='bis'?gBis():k==='ang'?gAng():gPerp(),1,k);
   }
   if(level===2){const want=dir==='fm'?'fm':dir==='sf'?'sf':dir==='mb'?'m':null;
-    return mkTask(gTri({kind:want,obtuseOk:true}),2,'tri')}
+    return mkTask(gTri({kind:want,obtuseOk:true,kinds:kt}),2,'tri')}
   const k=dir==='fm'?'dfm':dir==='sf'?'d60':dir==='mb'?'dall':dir==='tri'?'dtri':pk(['dfm','d60','dall','dtri']);
-  return mkTask(k==='dfm'?gDataFm():k==='d60'?gData60():k==='dall'?gDataAll():gDataTri(),3,k);
+  return mkTask(k==='dfm'?gDataFm():k==='d60'?gData60():k==='dall'?gDataAll():gDataTri(kt),3,k);
 }
 function gBis(){for(;;){const len=rnd(130,220),a=rad(rnd(-70,70)),c={x:rnd(180,220),y:rnd(210,270)},d={x:Math.cos(a)*len/2,y:Math.sin(a)*len/2};
   const A={...sub(c,d),n:'A'},B={...add(c,d),n:'B'};
@@ -96,7 +98,7 @@ function gPerp(){for(;;){const a=rad(rnd(-35,35)),u={x:Math.cos(a),y:Math.sin(a)
 function gTri(opt={}){
   for(let k=0;k<200;k++){
     const P=randTri({acute:opt.acute});if(!P)continue;
-    const L=triLines(P);let c=L;if(opt.kind)c=c.filter(x=>x.k===opt.kind);
+    const L=triLines(P);let c=L;if(opt.kind)c=c.filter(x=>x.k===opt.kind);else if(opt.kinds)c=c.filter(x=>opt.kinds.includes(x.k));
     const t=pk(c);if(t.k==='m'&&t.out&&!opt.obtuseOk)continue;
     const min=t.k==='fm'?3:t.k==='m'&&t.out?5:4;
     return{gp:P,go:[0,1,2].map(i=>({t:'s',p:P[i],q:P[(i+1)%3]})),min,tri:t,vertex:t.k==='fm'?null:P.find(p=>p.n===t.v),target:t,others:L.filter(x=>x!==t),
@@ -119,11 +121,11 @@ function gDataAll(){for(;;){const a=rad(rnd(-30,30)),u={x:Math.cos(a),y:Math.sin
   return{gp:[P],go:[{t:'l',p:c,q:add(c,u),name:'e'}],min:4,vertex:P,target:{p:P,d:rot(u),name:'az e egyenesre a P pontban állított merőleges'},others:[],
     text:'Állíts <b>merőlegest az e egyenesre a P pontban</b>!',plain:'Merőleges állítása az e egyenes P pontjában',
     why:'A P körüli kör az e-ből egy olyan szakaszt vág ki, amelynek P a felezőpontja. Ennek a felezőmerőlegese a keresett merőleges.'}}}
-function gDataTri(){
+function gDataTri(kt){
   for(;;){const s=[ri(8,14),ri(8,14),ri(8,14)].map(x=>x/2);const [a,b,c]=s;
     if(new Set(s).size<3||a+b<=c+1||a+c<=b+1||b+c<=a+1)continue;
     const cosA=(b*b+c*c-a*a)/(2*b*c),cosB=(a*a+c*c-b*b)/(2*a*c),cosC=(a*a+b*b-c*c)/(2*a*b);if(Math.min(cosA,cosB,cosC)<-0.6||Math.max(cosA,cosB,cosC)>0.92)continue;
-    const kind=pk(['fm','sf','m']),v=pk(['A','B','C']),sideOf={A:'BC',B:'CA',C:'AB'}[v],sn=sideOf==='CA'?'AC':sideOf;
+    const kind=pk(kt||['fm','sf','m']),v=pk(['A','B','C']),sideOf={A:'BC',B:'CA',C:'AB'}[v],sn=sideOf==='CA'?'AC':sideOf;
     const line=kind==='fm'?`${art(sn)} ${sn} oldal felezőmerőlegesét`:kind==='sf'?`${art(v)} ${v} csúcsnál lévő szögfelezőt`:`${art(v)} ${v} csúcsból induló magasságvonalat`;
     const f=x=>String(x).replace('.',',');
     return{gp:[],go:[],data:{k:'tri',a,b,c,kind,v,side:sn},min:kind==='fm'?8:kind==='sf'?11:10,target:null,others:[],free:true,
@@ -565,12 +567,12 @@ function drawNotable(P,t){
     const vv=unit(sub(V,t.foot));h+=markRight(t.foot,dot(u,sub(o[0],t.foot))>0?u:mul(u,-1),vv)}
   return h}
 const KNAME={fm:'oldalfelező merőleges',sf:'szögfelező',m:'magasságvonal'};
-function qMelyik(){const P=randTri({});const L=triLines(P),t=pk(L.filter(x=>!(x.k==='m'&&x.out)||Math.random()<.5));
+function qMelyik(kt){const P=randTri({});const L=triLines(P).filter(x=>kt.includes(x.k)),t=pk(L.filter(x=>!(x.k==='m'&&x.out)||Math.random()<.5));
   const opts=['oldalfelező merőleges','szögfelező','magasságvonal'];
   return{key:'m'+uid(),q:'Melyik nevezetes vonal ez a szaggatott egyenes? (A jelölések segítenek.)',fig:figTri(P,drawNotable(P,t)),opts,ans:KNAME[t.k],errOf:()=> 'Rossz nevezetes vonal',
     plain:`Melyik vonal? (${KNAME[t.k]})`,sol:`Ez ${t.name}.`}}
-function qHova(){
-  const kind=pk(['m','m','fm','sf']),shape=pk(['hegyes','derek','tompa']);
+function qHova(kt){
+  const kind=pk(['m','m','fm','sf'].filter(k=>kt.includes(k))),shape=pk(['hegyes','derek','tompa']);
   let al,be,ga;for(;;){if(shape==='derek'){ga=90;al=ri(25,65);be=90-al}else if(shape==='tompa'){ga=ri(100,140);al=ri(15,80-ga+100);be=180-ga-al}else{al=ri(45,80);be=ri(45,80);ga=180-al-be}
     if(al>=10&&be>=10&&ga>=10&&(shape!=='hegyes'||ga<88))break}
   const pt={m:'a három magasságvonal metszéspontja (a magasságpont)',fm:'a három oldalfelező merőleges metszéspontja',sf:'a három szögfelező metszéspontja'}[kind];
@@ -594,7 +596,7 @@ const NEXT=[
   {s:'Az AB szakasz felezőmerőlegese már megvan. Hol van az AB szakasz felezőpontja?',a:'Ahol a felezőmerőleges metszi az AB szakaszt',w:['A két kör egyik metszéspontjában','Az A körüli kör középpontjában','Ahol a két kör metszi az AB-t']},
   {s:'Háromszöget szerkesztesz három oldalból: a c = AB oldal már megvan. Hogyan kapod meg a C csúcsot?',a:'A körül b, B körül a sugarú kör – a metszéspontjuk a C',w:['A körül a, B körül b sugarú kör','A körül b sugarú kör, a C bárhol lehet rajta','B körül c sugarú kör']},
   {s:'A háromszög három oldalfelező merőlegesét akarod megszerkeszteni, kettő már megvan.',a:'A harmadik is átmegy a két egyenes metszéspontján – ez a köré írt kör középpontja',w:['A harmadik párhuzamos lesz a másodikkal','A harmadikhoz új háromszög kell','A harmadik mindig az egyik csúcson megy át']}];
-function qNext(){const i=Math.floor(Math.random()*NEXT.length),n=NEXT[i];return{key:'n'+i,q:`${n.s}<br><b>Mi a következő lépés?</b>`,opts:[n.a,...n.w],ans:n.a,errOf:()=>'',plain:'Mi a következő lépés?',sol:`A következő lépés: ${n.a}.`}}
+function qNext(kinds){const i=pk(NEXT.map((_,j)=>j).filter(j=>!kinds||kinds.includes(NEXT_K[j]))),n=NEXT[i];return{key:'n'+i,q:`${n.s}<br><b>Mi a következő lépés?</b>`,opts:[n.a,...n.w],ans:n.a,errOf:()=>'',plain:'Mi a következő lépés?',sol:`A következő lépés: ${n.a}.`}}
 /* v1.11l: méretarányos ábra a szögszámításhoz (telefonon nem tud rajzolni a diák) */
 function triAng(a,b){const ra=rad(a),rb=rad(b),t=Math.sin(rb)/Math.sin(ra+rb);let A={x:0,y:0},B={x:1,y:0},C={x:t*Math.cos(ra),y:-t*Math.sin(ra)};
   const xs=[A.x,B.x,C.x],ys=[A.y,B.y,C.y],mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
@@ -614,7 +616,7 @@ function figSzog(kind,a,b){const P=triAng(a,b),[A,B,C]=P,red='#c0392b';let h=ang
     h+=segD(A,Ta)+segD(B,Tb)+markRight(Ta,unit(sub(C,Ta)),unit(sub(A,Ta)))+markRight(Tb,unit(sub(C,Tb)),unit(sub(B,Tb)))+ptLbl(M,'M',0,-12)+angMark(M,A,B,'?',22,red)}
   if(kind==='mOld'){const T=footOf(A,B,C);h+=segD(A,T)+markRight(T,unit(sub(C,T)),unit(sub(A,T)))+ptLbl(T,'T',10,18)+angMark(A,B,T,'?',58,red)}
   return figTri(P,h)}
-function qSzog(){const kind=pk(['sfAB','mAB','mOld']);
+function qSzog(kt){const kind=pk(['sfAB','mAB','mOld'].filter(k=>kt.includes(k==='sfAB'?'sf':'m')));
   if(kind==='sfAB'){let a,b;do{a=2*ri(15,45);b=2*ri(15,45)}while(a+b>150);const x=180-a/2-b/2;
     return{num:true,fig:figSzog('sfAB',a,b),q:`Egy ABC háromszögben <b>α = ${a}°</b> és <b>β = ${b}°</b>. Az A-nál és a B-nél lévő szögfelező az I pontban metszi egymást. Mekkora az <b>AIB szög</b>?`,ans:x,plain:`AIB szög (α=${a}°, β=${b}°)`,sol:`AIB = 180° − α/2 − β/2 = 180° − ${a/2}° − ${b/2}° = ${x}°.`}}
   if(kind==='mAB'){let a,b,c;do{a=ri(45,80);b=ri(45,80);c=180-a-b}while(c<40||c>85);const x=180-c;
@@ -622,9 +624,13 @@ function qSzog(){const kind=pk(['sfAB','mAB','mOld']);
   let a,b;do{a=ri(40,80);b=ri(40,80)}while(180-a-b<35||180-a-b>85);const x=90-b;
   return{num:true,fig:figSzog('mOld',a,b),q:`Egy hegyesszögű ABC háromszögben <b>α = ${a}°</b> és <b>β = ${b}°</b>. Mekkora szöget zár be az A csúcsból induló magasságvonal (AT) az <b>AB oldallal</b>?`,ans:x,plain:`magasság és AB szöge (β=${b}°)`,sol:`A magasság talppontjánál derékszög van, így a szög 90° − β = 90° − ${b}° = ${x}°.`}}
 let QRECENT=[];   // v1.11l: az utóbbi gyors feladatok – ugyanaz ne jöjjön újra hamar
-function genQuick(level,which){
-  const f=which||(level===1?'melyik':level===2?pk(['hova','next']):'szog');
-  let q;for(let k=0;k<25;k++){q=f==='melyik'?qMelyik():f==='hova'?qHova():f==='next'?qNext():qSzog();if(!QRECENT.includes(q.key||q.plain))break}
+/* kinds: a megnyitott szerkesztések ('fm','sf','mb','tri'); csak ezekről kérdez. Amihez kettő kell (melyik vonal?), vagy amihez nincs kérdés, ott a „következő lépés” jön */
+const NEXT_K=['sf','fm','mb','mb','fm','mb','mb','tri','sf','mb','fm','fm','tri','fm'];
+function genQuick(level,which,kinds){
+  const kt=kinds?['fm','sf','mb'].filter(k=>kinds.includes(k)).map(k=>k==='mb'?'m':k):['fm','sf','m'];
+  let f=which||(level===1?'melyik':level===2?pk(['hova','next']):'szog');
+  if(f==='melyik'&&kt.length<2||f==='hova'&&!kt.length||f==='szog'&&!kt.some(k=>k!=='fm'))f=level===3&&kt.length?'hova':'next';
+  let q;for(let k=0;k<25;k++){q=f==='melyik'?qMelyik(kt):f==='hova'?qHova(kt):f==='next'?qNext(kinds):qSzog(kt);if(!QRECENT.includes(q.key||q.plain))break}
   QRECENT.push(q.key||q.plain);QRECENT=QRECENT.slice(-8);
   if(q.opts)q.opts=q.opts.slice().sort(()=>Math.random()-.5);
   return{topic:'nv',kind:'gyors',qf:f,level,quick:q,uid:uid(),done:false,hint:0,fb:null,input:''};
