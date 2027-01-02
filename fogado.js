@@ -100,7 +100,7 @@ function innBoardHTML(){
   return `<h3 class="innh" id="innBoard">📌 Hirdetőfal</h3>${INN.off?'<p class="tiny">A hírek most nem töltődtek be. Próbáld újra egy kicsit később!</p>':''}<div class="innboard">${P.join('')}</div>${form}`}
 function innRender(){const v=$('modeView'),f=$('modeFoot');if(!v||S.mode!=='inn')return;const w=$('innWrap'),sl=w?w.scrollLeft:null,foc=document.activeElement&&document.activeElement.id==='innNews';
   const n=(INN.seats||[]).filter(s=>!s.me).length;
-  v.innerHTML=`<div class="lvl story-l">🍺 Csorba Kupa</div><p class="introbox">${NIGHT()?'Éjszaka üres a terem. A Hirdetőfalat azért elolvashatod.':`Itt pihennek a hősök két kaland között.${n?` Most <b>${n}</b> társad van bent. Koppints rájuk!`:''}`}</p>${innRoomHTML()}${innBoardHTML()}<p><button class="btn ghost" data-m="falu">Vissza a faluba</button></p>`;
+  v.innerHTML=`<div class="lvl story-l">🍺 Csorba Kupa</div><p class="introbox">${NIGHT()?'Éjszaka üres a terem. A Hirdetőfalat azért elolvashatod.':`Itt pihennek a hősök két kaland között.${n?` Most <b>${n}</b> társad van bent. Koppints rájuk!`:''}`}</p>${typeof szUgyHTML==='function'?szUgyHTML():''}${innRoomHTML()}${innBoardHTML()}<p><button class="btn ghost" data-m="falu">Vissza a faluba</button></p>`;
   if(f)f.innerHTML='';const w2=$('innWrap');if(w2&&sl!==null)w2.scrollLeft=sl;else innCenter();if(foc&&$('innNews')){$('innNews').focus();$('innNews').setSelectionRange(INN.draft.length,INN.draft.length)}}
 /* belépéskor: friss lista és új ülésrend; közben már látszik a legutóbbi */
 function innEnter(){INN.msg='';INN.bad=false;if(Date.now()-INN.at<15000&&INN.data){innRender();return}INN.at=Date.now();INN.seats=null;innRender();innFetch()}
