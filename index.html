@@ -653,6 +653,12 @@ button.step{font-family:inherit;cursor:pointer;background:transparent}
 .szkerd,.szvege{margin:12px 0;padding:12px;border-radius:12px;background:#fff0c9;border:1px solid #d6a63c}.szkerd p,.szvege p{margin:6px 0}.szvege ol{margin:6px 0;padding-left:22px}.szgomb{display:flex;gap:8px;flex-wrap:wrap}.szopt{display:grid;gap:8px;margin:8px 0}.szopt button{min-height:44px;padding:8px 12px;text-align:left;border:1px solid #b0721a;border-radius:10px;background:#fffaf0;color:inherit;font:inherit;cursor:pointer}.szopt button:hover{background:#fff}
 .sznyom{margin:10px 0;padding:10px 12px;border-left:4px solid #b0721a;background:#fffaf0}.sznyom p{margin:4px 0 0}.sznyom.zart{border-left-color:#a89878;background:#f1e6cd}.szok{color:#22601f}.szreg{margin:16px 0 4px;font:700 1rem Georgia,serif}
 @media (max-width:560px){.szov{padding:0}.szbox{border:0;border-radius:0;min-height:100%;margin:0;padding:12px}.szgy{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* A Sziget Rejtélye: nyomozónapló (nyomozas.js) */
+.nyful{display:flex;gap:4px;margin:0 0 12px;border-bottom:2px solid #8a5f38}.nyful button{flex:1 1 auto;min-height:44px;padding:6px 4px;border:0;border-radius:8px 8px 0 0;background:transparent;color:#5d4a36;font:700 .9rem Nunito,sans-serif;cursor:pointer}.nyful [aria-selected=true]{background:#8a5f38;color:#fff}
+.nyeset,.nyhet{margin:10px 0}.nyeset summary,.nyhet summary{cursor:pointer;min-height:32px;font:700 1.05rem Georgia,serif}.nyeset p{margin:6px 0}.nykell{list-style:none;margin:6px 0;padding:0}.nykell li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.nykell b{white-space:nowrap}.nykell .ok,.nylep .ok span{color:#22601f}
+.nycim{margin:14px 0 6px;font-weight:700}.nyced{margin:8px 0;padding:10px 12px;background:#fff6b8;border:1px solid #d6c25c;border-radius:2px 10px 2px 10px}.nyced p{margin:0}.nyced em{display:block;text-align:right;font-size:.9rem}
+.nygy{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}.nygy>div{padding:10px 12px;border:1px solid #d9c49a;border-radius:12px;background:#fffaf0}.nygy p{margin:0 0 6px}.nygy .ki{background:#f1e6cd;color:#5d4a36}.nygy .ki b{text-decoration:line-through}.nygy label{display:block;font-weight:700}.nygy select{display:block;width:100%;min-height:44px;margin:6px 0;font-size:16px;color:#2a1d14;background:#fff;border:1px solid #8a5f38;border-radius:8px}
+.nylep{padding-left:22px}.nylep li{margin:6px 0}#nyBoard{color:#14303d}#nyBoard .gstat{min-height:4.6em;flex-wrap:nowrap}#nyBoard .gsteps{white-space:nowrap}#nyBoard .view .gstat{min-height:0}.nyveg fieldset{margin:12px 0;padding:8px 12px;border:1px solid #d9c49a;border-radius:12px;background:#fffaf0}.nyveg legend{font-weight:700}.nyveg label{display:flex;gap:8px;align-items:flex-start;padding:8px 0}.nyveg input{flex:0 0 auto;width:20px;height:20px;margin:2px 0}
 /* v1.6 Könyvtár */
 @media (max-width:400px){.tabs button{padding:8px 1px;font-size:.64rem;letter-spacing:-.01em}}
 .libscene{position:relative}
@@ -830,6 +836,7 @@ body.mode-learn main{grid-template-columns:minmax(0,1fr);max-width:620px}body.mo
 <script src="rozsda.js"></script>
 <script src="fogado.js"></script>
 <script src="sziget.js"></script>
+<script src="nyomozas.js"></script>
 <script>
 /* ================= ENGINE (téma-független) ================= */
 function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}
@@ -1673,11 +1680,11 @@ const triesWhen=k=>trialDef(k).per==='week'?'ezen a héten':'ma';
 const topicCode=n=>TOPICS[n]?n:(Object.keys(TOPICS).find(k=>TOPICS[k]===n)||n);
 const gradeBest=tp=>Math.max(0,...(S.grades||[]).filter(g=>(g.tp||topicCode(g.topic))===tp).map(g=>+g.grade||0));
 const trialTopics=()=>trialTopicsFor(CUR_ISLAND);   // v1.11: az aktuális sziget jegyes altémái
-function snapshot(){S.prog[S.topic]={level:S.level,max:S.max,streak:S.streak,miss:S.miss,auto:!!S.auto};return {_at:Date.now(),theme:S.theme,topic:S.topic,dir:S.dir,ndir:S.ndir,prog:S.prog,trialTopic:S.trialTopic,level:S.level,max:S.max,streak:S.streak,miss:S.miss,auto:!!S.auto,apc:S.apc,gold:S.gold,xp:S.xp,clvl:S.clvl,owned:S.owned,potions:S.potions,tries:S.tries,triesDay:today(),triesWeek:weekKey(),grades:S.grades,coupons:S.coupons,ap:S.ap,apDate:S.apDate,evApDay:S.evApDay,evGifts:S.evGifts,wandDay:S.wandDay,hp:S.hp,hpDay:S.hpDay,cls:S.cls,gender:S.gender,eq:S.eq,beaten:S.beaten,fLast:S.fLast,iLast:S.iLast,gateFails:S.gateFails,gateNote:S.gateNote,pets:S.pets,petOn:S.petOn,petAcc:S.petAcc,lib:S.lib,fbGot:S.fbGot,gear:S.gear,msgGot:S.msgGot,petRename:S.petRename,curveFrom:S.curveFrom,letters:S.letters,santa:S.santa,best:S.best,hunt:S.hunt,lvChest:S.lvChest,forgeSeen:S.forgeSeen,forgeDay:S.forgeDay,bossWon:S.bossWon,capDone:S.capDone,lastAct:S.lastAct,rest:S.rest,xmas:S.xmas,island:S.island,islSeen:S.islSeen,vand:S.vand,nb:S.nb,tm:S.tm,rz:S.rz,ny:S.ny}}
+function snapshot(){S.prog[S.topic]={level:S.level,max:S.max,streak:S.streak,miss:S.miss,auto:!!S.auto};return {_at:Date.now(),theme:S.theme,topic:S.topic,dir:S.dir,ndir:S.ndir,prog:S.prog,trialTopic:S.trialTopic,level:S.level,max:S.max,streak:S.streak,miss:S.miss,auto:!!S.auto,apc:S.apc,gold:S.gold,xp:S.xp,clvl:S.clvl,owned:S.owned,potions:S.potions,tries:S.tries,triesDay:today(),triesWeek:weekKey(),grades:S.grades,coupons:S.coupons,ap:S.ap,apDate:S.apDate,evApDay:S.evApDay,evGifts:S.evGifts,wandDay:S.wandDay,hp:S.hp,hpDay:S.hpDay,cls:S.cls,gender:S.gender,eq:S.eq,beaten:S.beaten,fLast:S.fLast,iLast:S.iLast,gateFails:S.gateFails,gateNote:S.gateNote,pets:S.pets,petOn:S.petOn,petAcc:S.petAcc,lib:S.lib,fbGot:S.fbGot,gear:S.gear,msgGot:S.msgGot,petRename:S.petRename,curveFrom:S.curveFrom,letters:S.letters,santa:S.santa,best:S.best,hunt:S.hunt,lvChest:S.lvChest,forgeSeen:S.forgeSeen,forgeDay:S.forgeDay,bossWon:S.bossWon,capDone:S.capDone,lastAct:S.lastAct,rest:S.rest,xmas:S.xmas,island:S.island,islSeen:S.islSeen,vand:S.vand,nb:S.nb,tm:S.tm,rz:S.rz,ny:S.ny,nyj:S.nyj}}
 function save(){if(NET.hold)return;try{localStorage.setItem(saveKey(),JSON.stringify(snapshot()))}catch(e){}if(ACC)NET.dirty=true}
 function load(){try{applyState(JSON.parse(localStorage.getItem(saveKey())||'null'))}catch(e){}}
 function applyState(d){if(!d)return;
-  for(const k of ['theme','topic','dir','ndir','prog','trialTopic','level','max','streak','miss','auto','apc','gold','xp','clvl','owned','potions','grades','coupons','ap','apDate','evApDay','evGifts','wandDay','hp','hpDay','cls','gender','eq','beaten','fLast','iLast','gateFails','gateNote','pets','petOn','petAcc','lib','fbGot','gear','msgGot','petRename','curveFrom','letters','santa','best','hunt','lvChest','forgeSeen','forgeDay','bossWon','capDone','lastAct','rest','xmas','island','islSeen','vand','nb','tm','rz','ny'])if(d[k]!==undefined)S[k]=d[k];
+  for(const k of ['theme','topic','dir','ndir','prog','trialTopic','level','max','streak','miss','auto','apc','gold','xp','clvl','owned','potions','grades','coupons','ap','apDate','evApDay','evGifts','wandDay','hp','hpDay','cls','gender','eq','beaten','fLast','iLast','gateFails','gateNote','pets','petOn','petAcc','lib','fbGot','gear','msgGot','petRename','curveFrom','letters','santa','best','hunt','lvChest','forgeSeen','forgeDay','bossWon','capDone','lastAct','rest','xmas','island','islSeen','vand','nb','tm','rz','ny','nyj'])if(d[k]!==undefined)S[k]=d[k];
   if(S.island)islFix();
   if(d.curveFrom===undefined)S.curveFrom=+d.clvl||1;   // v1.8 előtti mentés: a mostani szintig a régi XP-igény
   petMigrate();gearMigrate();
@@ -4721,7 +4728,7 @@ async function sync(opt={}){
       else{applyState(sv);S.ptask=gen(S.level);adopted=true;banner(d.frozen?'❄️ Téli álom: a szünetben nem lehet XP-t, aranyat vagy AP-t szerezni – a legutóbbi mentésedet töltöttem vissza.':'Egy másik eszközön (vagy lapon) frissebb mentésed van – azt töltöttem be, hogy semmi ne vesszen el.')}
     }
     setBase(sv);
-    applyServer(d);NET.status='ok';NET.last=new Date();setTimeout(fbNews,600);setTimeout(msgNews,900);setTimeout(petRenameCheck,1200);
+    applyServer(d);NET.status='ok';NET.last=new Date();setTimeout(fbNews,600);setTimeout(msgNews,900);setTimeout(petRenameCheck,1200);if(typeof nyAuto==='function')setTimeout(()=>nyAuto(evs.length),1500);
   }catch(e){
     NET.status=e.server?'err':'offline';
     if(/bad_session|inactive/.test(e.message)){   // v1.7.3: előbb a saját helyére mentünk, utána már semmit nem írunk, amíg újra be nem lép
@@ -4874,7 +4881,7 @@ boot();
 <script>
 /* ================= VERZIÓ, SÚGÓ, VISSZAJELZÉS (v1.0) ================= */
 const APP_VERSION='2.1';
-const APP_BUILD='2.1.9';   // v1.12: a pontos kiadás a Súgó alján (Laci: így látszik, melyik változat fut a telefonon)   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
+const APP_BUILD='2.1.10';   // v1.12: a pontos kiadás a Súgó alján (Laci: így látszik, melyik változat fut a telefonon)   // a diákok a „Mi frissült?”-ben a 1.10.5-öt látják (a 1.11 még rejtett)
 /* Új kiadásnál: APP_VERSION + a sw.js VERSION-je + egy új bejegyzés a lista ELEJÉRE.
    by: a diák beceneve, ha az ő ötlete volt (a Súgóban és az Újdonságok ablakban megjelenik). */
 const CHANGELOG=[
@@ -4885,6 +4892,7 @@ const CHANGELOG=[
     {t:'⏳ Napi időkeret: 30 percig teljes, 60 percig fél jutalom jár. Utána gyakorolhatsz, de jutalom aznap már nincs. A matekóra, a házi, a Könyvtár, a Rozsdátlanító és a Próba nem számít bele.'},
     {t:'🌙 Éjszakai csend: 21:30 és 6:30 között alszik a falu. A Könyvtárban ilyenkor is olvashatsz.'},
     {show:()=>SZ_ON(),t:'📖 Új könyv a Könyvtárban: A Tervezők szigetének története. Ebből megtudod, kik laknak a szigeten.'},
+    {show:()=>NY_ON(),t:'🕵️ A Sziget Rejtélye: négy hét, tizenkét nyom, nyolc gyanúsított. A nyomozónaplód a Csorba Kupában vár.'},
     {show:()=>SZ_ON(),t:'🔎 Próbanyomozás a Csorba Kupában: olvasd el a nyomokat, nézz utána a Könyvben, és találd meg a tettest!'}]},
   {v:'2.0',date:'2027. január',title:'Megnyílt a Tervezők szigete',show:()=>islOpen(3),items:[
     {t:'📐 Új sziget, új tudomány: szerkesztés körzővel és vonalzóval, a telefonodon és a füzetedben. A térkép tetején koppints a sziget fülére, és a hajó átvisz.'},
@@ -5140,7 +5148,11 @@ function helpPanel(open){
    ${SZ_ON()&&islOpen(3)?sec('nyomoz','🔎 Könyv és nyomozás',`<ul>
      <li>A Csorba Kupában vállalod el az ügyet. Az első nyom ingyen van, a továbbiakért ${SZ_KELL}-${SZ_KELL} jó megoldás kell, segítség nélkül.</li>
      <li>Egy nyom néha magában is kizár valakit, máskor a Könyv is kell hozzá. Ezt a Könyvtárban és az ügyből is kinyithatod.</li>
-     <li>A téves tipp nem kerül semmibe. Ha elakadsz, kérj segítséget!</li></ul>`):''}
+     <li>A téves tipp nem kerül semmibe. Ha elakadsz, kérj segítséget!</li></ul>${NY_ON()?`<p><b>A Sziget Rejtélye</b></p><ul>
+     <li>Négy hét, hetente három nyom. Mindegyiknél látod, milyen feladatok kellenek hozzá. Ha lemaradsz, később is behozhatod.</li>
+     <li>A cédulák a Hirdetőfalon ingyen vannak, és bekerülnek a naplódba.</li>
+     <li>Gyanúsítottat bizonyítékkal zárhatsz ki. Itt naponta csak kétszer tévedhetsz.</li>
+     <li>Egy hét mindhárom nyomáért ${NY_XP} XP és ${NY_ARANY} ${T().cur} jár.</li></ul>`:''}`):''}
    ${!V21()?'':sec('ido','⏳ Napi időkeret és éjszakai csend',`<ul>
      <li>Naponta <b>${LIM_FULL} percig teljes</b>, <b>${LIM_HALF} percig fél</b> jutalom jár. Utána gyakorolhatsz, de jutalom aznap már nincs.</li>
      <li>Csak az számít, amikor feladatot oldasz meg: két válasz között legfeljebb 3 perc.</li>

@@ -63,11 +63,11 @@ function szUgyLapHTML(){const s=szS(),huz=s.lep&&!s.kesz&&s.lep<=szNyom()&&!SZ_D
    ${TESTER()||!ACC?`<p class="tiny">Próba: <button type="button" class="btn ghost sm" data-sz="teszt">+5 jó megoldás</button> <button type="button" class="btn ghost sm" data-sz="ujra">Elölről</button></p>`:''}`}
 function szRender(fel){let o=document.getElementById('szOv');
   if(!o){o=document.createElement('div');o.id='szOv';o.className='szov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);document.body.style.overflow='hidden'}
-  const kv=SZV.v==='konyv',cim=kv?SZ_CIM:SZ_D.cim,y=o.scrollTop;o.setAttribute('aria-label',cim);
-  o.innerHTML=`<div class="szbox"><div class="szhead"><b>${kv?'📖':'🔎'} ${cim}</b><button type="button" class="btn ghost sm" data-sz="${kv&&SZV.vissza?'ugy':'zar'}">${kv&&SZV.vissza?'‹ Vissza az ügyhöz':'✕ Bezárom'}</button></div>${kv?szKonyvHTML():szUgyLapHTML()}</div>`;
+  const kv=SZV.v==='konyv',nagy=SZV.v==='nagy',cim=kv?SZ_CIM:nagy?'A Sziget Rejtélye':SZ_D.cim,y=o.scrollTop;o.setAttribute('aria-label',cim);
+  o.innerHTML=`<div class="szbox"><div class="szhead"><b>${kv?'📖':nagy?'🕵️':'🔎'} ${cim}</b><button type="button" class="btn ghost sm" data-sz="${kv&&SZV.vissza?'vissza':'zar'}">${kv&&SZV.vissza?'‹ Vissza az ügyhöz':'✕ Bezárom'}</button></div>${kv?szKonyvHTML():nagy?nyLapHTML():szUgyLapHTML()}</div>`;if(nagy)nyBoard();
   o.scrollTop=fel?0:y;if(fel){const f=o.querySelector('h3')||o.querySelector('[data-sz]');f.focus({preventScroll:true})}}
 function szZar(){const o=document.getElementById('szOv');if(o)o.remove();document.body.style.overflow='';const v=SZV;SZV=null;
-  if(S.mode==='inn')innRender();const b=document.querySelector(v&&v.v==='ugy'?'.szugy':'.szpolc');if(b)b.focus({preventScroll:true})}
+  if(S.mode==='inn')innRender();const b=document.querySelector(v&&v.v==='nagy'?'[data-ny=nyit]':v&&v.v==='ugy'?'[data-sz=ugy]':'.szpolc');if(b)b.focus({preventScroll:true})}
 function szTovabb(t){const s=szS();SZV.msg={c:'jo',t};SZV.seg=false;s.lep++;
   if(s.lep>3){s.kesz=isoDay();S.gold+=SZ_ARANY;addXP(SZ_XP);SZV.msg.t+=` Jutalmad: +${SZ_XP} XP, +${SZ_ARANY} ${T().cur}.`;if(typeof sfx==='function')sfx('level');renderChar()}
   else if(typeof sfx==='function')sfx('ok')}
@@ -75,9 +75,10 @@ document.addEventListener('click',e=>{
   if(e.target.id==='szOv'){szZar();return}
   const b=e.target.closest&&e.target.closest('[data-sz]');if(!b)return;const [a,x]=b.dataset.sz.split(':');let fel=false;
   if(a==='zar'){szZar();return}
-  if(a==='konyv'){SZV={...(SZV||{}),v:'konyv',lap:'',vissza:!!SZV};fel=true}
+  if(a==='konyv'){SZV={...(SZV||{}),v:'konyv',lap:'',vissza:!!SZV,honnan:SZV&&SZV.v};fel=true}
   else if(a==='ugy'){SZV={...(SZV||{}),v:'ugy',vissza:false};fel=true}
   else if(!SZV)return;
+  else if(a==='vissza'){SZV.v=SZV.honnan||'ugy';SZV.vissza=false;fel=true}
   else if(a==='lap'){SZV.lap=x;fel=true}
   else if(a==='kezd'){szS().lep=1;save();fel=true}
   else if(a==='segit'){szS().h++;SZV.seg=true;save()}
@@ -91,4 +92,4 @@ document.addEventListener('click',e=>{
   szRender(fel)});
 document.addEventListener('keydown',e=>{const o=document.getElementById('szOv');if(!o)return;
   if(e.key==='Escape'){e.preventDefault();szZar()}
-  else if(e.key==='Tab'){const f=[...o.querySelectorAll('button')].filter(x=>!x.disabled),i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+  else if(e.key==='Tab'){const f=[...o.querySelectorAll('button,select,input,summary')].filter(x=>!x.disabled),i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});

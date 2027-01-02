@@ -279,7 +279,7 @@ function render(){
   $('btnOut').onclick=logout;
   if($('btnChest'))$('btnChest').onclick=chestOpen;
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='boss')loadBoss().then(render);if(V.tab==='cap')loadCap().then(render);if(V.tab==='fuzet')loadNb().then(()=>{render();nbLoadPhotos()});if(V.tab==='hazi')hwLoad().then(render);if(V.tab==='zaro')loadZaro().then(render);if(V.tab==='wall')Promise.all([loadWall(),loadHeroes()]).then(render);if(V.tab==='library')loadStamps().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='boss')loadBoss().then(render);if(V.tab==='cap')loadCap().then(render);if(V.tab==='fuzet')loadNb().then(()=>{render();nbLoadPhotos()});if(V.tab==='hazi')hwLoad().then(render);if(V.tab==='zaro')loadZaro().then(render);if(V.tab==='wall')Promise.all([loadWall(),loadHeroes(),loadCase()]).then(render);if(V.tab==='library')loadStamps().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
 
 /* ---------- Áttekintés ---------- */
 function topicMax(s,tp){const p=s.prog&&s.prog[tp];return p?p.max:null}
@@ -331,6 +331,17 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bep]
   try{V.detail.catchup=await rpc('teacher_catchup',{p_student:sid,p_island:isl,p_on:on==='1'});render();toast(on==='1'?'Megnyitva: a következő szinkronnál (kb. 20 mp) látja':'Lezárva')}catch(x){toast('Hiba: '+x.message)}});
 
 /* ---------- v2.1: Hirdetőfal ---------- */
+/* A Sziget Rejtélye: ki hol tart (teacher_case). A megfejtés nincs a kódban, a szerver csak annyit mond, jó-e a válasz. */
+async function loadCase(){V.case=null;if(!V.cls)return;try{V.case=await rpc('teacher_case',{p_class:V.cls})}catch(e){V.case={err:e.message}}}
+function rejtelyHTML(){const L=V.case;if(!L)return '';
+  const fej='<div class="box"><h3 style="margin-top:0">🕵️ A Sziget Rejtélye</h3>';
+  if(L.err)return `${fej}<p class="small muted">Még nincs bekapcsolva: a szerveren a <b>sziget-rejtelye.sql</b> nem futott le. (${esc(L.err)})</p></div>`;
+  const ma=new Date().toLocaleDateString('sv'),on=!!(curClass().config||{}).nyom_vege,kesz=L.filter(x=>x.final),jo=kesz.filter(x=>x.final.ki&&x.final.miert&&x.final.hol),
+    het=Math.min(4,Math.max(0,Math.floor((Date.parse(ma)-Date.parse('2027-01-18'))/6048e5)+1)),lem=L.filter(x=>x.clues<3*(het-1)),j=b=>b?'✓':'✗';
+  return `${fej}<p class="small muted">Január 18-tól február 15-ig, hetente három nyom. A Tanuló fiók már most végigjárhatja.</p>
+   <p><b>${L.filter(x=>x.clues).length}</b> / ${L.length} diáknak van már nyoma. Megoldást adott le: <b>${kesz.length}</b>, teljesen jó: <b>${jo.length}</b>.${het>1&&lem.length?` Lemaradt az előző hetekkel: <b>${lem.map(x=>esc(x.nick)).join(', ')}</b>.`:''}</p>
+   <p><button class="btn sm" data-wall="vege:${on?0:1}" ${!on&&ma<'2027-02-15'?'disabled':''}>${on?'A befejezés elrejtése':'A befejezés megnyitása a diákoknak'}</button> <span class="small muted">${on?'A diákok most olvashatják a megoldást.':ma<'2027-02-15'?'Február 15-én nyithatod meg, az óra végén.':'Az óra végén kapcsold be. Utána már nem írhatják át a válaszukat.'}</span></p>
+   <details><summary class="small">Diákonként</summary><table><thead><tr><th>Diák</th><th>Nyom</th><th>Kizárt</th><th>Tévedés</th><th>Ki / miért / hol</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.nick)}</td><td>${x.clues} / 12</td><td>${x.outs} / 7</td><td>${x.miss}</td><td>${x.final?`${j(x.final.ki)} ${j(x.final.miert)} ${j(x.final.hol)}`:'–'}</td></tr>`).join('')}</tbody></table></details></div>`}
 async function loadWall(){V.wall=null;if(!V.cls)return;try{V.wall=await rpc('teacher_news_list',{p_class:V.cls})}catch(e){V.wall={err:e.message}}}
 const wallPending=()=>V.wall&&V.wall.items?V.wall.items.filter(x=>x.status==='pending').length:0;
 const fmtDay=d=>d?new Date(d+'T12:00:00').toLocaleDateString('hu-HU',{month:'short',day:'numeric',weekday:'short'}):'';
@@ -355,7 +366,7 @@ function wallHTML(){
     <div class="box"><h3 style="margin-top:0">📝 Dolgozat</h3><p style="margin:0 0 6px"><input id="wTest" data-wd="test" maxlength="200" style="width:100%;box-sizing:border-box" placeholder="Miből? Pl. Nevezetes vonalak" value="${esc(D.test||'')}"></p>
      <p style="margin:0 0 6px"><label class="small">Mikor: <input type="date" id="wDay" data-wd="day" min="${today}" value="${D.day||''}"></label></p><button class="btn" data-wall="test">Kiteszem</button>
      <p class="small muted">A dolgozat előtti napra a Kezelés fülön kikapcsolhatod a napi időkorlátot.</p></div></div>
-   ${nyomozHTML()}
+   ${rejtelyHTML()}${nyomozHTML()}
    <p class="small"><b>A gép most ezt írja:</b> ${wk.tasks?`a héten ${wk.heroes} hős gyakorolt, ${wk.tasks} feladat, ${wk.pct}% jó`:'a héten még nem gyakorolt senki'}${bd.up?` · Lendületben: ${esc(bd.up)}`:''}</p>
    <h3>Korábbi hírek</h3>${R.length?`<table><tbody>${R.map(x=>`<tr><td class="small">${fmtDT(x.created_at)}</td><td>${x.kind==='mester'?'📜 Mester':x.kind==='dolgozat'?`📝 ${fmtDay(x.day)}`:`✏️ ${esc(x.nick)}`}</td><td>${esc(x.body)}</td><td>${x.status==='no'?'<span class="pill r">elutasítva</span>':live(x)?'<span class="pill g">kint van</span>':'<span class="pill">lejárt</span>'}</td>
      <td><button class="btn sm ghost" data-wall="del:${x.id}">Törlés</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted small">Még nincs.</p>'}`}
@@ -365,6 +376,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-wall
     if(a==='news'){if(!(D.body||'').trim()){toast('Írd be a hírt!');return}b.disabled=true;V.wall=await rpc('teacher_news_add',{p_class:V.cls,p_kind:'mester',p_body:D.body,p_day:D.until||null});V.wallDraft={...D,body:'',until:''};toast('Kikerült a falra')}
     else if(a==='test'){if(!(D.test||'').trim()||!D.day){toast('A téma és a nap is kell.');return}b.disabled=true;V.wall=await rpc('teacher_news_add',{p_class:V.cls,p_kind:'dolgozat',p_body:D.test,p_day:D.day});V.wallDraft={...D,test:'',day:''};toast('Kikerült a falra')}
     else if(a==='ok'||a==='no'){V.wall=await rpc('teacher_news_review',{p_id:+id,p_ok:a==='ok'});toast(a==='ok'?'Kikerült a falra':'Elutasítva')}
+    else if(a==='vege'){b.disabled=true;await saveConfig({nyom_vege:id==='1'});toast(id==='1'?'A diákok már olvashatják a megoldást':'Elrejtve')}
     else if(a==='del'){if(!confirm('Törlöd ezt a hírt?'))return;V.wall=await rpc('teacher_news_del',{p_id:+id})}
     render()
   }catch(x){b.disabled=false;toast('Hiba: '+x.message)}});
