@@ -349,7 +349,7 @@ function Board(el,t,opts){
   function far(p,q,both){const d=unit(sub(q,p));const a=both?sub(p,mul(d,2000)):p,b=add(p,mul(d,2000));return[a.x,a.y,b.x,b.y].map(v=>v.toFixed(1))}
   function draw(){
     const ink='#14303d',soft='#c4d2d9',brass='#b07d1a',ok='#1f7a4d';
-    let h=`<defs><pattern id="gdot" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" fill="${soft}"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#gdot)"/>`;
+    let h=`<defs><pattern id="gdot" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="0.9" fill="${soft}"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#gdot)"/>${g.bg||''}`;   // bg: a nyomozás szigettérképe
     /* az utolsó 2 lépésben KÖRREL keletkezett pontok (egy új egyenes és egy régi kör metszéspontja nem kap ívet) */
     const N2=g.objs.length,rec=[];for(let k=Math.max(0,N2-2);k<N2;k++){if(g.objs[k].t!=='c')continue;const a0=rebuildPts({...g,objs:g.objs.slice(0,k)}),a1=rebuildPts({...g,objs:g.objs.slice(0,k+1)});rec.push(...a1.filter(p=>!a0.some(q=>dist(p,q)<0.5)))}
     const keyPts=pts.filter(p=>ptName(g,p)||rec.some(q=>dist(p,q)<0.5));
@@ -363,7 +363,7 @@ function Board(el,t,opts){
     if(preview&&comp)h+=`<circle cx="${comp.c.x}" cy="${comp.c.y}" r="${preview}" fill="none" stroke="${brass}" stroke-width="1.5" stroke-dasharray="5 5"/><line x1="${comp.c.x}" y1="${comp.c.y}" x2="${comp.c.x+preview}" y2="${comp.c.y}" stroke="${brass}" stroke-width="1.5"/>`;
     for(const o of g.go){
       if(o.t==='s')h+=`<line x1="${o.p.x}" y1="${o.p.y}" x2="${o.q.x}" y2="${o.q.y}" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
-      else{const f=far(o.p,o.q,o.t==='l');h+=`<line x1="${f[0]}" y1="${f[1]}" x2="${f[2]}" y2="${f[3]}" stroke="${ink}" stroke-width="3"/>`;
+      else{const f=far(o.p,o.q,o.t==='l');h+=`<line x1="${f[0]}" y1="${f[1]}" x2="${f[2]}" y2="${f[3]}" stroke="${o.halv?ok:ink}" stroke-width="${o.halv?2:3}"/>`;
         if(o.name){const p=add(o.p,mul(unit(sub(o.q,o.p)),150));h+=lbl(p.x,p.y-12,o.name,18,ink,true)}}}
     if(g.ab)h+=lbl(mid(...g.ab).x+14,mid(...g.ab).y+24,'AB = '+cm(dist(...g.ab))+' cm',13,'#5b7380');
     const ht=hintOn&&!t.done?hintFor(t,pts):null;
@@ -376,7 +376,7 @@ function Board(el,t,opts){
     for(const p of pts){const big=g.gp.includes(p);if(!big&&!usedP(p))continue;
       h+=`<circle cx="${p.x}" cy="${p.y}" r="6" fill="${big?ink:brass}" stroke="#fff" stroke-width="1.5"/>`;
       if(big&&p.n){const o=cen?unit(sub(p,cen)):g.ab?{x:p===g.gp[0]?-1:1,y:-0.6}:{x:-0.7,y:-0.7};
-        h+=`<text x="${p.x+o.x*18}" y="${p.y+o.y*18+6}" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="${ink}">${p.n}</text>`}}
+        h+=`<text x="${p.x+o.x*18}" y="${p.y+o.y*18+6}" text-anchor="middle" font-family="inherit" font-weight="700" font-size="17" fill="${ink}">${p.n}</text>`+(p.ic?`<text x="${p.x-o.x*20}" y="${p.y-o.y*20+6}" text-anchor="middle" font-size="18">${p.ic}</text>`:'')}}
     {const used=[];const clampP=(x,y)=>({x:Math.min(Math.max(x,50),W-50),y:Math.min(Math.max(y,20),H-10)});   // v1.12a: a feliratok ne kerüljenek egymásra
       for(const p of pts)used.push({x:p.x,y:p.y,pt:1});
       g.objs.forEach((o,i)=>{if(o.t!=='c'||!g.showAll&&i!==g.objs.length-1)return;let best=null;   // v1.12b: csak a legutóbbi kör sugara
