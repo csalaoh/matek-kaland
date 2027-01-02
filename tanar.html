@@ -279,7 +279,7 @@ function render(){
   $('btnOut').onclick=logout;
   if($('btnChest'))$('btnChest').onclick=chestOpen;
 }
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='boss')loadBoss().then(render);if(V.tab==='cap')loadCap().then(render);if(V.tab==='fuzet')loadNb().then(()=>{render();nbLoadPhotos()});if(V.tab==='hazi')hwLoad().then(render);if(V.tab==='zaro')loadZaro().then(render);if(V.tab==='wall')loadWall().then(render);if(V.tab==='library')loadStamps().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){V.tab=t.dataset.tab;render();if(V.tab==='polls')loadPolls().then(render);if(V.tab==='forge')loadForge().then(render);if(V.tab==='heroes')loadHeroes().then(render);if(V.tab==='boss')loadBoss().then(render);if(V.tab==='cap')loadCap().then(render);if(V.tab==='fuzet')loadNb().then(()=>{render();nbLoadPhotos()});if(V.tab==='hazi')hwLoad().then(render);if(V.tab==='zaro')loadZaro().then(render);if(V.tab==='wall')Promise.all([loadWall(),loadHeroes()]).then(render);if(V.tab==='library')loadStamps().then(render);if(V.tab==='student'&&V.student&&!V.detail)openStudent(V.student)}});
 
 /* ---------- Áttekintés ---------- */
 function topicMax(s,tp){const p=s.prog&&s.prog[tp];return p?p.max:null}
@@ -334,6 +334,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-bep]
 async function loadWall(){V.wall=null;if(!V.cls)return;try{V.wall=await rpc('teacher_news_list',{p_class:V.cls})}catch(e){V.wall={err:e.message}}}
 const wallPending=()=>V.wall&&V.wall.items?V.wall.items.filter(x=>x.status==='pending').length:0;
 const fmtDay=d=>d?new Date(d+'T12:00:00').toLocaleDateString('hu-HU',{month:'short',day:'numeric',weekday:'short'}):'';
+/* Próbanyomozás (sziget.js): a hősök mentett állapotából, szerveroldali tábla nélkül */
+function nyomozHTML(){
+  if(!HEROES)return '';
+  const be=new Set(((V.stats&&V.stats.students)||[]).filter(s=>s.in_stats&&s.active!==false).map(s=>s.id)),L=HEROES.filter(h=>be.has(h.id)).map(h=>({nick:h.nick,...((h.state&&h.state.ny)||{})}));
+  const k=L.filter(x=>x.kesz),o=k.filter(x=>!x.h&&(x.miss||0)<=1),kell=Math.ceil(L.length*2/3),all=x=>x.kesz?'✓ megoldotta':!x.lep?'még nem kezdte el':`${x.lep}. nyomnál tart (${x.n||0} jó megoldás)`;
+  return `<div class="box"><h3 style="margin-top:0">🔎 Próbanyomozás: a Mester kávéja</h3><p class="small muted">A diákoknál január 11-én kapcsol be a Csorba Kupában. A Tanuló fiók már most kipróbálhatja, ezzel tudod kivetíteni is.</p>
+   <p><b>${k.length}</b> / ${L.length} diák oldotta meg, közülük <b>${o.length}</b> önállóan (segítség nélkül, legfeljebb egy téves tippel). A kétharmadhoz ${kell} önálló megoldás kell.</p>
+   <details><summary class="small">Diákonként</summary><table><thead><tr><th>Diák</th><th>Hol tart?</th><th>Téves tipp</th><th>Kért segítség</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.nick)}</td><td>${all(x)}</td><td>${x.miss||0}</td><td>${x.h||0}</td></tr>`).join('')}</tbody></table></details></div>`}
 function wallHTML(){
   const w=V.wall;if(!w)return '<p class="muted">Betöltés…</p>';
   if(w.err)return `<h2>📌 Hirdetőfal</h2><p class="err">Nem érhető el: ${esc(w.err)}. Lefuttattad a <b>supabase/v2.1-rozsda-fogado.sql</b> fájlt?</p>`;
@@ -347,6 +355,7 @@ function wallHTML(){
     <div class="box"><h3 style="margin-top:0">📝 Dolgozat</h3><p style="margin:0 0 6px"><input id="wTest" data-wd="test" maxlength="200" style="width:100%;box-sizing:border-box" placeholder="Miből? Pl. Nevezetes vonalak" value="${esc(D.test||'')}"></p>
      <p style="margin:0 0 6px"><label class="small">Mikor: <input type="date" id="wDay" data-wd="day" min="${today}" value="${D.day||''}"></label></p><button class="btn" data-wall="test">Kiteszem</button>
      <p class="small muted">A dolgozat előtti napra a Kezelés fülön kikapcsolhatod a napi időkorlátot.</p></div></div>
+   ${nyomozHTML()}
    <p class="small"><b>A gép most ezt írja:</b> ${wk.tasks?`a héten ${wk.heroes} hős gyakorolt, ${wk.tasks} feladat, ${wk.pct}% jó`:'a héten még nem gyakorolt senki'}${bd.up?` · Lendületben: ${esc(bd.up)}`:''}</p>
    <h3>Korábbi hírek</h3>${R.length?`<table><tbody>${R.map(x=>`<tr><td class="small">${fmtDT(x.created_at)}</td><td>${x.kind==='mester'?'📜 Mester':x.kind==='dolgozat'?`📝 ${fmtDay(x.day)}`:`✏️ ${esc(x.nick)}`}</td><td>${esc(x.body)}</td><td>${x.status==='no'?'<span class="pill r">elutasítva</span>':live(x)?'<span class="pill g">kint van</span>':'<span class="pill">lejárt</span>'}</td>
      <td><button class="btn sm ghost" data-wall="del:${x.id}">Törlés</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted small">Még nincs.</p>'}`}
