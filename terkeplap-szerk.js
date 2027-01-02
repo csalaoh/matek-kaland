@@ -76,7 +76,7 @@ function hsz(k){const A=P(0,0);
      ['Szerkessz <b>B</b>-nél 30°-os szöget: előbb 60°, aztán megfelezed.',[circ('B',r,1,'P2','Q2'),circ('P2',r,1,'Q2','K'),circ('Q2',r,1,'K'),ray('B','K',6),ang('B','A','K','30°',1.25)]],['A két szár metszéspontja a <b>C</b> csúcs.',[pt('C',90),seg('A','B',RES),seg('B','C',RES),seg('A','C',RES)]]],
     why:'A két szög kijelöli, merre indul A-ból és B-ből a másik két oldal. Ahol találkoznak, ott a C. Próba: a harmadik szög 180° − 60° − 30° = 90°.'}}
 
-const E={KUR:['Kurtakezű','kurtakorzos-torpe'],FEL:['FeleMás','kancsal-kuklopsz'],SZP:['A Szakasz Foglya','szakaszfogoly-pok'],NVL:['Alakváltó','vonalcserelo-kameleon']};
+const E={KUR:['Kurtakezű','kurtakezu'],FEL:['FeleMás','kancsal-kuklopsz'],SZP:['A Szakasz Foglya','szakaszfogoly-pok'],NVL:['Alakváltó','vonalcserelo-kameleon']};
 const MAPS=[
 {id:'szakasz',cim:'Adott hosszúságú szakasz',video:[328,'Csak adatokból: szakasz'],kulcs:'<b>A körző megjegyzi a hosszt.</b> Beállítod rajta a távolságot, és átviszed oda, ahova kell.',
  v:[(()=>{const pts={A:P(0,0),X:P(1,0),B:P(5,0),U:P(0,2),V:P(5,2)};return{n:'Megadott hossz',ad:'AB = 5 cm',pts,box:[-.9,-1,7.2,3.1],s:[
