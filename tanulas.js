@@ -22,9 +22,11 @@ function lrnRender(v){
   const m=TLS.MAPS.find(x=>x.id===LRN.sz),k=LRN_SZK[m.id],d=document.createElement('div');d._id=m.id;d.className='lrn';
   d.innerHTML='<button type="button" class="btn ghost" data-lrn="home">← Tanulás</button><div id="lrnSz"></div>';
   const vid=vtLista0('szerkesztes'),as=nvKinds().includes(k),ex=(as?`<button type="button" data-lrn="go:3:nv:${k}">Gyakorlás az Asztalon</button>`:'')+(vid?` <button type="button" data-lrn="vid:${m.video[0]}">▶ Videó: ${m.video[1]}</button>`:'');
-  TLS.mount(d.querySelector('#lrnSz'),{id:m.id,img:Object.fromEntries(Object.entries(TLS.MON).map(([c,[,f]])=>[c,`Szornyek/${f}.webp`])),extra:ex?`<div class="tl-ch" style="margin-top:14px">${ex}</div>`:''});
+  TLS.mount(d.querySelector('#lrnSz'),{id:m.id,img:Object.fromEntries(Object.entries(TLS.MON).map(([c,[,f]])=>[c,`Szornyek/${f}.webp`])),extra:(ex?`<div class="tl-ch" style="margin-top:14px">${ex}</div>`:'')+lrnPdf(m.id)});
   LRN.node=d;v.innerHTML='';v.append(d)}
 const vtLista0=id=>VIDEOK.some(v=>v.id===id&&(!v.tol||isoDay()>=v.tol||V21())&&(!v.sziget||islOpen(v.sziget)));
+/* laponként külön PDF, hogy a még zárt lapok ne látszanak előre */
+const lrnPdf=id=>`<p class="lpdf"><a class="btn ghost" href="Terkeplapok/${id}-A4.pdf" target="_blank" rel="noopener">🖨 Nyomtatható lap (PDF)</a></p>`;
 const LRN_TOPICS=[
  {isl:2,n:'Alapfogalmak',ids:['K1','K2','8','18']},
  {isl:2,n:'Összevonás és helyettesítés',ids:['K3','K4'],go:['betus']},
@@ -66,7 +68,7 @@ function lrnLapHTML(){
   <div class="l2"><div><h3 class="lok">Mikor bontsd fel?</h3><p>Ha a zárójel miatt nem tudsz összevonni.</p><p>Ha összeg alakot kérnek.</p></div>
   <div><h3 class="lbad">Mikor ne?</h3><p>Ha szorzat alakot kérnek: ${M('3(<i>a</i> + 2)')} már kész.</p><p>Ha csak az érték kell: ${M('4(<i>x</i> − 3)')}, ha <i>x</i> = 13, az ${M('4 · 10 = 40')}.</p></div></div>
   <h3>Így kérdezik a szakaszvizsgán</h3><p><b>Írásbelin:</b> „Bontsd fel a zárójelet, és vond össze!” vagy „Keresd meg a hibát!”</p><p><b>Szóbelin:</b> mondd el a szabályt, és mutasd meg egy saját példán, negatív szorzóval is.</p>
-  <section class="ltp" id="lrnChk">${lrnChkHTML()}</section></div>`}
+  <section class="ltp" id="lrnChk">${lrnChkHTML()}</section>${lrnPdf('zarojelbontas')}</div>`}
 function lrnNew(){LRN.t=genFel(LRN.lvl);LRN.miss=0;LRN.done=false;LRN.fb=''}
 function lrnChkHTML(){const t=LRN.t;
   return `<h3>Na, megy?</h3><div class="lbt">${[1,2,3].map(l=>`<button type="button" class="btn ${l===LRN.lvl?'':'ghost'}" data-lrn="lvl:${l}" aria-label="${l}. fokozat">${'★'.repeat(l)}</button>`).join('')}</div>
